@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marketplace Produk Digital &amp; Top Up — GAME.ID</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/dasar.css">
+  <link rel="stylesheet" href="css/komponen.css">
+</head>
+<body>
+  <div class="page-shell">
+
+    <!-- 1. Sticky Top Header -->
+    <header class="top-header">
+      <div class="header-row">
+        <div class="header-left">
+          <button type="button" id="open-menu" class="icon-btn" aria-label="Buka menu navigasi">
+            <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">menu</span>
+          </button>
+          <a href="index.html" class="brand-link" aria-label="GAME.ID Beranda">
+            <img src="asset/logo.png" alt="Logo GAME.ID" class="brand-logo">
+          </a>
+        </div>
+
+        <div class="header-right">
+          <a href="masuk.html" id="header-auth-btn" class="btn-primary">Masuk</a>
+        </div>
+      </div>
+
+      <form class="search-form" role="search">
+        <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">search</span>
+        <input id="marketplace-search" class="search-input" type="search" aria-label="Cari game, voucher, atau item" placeholder="Cari game, voucher, item, atau koin...">
+      </form>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="beranda">
+
+      <!-- 2. Hero Banner Carousel & Trust Bar -->
+      <section class="hero-section" aria-label="Promosi utama dan rating kepercayaan">
+        <div class="hero-carousel no-scrollbar">
+          <article class="hero-card">
+            <div class="hero-placeholder">
+              <span class="empty-pill">
+                <span class="material-symbols-outlined" style="font-size: 14px;" aria-hidden="true">add_photo_alternate</span>
+                <span>Banner Kosong</span>
+              </span>
+            </div>
+            <div class="hero-overlay">
+              <span class="badge-primary">Promo Top Up</span>
+              <h1 class="hero-title">Bonus Diamond Hingga 15%</h1>
+              <div class="hero-cta-wrap">
+                <a href="#katalog-topup" class="hero-cta">
+                  <span>Top Up Sekarang</span>
+                  <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="hero-card">
+            <div class="hero-placeholder">
+              <span class="empty-pill">
+                <span class="material-symbols-outlined" style="font-size: 14px;" aria-hidden="true">add_photo_alternate</span>
+                <span>Banner Kosong</span>
+              </span>
+            </div>
+            <div class="hero-overlay">
+              <span class="badge-primary">Gift Card &amp; Key</span>
+              <h2 class="hero-title">Diskon Voucher Akhir Pekan</h2>
+              <div class="hero-cta-wrap">
+                <a href="#katalog-voucher" class="hero-cta">
+                  <span>Lihat Promo</span>
+                  <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="trust-bar">
+          <div class="trust-left">
+            <span class="material-symbols-outlined icon-filled" style="font-size: 18px; color: var(--primary);" aria-hidden="true">star</span>
+            <span class="trust-score tabular-nums">4.9 / 5.0</span>
+            <span class="trust-label">Rating Pengguna</span>
+          </div>
+          <span class="trust-count tabular-nums">12.400+ ulasan</span>
+        </div>
+      </section>
+
+      <!-- 3. Bilah Kategori Utama -->
+      <section class="category-strip-wrap" aria-label="Kategori layanan utama">
+        <div class="category-strip no-scrollbar">
+          <a href="#katalog-topup" class="category-item">
+            <span class="category-icon-box">
+              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">diamond</span>
+            </span>
+            <span class="category-label">Top Up</span>
+          </a>
+
+          <a href="#katalog-voucher" class="category-item">
+            <span class="category-badge-new">Baru</span>
+            <span class="category-icon-box">
+              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">key</span>
+            </span>
+            <span class="category-label">Game Key</span>
+          </a>
+
+          <a href="akun.html" class="category-item">
+            <span class="category-icon-box">
+              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">manage_accounts</span>
+            </span>
+            <span class="category-label">Akun</span>
+          </a>
+
+          <a href="#katalog-voucher" class="category-item">
+            <span class="category-icon-box">
+              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">confirmation_number</span>
+            </span>
+            <span class="category-label">Voucher</span>
+          </a>
+
+          <a href="#katalog-item" class="category-item">
+            <span class="category-badge-hot">Hot</span>
+            <span class="category-icon-box">
+              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">inventory_2</span>
+            </span>
+            <span class="category-label">Item</span>
+          </a>
+
+          <a href="#katalog-item" class="category-item">
+            <span class="category-icon-box">
+              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">monetization_on</span>
+            </span>
+            <span class="category-label">Koin Game</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 4A. Grid Ikon Game: Top Up Game (4x2) -->
+      <section id="katalog-topup" class="catalog-section" aria-labelledby="heading-topup">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">sports_esports</span>
+            <h2 id="heading-topup" class="section-title">Top Up Game</h2>
+          </div>
+          <a href="#katalog-produk" class="see-all-link">
+            <span>Lihat Semua</span>
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <div class="grid-4">
+          <a href="game.html?slug=mobile-legends" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Mobile Legends</span>
+          </a>
+          <a href="game.html?slug=free-fire" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Free Fire</span>
+          </a>
+          <a href="game.html?slug=pubg-mobile" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">PUBG Mobile</span>
+          </a>
+          <a href="game.html?slug=genshin-impact" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Genshin Impact</span>
+          </a>
+          <a href="game.html?slug=honor-of-kings" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Honor of Kings</span>
+          </a>
+          <a href="game.html?slug=valorant" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Valorant</span>
+          </a>
+          <a href="game.html?slug=star-rail" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Star Rail</span>
+          </a>
+          <a href="game.html?slug=roblox" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Roblox</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 4B. Seksi Promo Tematik -->
+      <section class="thematic-section" aria-labelledby="heading-tematik">
+        <div class="thematic-header">
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <span class="badge-primary">Promo Tematik</span>
+            <h2 id="heading-tematik" class="thematic-title">Bundling Arena &amp; RPG</h2>
+          </div>
+          <span class="countdown-pill tabular-nums">02:14:50</span>
+        </div>
+
+        <div class="thematic-carousel no-scrollbar">
+          <a href="game.html?slug=mobile-legends" class="thematic-card">
+            <span class="thematic-thumb"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="card-cat">Top Up</span>
+            <h3 class="card-title-sm">Weekly Diamond Pass</h3>
+            <p class="card-price tabular-nums">Rp 27.500</p>
+            <div class="card-meta-row">
+              <span class="tabular-nums">1,4rb terjual</span>
+              <span class="rating-inline tabular-nums">
+                <span class="material-symbols-outlined icon-filled" style="font-size: 14px; color: var(--primary);" aria-hidden="true">star</span>
+                4.9
+              </span>
+            </div>
+          </a>
+
+          <a href="game.html?slug=genshin-impact" class="thematic-card">
+            <span class="thematic-thumb"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="card-cat">Membership</span>
+            <h3 class="card-title-sm">Welkin Moon 30 Hari</h3>
+            <p class="card-price tabular-nums">Rp 63.000</p>
+            <div class="card-meta-row">
+              <span class="tabular-nums">920 terjual</span>
+              <span class="rating-inline tabular-nums">
+                <span class="material-symbols-outlined icon-filled" style="font-size: 14px; color: var(--primary);" aria-hidden="true">star</span>
+                5.0
+              </span>
+            </div>
+          </a>
+
+          <a href="game.html?slug=pubg-mobile" class="thematic-card">
+            <span class="thematic-thumb"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="card-cat">Voucher UC</span>
+            <h3 class="card-title-sm">325 UC Global Instant</h3>
+            <p class="card-price tabular-nums">Rp 71.200</p>
+            <div class="card-meta-row">
+              <span class="tabular-nums">780 terjual</span>
+              <span class="rating-inline tabular-nums">
+                <span class="material-symbols-outlined icon-filled" style="font-size: 14px; color: var(--primary);" aria-hidden="true">star</span>
+                4.8
+              </span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 4C. Grid Ikon Game: Gift Card & Voucher (4x2) -->
+      <section id="katalog-voucher" class="catalog-section" aria-labelledby="heading-voucher">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">redeem</span>
+            <h2 id="heading-voucher" class="section-title">Gift Card &amp; Voucher</h2>
+          </div>
+          <a href="#katalog-produk" class="see-all-link">
+            <span>Lihat Semua</span>
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <div class="grid-4">
+          <a href="game.html?slug=steam-wallet" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Steam Wallet</span>
+          </a>
+          <a href="game.html?slug=google-play" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Google Play</span>
+          </a>
+          <a href="game.html?slug=playstation" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">PlayStation</span>
+          </a>
+          <a href="game.html?slug=nintendo" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Nintendo</span>
+          </a>
+          <a href="game.html?slug=razer-gold" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Razer Gold</span>
+          </a>
+          <a href="game.html?slug=xbox-pass" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Xbox Pass</span>
+          </a>
+          <a href="game.html?slug=roblox-card" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Roblox Card</span>
+          </a>
+          <a href="game.html?slug=garena-shell" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Garena Shell</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 4D. Grid Ikon Game: Item, Koin Game & Joki (4x2) -->
+      <section id="katalog-item" class="catalog-section" aria-labelledby="heading-item">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">category</span>
+            <h2 id="heading-item" class="section-title">Item, Koin &amp; Joki</h2>
+          </div>
+          <a href="#katalog-produk" class="see-all-link">
+            <span>Lihat Semua</span>
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <div class="grid-4">
+          <a href="game.html?cat=skin-hero" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Skin Hero</span>
+          </a>
+          <a href="game.html?cat=koin-emas" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Koin Emas</span>
+          </a>
+          <a href="game.html?cat=joki-rank" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Joki Rank</span>
+          </a>
+          <a href="game.html?cat=gift-skin" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Gift Skin</span>
+          </a>
+          <a href="game.html?cat=item-rpg" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Item RPG</span>
+          </a>
+          <a href="game.html?cat=bundle-fps" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Bundle FPS</span>
+          </a>
+          <a href="game.html?cat=jasa-mabar" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Jasa Mabar</span>
+          </a>
+          <a href="game.html?cat=battle-pass" class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+            <span class="poster-slot-label">Battle Pass</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 4E. Grid Daftar Produk (2 Kolom) -->
+      <section id="katalog-produk" class="catalog-section" aria-labelledby="heading-produk">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">local_fire_department</span>
+            <h2 id="heading-produk" class="section-title">Penawaran Terlaris</h2>
+          </div>
+          <a href="game.html" class="see-all-link">
+            <span>Lihat Semua</span>
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <div class="grid-2">
+          <a href="game.html?slug=mobile-legends" class="product-card">
+            <span class="product-poster-slot">
+              <span class="material-symbols-outlined" style="font-size: 26px;" aria-hidden="true">add_photo_alternate</span>
+              <span class="product-poster-text">Poster Produk</span>
+            </span>
+            <div class="product-body">
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <span class="product-game">Mobile Legends</span>
+                <h3 class="card-title-sm">86 Diamonds + Bonus</h3>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 4px;">
+                <p class="card-price tabular-nums">Rp 19.500</p>
+                <div class="store-row">
+                  <span class="material-symbols-outlined" style="font-size: 14px; color: var(--primary);" aria-hidden="true">verified</span>
+                  <span>GAME.ID Official</span>
+                </div>
+                <div class="card-meta-row">
+                  <span class="rating-badge tabular-nums">
+                    <span class="material-symbols-outlined icon-filled" style="font-size: 12px; color: var(--primary);" aria-hidden="true">star</span>
+                    4.9
+                  </span>
+                  <span class="tabular-nums">2,3rb terjual</span>
+                </div>
+              </div>
+            </div>
+          </a>
+
+          <a href="game.html?slug=free-fire" class="product-card">
+            <span class="product-poster-slot">
+              <span class="material-symbols-outlined" style="font-size: 26px;" aria-hidden="true">add_photo_alternate</span>
+              <span class="product-poster-text">Poster Produk</span>
+            </span>
+            <div class="product-body">
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <span class="product-game">Free Fire</span>
+                <h3 class="card-title-sm">140 Diamonds Instan</h3>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 4px;">
+                <p class="card-price tabular-nums">Rp 18.800</p>
+                <div class="store-row">
+                  <span class="material-symbols-outlined" style="font-size: 14px; color: var(--primary);" aria-hidden="true">verified</span>
+                  <span>TopUp Kilat</span>
+                </div>
+                <div class="card-meta-row">
+                  <span class="rating-badge tabular-nums">
+                    <span class="material-symbols-outlined icon-filled" style="font-size: 12px; color: var(--primary);" aria-hidden="true">star</span>
+                    4.9
+                  </span>
+                  <span class="tabular-nums">1,9rb terjual</span>
+                </div>
+              </div>
+            </div>
+          </a>
+
+          <a href="game.html?slug=genshin-impact" class="product-card">
+            <span class="product-poster-slot">
+              <span class="material-symbols-outlined" style="font-size: 26px;" aria-hidden="true">add_photo_alternate</span>
+              <span class="product-poster-text">Poster Produk</span>
+            </span>
+            <div class="product-body">
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <span class="product-game">Genshin Impact</span>
+                <h3 class="card-title-sm">300 + 30 Genesis Crystal</h3>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 4px;">
+                <p class="card-price tabular-nums">Rp 68.500</p>
+                <div class="store-row">
+                  <span class="material-symbols-outlined" style="font-size: 14px; color: var(--primary);" aria-hidden="true">verified</span>
+                  <span>Arcane Store</span>
+                </div>
+                <div class="card-meta-row">
+                  <span class="rating-badge tabular-nums">
+                    <span class="material-symbols-outlined icon-filled" style="font-size: 12px; color: var(--primary);" aria-hidden="true">star</span>
+                    5.0
+                  </span>
+                  <span class="tabular-nums">840 terjual</span>
+                </div>
+              </div>
+            </div>
+          </a>
+
+          <a href="game.html?slug=steam-wallet" class="product-card">
+            <span class="product-poster-slot">
+              <span class="material-symbols-outlined" style="font-size: 26px;" aria-hidden="true">add_photo_alternate</span>
+              <span class="product-poster-text">Poster Produk</span>
+            </span>
+            <div class="product-body">
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <span class="product-game">Steam Wallet</span>
+                <h3 class="card-title-sm">Kode Voucher IDR 90.000</h3>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 4px;">
+                <p class="card-price tabular-nums">Rp 91.500</p>
+                <div class="store-row">
+                  <span class="material-symbols-outlined" style="font-size: 14px; color: var(--primary);" aria-hidden="true">verified</span>
+                  <span>GAME.ID Official</span>
+                </div>
+                <div class="card-meta-row">
+                  <span class="rating-badge tabular-nums">
+                    <span class="material-symbols-outlined icon-filled" style="font-size: 12px; color: var(--primary);" aria-hidden="true">star</span>
+                    4.9
+                  </span>
+                  <span class="tabular-nums">1,1rb terjual</span>
+                </div>
+              </div>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 5. Ulasan Pelanggan & Kanal Pembayaran -->
+      <section class="reviews-section" aria-labelledby="heading-ulasan">
+        <div class="section-title-group" style="padding: 0 var(--gutter-lg);">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">reviews</span>
+          <h2 id="heading-ulasan" class="section-title">Ulasan Pelanggan</h2>
+        </div>
+
+        <div class="reviews-carousel no-scrollbar">
+          <article class="review-card">
+            <div class="review-top">
+              <div class="reviewer">
+                <span class="avatar-circle">R</span>
+                <div>
+                  <p style="font-size: 14px; font-weight: 500;">Raka Pratama</p>
+                  <p style="font-size: 12px; color: var(--on-surface-variant);">Pembeli Terverifikasi</p>
+                </div>
+              </div>
+              <span class="rating-inline tabular-nums">
+                <span class="material-symbols-outlined icon-filled" style="font-size: 16px; color: var(--primary);" aria-hidden="true">star</span>
+                5.0
+              </span>
+            </div>
+            <p style="font-size: 14px; color: var(--on-surface-variant);">
+              Top up diamond masuk kurang dari 10 detik, bukti transaksi langsung dikirim ke WhatsApp.
+            </p>
+          </article>
+
+          <article class="review-card">
+            <div class="review-top">
+              <div class="reviewer">
+                <span class="avatar-circle">D</span>
+                <div>
+                  <p style="font-size: 14px; font-weight: 500;">Dina Maulida</p>
+                  <p style="font-size: 12px; color: var(--on-surface-variant);">Pembeli Terverifikasi</p>
+                </div>
+              </div>
+              <span class="rating-inline tabular-nums">
+                <span class="material-symbols-outlined icon-filled" style="font-size: 16px; color: var(--primary);" aria-hidden="true">star</span>
+                4.9
+              </span>
+            </div>
+            <p style="font-size: 14px; color: var(--on-surface-variant);">
+              Tampilan bersih, gampang cari gamenya dari HP, bayar pakai DANA langsung beres.
+            </p>
+          </article>
+        </div>
+
+        <div class="pagination-dots" aria-hidden="true">
+          <span class="dot-active"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+
+        <div class="payment-wrap">
+          <h3 style="font-size: 14px; font-weight: 700; text-align: center;">Metode Pembayaran Lengkap</h3>
+          <div class="payment-grid">
+            <span class="payment-chip">DANA</span>
+            <span class="payment-chip">GoPay</span>
+            <span class="payment-chip">OVO</span>
+            <span class="payment-chip">ShopeePay</span>
+            <span class="payment-chip">BCA</span>
+            <span class="payment-chip">Mandiri</span>
+            <span class="payment-chip">BRI</span>
+            <span class="payment-chip">Alfamart</span>
+            <span class="payment-chip">Indomaret</span>
+            <span class="payment-chip">Telkomsel</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Footer Informasi -->
+      <footer class="site-footer">
+        <nav aria-label="Tautan informasi" class="footer-links">
+          <a href="#tentang" class="footer-link-item">
+            <span>Tentang Kami</span>
+            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#hubungi" class="footer-link-item">
+            <span>Hubungi Kami</span>
+            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#aturan" class="footer-link-item">
+            <span>Aturan Penggunaan</span>
+            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#privasi" class="footer-link-item">
+            <span>Kebijakan Privasi</span>
+            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="admin/login.html" class="footer-link-item">
+            <span>Masuk Admin</span>
+            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
+          </a>
+        </nav>
+
+        <div class="social-row">
+          <a href="#instagram" class="social-btn" aria-label="Instagram GAME.ID">
+            <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">photo_camera</span>
+          </a>
+          <a href="#tiktok" class="social-btn" aria-label="TikTok GAME.ID">
+            <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">music_note</span>
+          </a>
+          <a href="#youtube" class="social-btn" aria-label="YouTube GAME.ID">
+            <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">play_circle</span>
+          </a>
+          <a href="#whatsapp" class="social-btn" aria-label="WhatsApp GAME.ID">
+            <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">chat</span>
+          </a>
+        </div>
+
+        <p class="complaint-text">
+          Layanan Pengaduan Konsumen: cs@game.id • WhatsApp 0811-0000-2026 • Direktorat Jenderal Perlindungan Konsumen dan Tertib Niaga Kementerian Perdagangan RI.
+        </p>
+      </footer>
+
+    </main>
+
+    <!-- 7. Fixed Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Navigasi utama bawah">
+      <div class="bottom-nav-grid">
+        <a href="index.html" aria-current="page" class="bottom-nav-item active">
+          <span class="material-symbols-outlined icon-filled" style="font-size: 22px;" aria-hidden="true">home</span>
+          <span>Beranda</span>
+        </a>
+        <a href="#katalog-topup" class="bottom-nav-item">
+          <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">favorite</span>
+          <span>Favorit</span>
+        </a>
+        <a href="status.html" class="bottom-nav-item">
+          <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">receipt_long</span>
+          <span>Transaksi</span>
+        </a>
+        <a href="akun.html" class="bottom-nav-item">
+          <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">person</span>
+          <span>Akun</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- Hamburger Left Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="Menu navigasi">
+    <aside class="nav-drawer">
+      <div class="drawer-header">
+        <img src="asset/logo.png" alt="Logo GAME.ID" style="height: 32px; width: auto; border-radius: var(--radius-default); object-fit: contain;">
+        <button type="button" id="close-menu" class="icon-btn" aria-label="Tutup menu">
+          <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <nav class="drawer-nav" aria-label="Menu navigasi samping">
+        <a href="index.html" class="drawer-link">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">home</span>
+          <span>Beranda</span>
+        </a>
+        <a href="#katalog-topup" class="drawer-link">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">sports_esports</span>
+          <span>Top Up Game</span>
+        </a>
+        <a href="#katalog-voucher" class="drawer-link">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">redeem</span>
+          <span>Gift Card &amp; Voucher</span>
+        </a>
+        <a href="#katalog-item" class="drawer-link">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">category</span>
+          <span>Item, Koin &amp; Joki</span>
+        </a>
+        <a href="#katalog-produk" class="drawer-link">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">local_fire_department</span>
+          <span>Penawaran Terlaris</span>
+        </a>
+        <a href="status.html" class="drawer-link">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">receipt_long</span>
+          <span>Cek Status Pesanan</span>
+        </a>
+        <a href="#heading-ulasan" class="drawer-link">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">reviews</span>
+          <span>Ulasan Pelanggan</span>
+        </a>
+      </nav>
+
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--outline);">
+        <a href="masuk.html" class="btn-primary" style="width: 100%;">Masuk / Daftar</a>
+      </div>
+    </aside>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/api.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

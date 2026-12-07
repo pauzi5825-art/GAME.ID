@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pemulihan Akun — GAME.ID</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/dasar.css">
+  <link rel="stylesheet" href="css/komponen.css">
+</head>
+<body>
+  <div class="page-shell auth-shell">
+
+    <header class="top-header">
+      <div class="header-row">
+        <div class="header-left">
+          <a href="masuk.html" class="icon-btn" aria-label="Kembali ke halaman masuk">
+            <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">arrow_back</span>
+          </a>
+          <a href="index.html" class="brand-link" aria-label="GAME.ID Beranda">
+            <img src="asset/logo.png" alt="Logo GAME.ID" class="brand-logo">
+          </a>
+        </div>
+        <a href="masuk.html" class="see-all-link">Masuk</a>
+      </div>
+    </header>
+
+    <main class="auth-main">
+      <section class="auth-card" aria-labelledby="heading-lupa">
+        <div class="auth-card-header">
+          <span class="badge-primary">Pemulihan Akun</span>
+          <h1 id="heading-lupa" class="section-title">Lupa Akun atau Sandi?</h1>
+          <p class="auth-subtitle">Masukkan email atau nomor WhatsApp terdaftar untuk mencari akun dan mengirim kode reset.</p>
+        </div>
+
+        <form id="form-lupa" class="auth-form" novalidate>
+          <div class="form-group">
+            <label for="recover-identity" class="form-label">Email atau Nomor WhatsApp Terdaftar</label>
+            <div class="input-box">
+              <span class="material-symbols-outlined input-icon" aria-hidden="true">person_search</span>
+              <input id="recover-identity" name="identity" type="text" class="form-control" placeholder="nama@email.com atau 08xxxxxxxxxx" required>
+            </div>
+          </div>
+
+          <div id="otp-step" class="form-group" style="display: none;">
+            <label for="recover-otp" class="form-label">Kode Verifikasi (6 Digit)</label>
+            <div class="input-box">
+              <span class="material-symbols-outlined input-icon" aria-hidden="true">pin</span>
+              <input id="recover-otp" name="otp" type="text" inputmode="numeric" maxlength="6" class="form-control" placeholder="Masukkan 6 digit kode">
+            </div>
+          </div>
+
+          <div id="newpass-step" class="form-group" style="display: none;">
+            <label for="recover-newpass" class="form-label">Kata Sandi Baru</label>
+            <div class="input-box">
+              <span class="material-symbols-outlined input-icon" aria-hidden="true">lock_reset</span>
+              <input id="recover-newpass" name="new_password" type="password" class="form-control" placeholder="Minimal 8 karakter" minlength="8">
+              <button type="button" class="toggle-pass-btn" data-target="recover-newpass" aria-label="Tampilkan atau sembunyikan kata sandi">
+                <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <p id="auth-feedback" class="form-feedback" role="alert" aria-live="polite"></p>
+
+          <button type="submit" id="btn-submit-lupa" class="btn-primary btn-block">Kirim Kode Pemulihan</button>
+        </form>
+
+        <div class="auth-footer">
+          <span>Ingat detail akunmu?</span>
+          <a href="masuk.html" class="see-all-link">Kembali Masuk</a>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
