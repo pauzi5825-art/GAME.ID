@@ -657,5 +657,48 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/api.js"></script>
   <script src="js/game.js"></script>
+  <script>
+  (async function loadBerandaGames() {
+    const sb = window.GameIDApi && window.GameIDApi.client;
+    if (!sb) return;
+
+    // Cari grid Top Up Game berdasarkan kartu game pertama di beranda
+    const firstCard = document.querySelector('a[href^="game.html?slug="]');
+    const gameGrid = firstCard ? firstCard.parentElement : null;
+    if (!gameGrid) return;
+
+    const { data: games, error } = await sb
+      .from('games')
+      .select('id, name, slug, banner_url, poster_url')
+      .order('name', { ascending: true });
+
+    if (error || !games || games.length === 0) return;
+
+    // Salin struktur dan class kartu asli agar tampilan CSS tetap persis
+    const templateCard = firstCard.cloneNode(true);
+
+    gameGrid.innerHTML = games.map(function (g) {
+      const card = templateCard.cloneNode(true);
+      card.href = 'game.html?slug=' + encodeURIComponent(g.slug);
+      card.setAttribute('data-game-name', (g.name || '').toLowerCase());
+
+      // Ganti gambar poster/ikon jika tersedia di Supabase
+      const imgUrl = g.banner_url || g.poster_url || '';
+      const posterBox = card.firstElementChild;
+      if (posterBox && imgUrl) {
+        posterBox.style.overflow = 'hidden';
+        posterBox.innerHTML = `<img src="${imgUrl}" alt="${g.name}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`;
+      }
+
+      // Ganti label nama game pada elemen teks terakhir di dalam kartu
+      const labelEl = card.lastElementChild;
+      if (labelEl) {
+        labelEl.textContent = g.name;
+      }
+
+      return card.outerHTML;
+    }).join('');
+  })();
+</script>
 </body>
 </html>
