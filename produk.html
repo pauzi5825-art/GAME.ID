@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Produk — GAME.ID</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../css/admin-produk.css">
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <img src="../asset/logo.png" alt="Logo GAME.ID" class="brand-logo" onerror="this.style.display='none'">
+        <span class="admin-badge">Admin</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Ganti tema tampilan">
+          <span class="material-symbols-outlined icon-md" id="theme-icon" aria-hidden="true">dark_mode</span>
+        </button>
+        <button type="button" id="btn-logout" class="icon-btn" aria-label="Keluar dari admin" title="Keluar">
+          <span class="material-symbols-outlined icon-md" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="page-intro">
+        <div>
+          <h1 class="headline-md">Kelola Produk</h1>
+          <p class="body-sm">Atur daftar game, poster, dan harga nominal top-up</p>
+        </div>
+        <button type="button" id="open-game-modal-btn" class="quick-add-btn">
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">add</span>
+          <span>Tambah Game</span>
+        </button>
+      </div>
+
+      <div id="status-banner" class="status-banner" role="alert">
+        <span class="material-symbols-outlined icon-sm" id="status-icon" aria-hidden="true">info</span>
+        <span id="status-text"></span>
+      </div>
+
+      <!-- Bagian 1: Daftar Layanan Game -->
+      <section class="section-card" aria-labelledby="games-heading">
+        <div class="section-header">
+          <h2 id="games-heading" class="title-md">Daftar Layanan Game</h2>
+          <span id="games-count-label" class="body-sm tabular-nums">0 game</span>
+        </div>
+
+        <div id="game-list" class="game-list">
+          <div class="empty-state">
+            <span class="material-symbols-outlined empty-icon" aria-hidden="true">sports_esports</span>
+            <p class="body-md">Memuat daftar game...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bagian 2: Daftar Nominal / Paket Item per Game -->
+      <section class="section-card" aria-labelledby="nominals-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="nominals-heading" class="title-md">Nominal & Harga Item</h2>
+            <p id="selected-game-subtitle" class="body-sm">Pilih salah satu game di atas untuk mengatur nominal</p>
+          </div>
+          <button type="button" id="open-product-modal-btn" class="secondary-add-btn" disabled>
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">add_circle</span>
+            <span>Nominal</span>
+          </button>
+        </div>
+
+        <div id="product-list" class="product-list">
+          <div class="empty-state">
+            <span class="material-symbols-outlined empty-icon" aria-hidden="true">inventory_2</span>
+            <p class="body-md">Belum ada game dipilih.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav" aria-label="Navigasi admin">
+      <a href="dasbor.html" class="nav-item">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">dashboard</span>
+        <span>Dasbor</span>
+      </a>
+      <a href="pesanan.html" class="nav-item">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">receipt_long</span>
+        <span>Pesanan</span>
+      </a>
+      <a href="produk.html" class="nav-item active">
+        <span class="material-symbols-outlined nav-icon filled" aria-hidden="true">inventory_2</span>
+        <span>Produk</span>
+      </a>
+      <a href="../index.html" class="nav-item">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">storefront</span>
+        <span>Toko</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Modal Tambah / Edit Game -->
+  <div id="game-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="game-modal-title">
+    <form id="game-form" class="modal-card">
+      <h2 id="game-modal-title" class="title-md">Tambah Layanan Game</h2>
+      <input type="hidden" id="edit-game-id">
+
+      <label class="field-group">
+        <span class="field-label">Nama Game *</span>
+        <input type="text" id="game-name-input" class="field-input" placeholder="Contoh: Mobile Legends" required>
+      </label>
+
+      <label class="field-group">
+        <span class="field-label">Slug URL (otomatis jika dikosongkan)</span>
+        <input type="text" id="game-slug-input" class="field-input" placeholder="mobile-legends">
+      </label>
+
+      <label class="field-group">
+        <span class="field-label">URL Gambar Poster / Ikon</span>
+        <input type="url" id="game-banner-input" class="field-input" placeholder="https://...">
+      </label>
+
+      <label class="field-group">
+        <span class="field-label">Deskripsi Singkat</span>
+        <input type="text" id="game-desc-input" class="field-input" placeholder="Pengiriman otomatis langsung ke ID akun.">
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="game-zone-checkbox" checked>
+        <span>Membutuhkan kolom Server / Zone ID</span>
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" id="close-game-modal" class="btn-secondary">Batal</button>
+        <button type="submit" id="save-game-btn" class="btn-primary">Simpan Game</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Tambah / Edit Nominal Produk -->
+  <div id="product-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+    <form id="product-form" class="modal-card">
+      <h2 id="product-modal-title" class="title-md">Tambah Nominal Item</h2>
+      <input type="hidden" id="edit-product-id">
+
+      <label class="field-group">
+        <span class="field-label">Nama Item / Nominal *</span>
+        <input type="text" id="product-name-input" class="field-input" placeholder="Contoh: 86 Diamonds" required>
+      </label>
+
+      <label class="field-group">
+        <span class="field-label">Harga Jual (Rp) *</span>
+        <input type="number" id="product-price-input" class="field-input tabular-nums" placeholder="19500" min="100" required>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="product-active-checkbox" checked>
+        <span>Stok tersedia (tampilkan aktif ke pembeli)</span>
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" id="close-product-modal" class="btn-secondary">Batal</button>
+        <button type="submit" id="save-product-btn" class="btn-primary">Simpan Nominal</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/admin-produk.js"></script>
+</body>
+</html>
