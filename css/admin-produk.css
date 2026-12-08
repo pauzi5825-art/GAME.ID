@@ -462,6 +462,97 @@ button {
   color: var(--on-surface);
 }
 
+.hidden {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.label-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.source-tabs {
+  display: inline-flex;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-default);
+  background-color: var(--surface-container-low);
+  padding: 2px;
+}
+
+.source-tab {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+.source-tab.active {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.upload-trigger {
+  min-height: 48px;
+  border: 1.5px dashed var(--outline-variant);
+  border-radius: var(--radius-default);
+  background-color: var(--surface-container-low);
+  padding: 10px var(--gutter-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--primary);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+.upload-trigger:hover {
+  border-color: var(--primary);
+  background-color: var(--primary-container);
+}
+
+.poster-preview-box {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-default);
+  border: 1px solid var(--outline);
+  overflow: hidden;
+  background-color: var(--surface-container-low);
+}
+.poster-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.clear-poster-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: rgba(15, 23, 42, 0.75);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 .field-input {
   width: 100%;
   min-height: 44px;
