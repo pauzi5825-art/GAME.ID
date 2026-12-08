@@ -268,3 +268,14 @@
 
   initAccount();
 })();
+
+// Tampilkan tombol menuju Panel Admin khusus jika user berstatus admin
+if (profile && profile.role === 'admin') {
+  const adminLink = document.createElement('a');
+  adminLink.href = 'admin/login.html';
+  adminLink.textContent = 'Buka Panel Admin';
+  adminLink.className = 'btn-admin-shortcut';
+  adminLink.style.cssText = 'display:block;margin-top:12px;padding:12px;text-align:center;background:#2563EB;color:#fff;border-radius:10px;font-weight:600;text-decoration:none;';
+  const container = document.querySelector('.profile-card') || document.body;
+  container.appendChild(adminLink);
+}
