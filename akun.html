@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akun Saya — GAME.ID</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/akun.css">
+</head>
+<body>
+  <div class="page-shell">
+
+    <header class="top-bar">
+      <a href="index.html" class="brand-link" aria-label="GAME.ID Beranda">
+        <img src="asset/logo.png" alt="Logo GAME.ID" class="brand-logo" onerror="this.style.display='none'">
+        <span>GAME.ID</span>
+      </a>
+
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Ganti tema tampilan">
+          <span class="material-symbols-outlined icon-md" id="theme-icon" aria-hidden="true">dark_mode</span>
+        </button>
+        <button type="button" id="btn-logout" class="btn-logout">
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">logout</span>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <section class="card" aria-label="Profil pengguna">
+        <div class="profile-row">
+          <div class="avatar-lg" id="profile-avatar" aria-hidden="true">G</div>
+          <div class="profile-meta">
+            <h1 class="profile-name" id="profile-name">Memuat profil...</h1>
+            <p class="profile-sub" id="profile-email">-</p>
+            <p class="profile-sub tabular-nums" id="display-wa">WhatsApp: -</p>
+            <span class="verified-pill">
+              <span class="material-symbols-outlined icon-xs" aria-hidden="true">verified</span>
+              Member GAME.ID
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <div class="tabs" role="tablist" aria-label="Menu akun">
+        <button type="button" class="tab-btn active" data-acc-tab="orders" role="tab" aria-selected="true">
+          Riwayat Pesanan
+        </button>
+        <button type="button" class="tab-btn" data-acc-tab="settings" role="tab" aria-selected="false">
+          Pengaturan
+        </button>
+      </div>
+
+      <section id="panel-orders" class="panel-section" aria-label="Riwayat pesanan dan lacak invoice">
+        <div class="search-box">
+          <span class="material-symbols-outlined icon-search" aria-hidden="true">search</span>
+          <input type="search" id="invoice-search" placeholder="Cari nomor invoice atau nama game..." aria-label="Cari nomor invoice">
+        </div>
+
+        <div class="filter-chips no-scrollbar" role="group" aria-label="Filter status pesanan">
+          <button type="button" class="chip active" data-filter="semua">Semua</button>
+          <button type="button" class="chip" data-filter="berhasil">Berhasil</button>
+          <button type="button" class="chip" data-filter="diproses">Diproses</button>
+          <button type="button" class="chip" data-filter="menunggu">Menunggu</button>
+        </div>
+
+        <div class="order-list" id="order-list">
+          <div class="empty-state" id="empty-orders">
+            <span class="material-symbols-outlined icon-empty" aria-hidden="true">receipt_long</span>
+            <p class="order-title">Belum ada riwayat pesanan</p>
+            <p class="order-sub">Transaksi top-up game kamu akan otomatis muncul di sini.</p>
+            <a href="index.html" class="btn-primary btn-empty">Mulai Top-Up</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-settings" class="panel-section hidden" aria-label="Pengaturan akun">
+        <form id="profile-form" class="card">
+          <h2 class="section-heading">Data Profil &amp; WhatsApp</h2>
+          <label class="field-group">
+            <span class="field-label">Nama Lengkap</span>
+            <input type="text" id="name-input" required class="field-input" placeholder="Nama lengkap kamu">
+          </label>
+          <label class="field-group">
+            <span class="field-label">Nomor WhatsApp Aktif</span>
+            <input type="tel" id="wa-input" required class="field-input" placeholder="08xxxxxxxxxx">
+          </label>
+          <button type="submit" id="btn-save-profile" class="btn-primary">
+            Simpan Perubahan Profil
+          </button>
+          <p id="wa-status" class="status-msg"></p>
+        </form>
+
+        <form id="pw-form" class="card">
+          <h2 class="section-heading">Ubah Kata Sandi</h2>
+          <label class="field-group">
+            <span class="field-label">Kata Sandi Baru</span>
+            <input type="password" id="new-pw" required minlength="6" class="field-input" placeholder="Minimal 6 karakter">
+          </label>
+          <label class="field-group">
+            <span class="field-label">Ulangi Kata Sandi Baru</span>
+            <input type="password" id="confirm-pw" required minlength="6" class="field-input" placeholder="Ketik ulang kata sandi baru">
+          </label>
+          <button type="submit" id="btn-save-pw" class="btn-primary">
+            Perbarui Kata Sandi
+          </button>
+          <p id="pw-status" class="status-msg"></p>
+        </form>
+      </section>
+
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navigasi utama bawah">
+      <div class="bottom-nav-grid">
+        <a href="index.html" class="bottom-nav-item">
+          <span class="material-symbols-outlined icon-nav" aria-hidden="true">home</span>
+          <span>Beranda</span>
+        </a>
+        <a href="index.html#katalog-topup" class="bottom-nav-item">
+          <span class="material-symbols-outlined icon-nav" aria-hidden="true">sports_esports</span>
+          <span>Katalog</span>
+        </a>
+        <a href="#panel-orders" id="nav-orders" class="bottom-nav-item">
+          <span class="material-symbols-outlined icon-nav" aria-hidden="true">receipt_long</span>
+          <span>Transaksi</span>
+        </a>
+        <a href="akun.html" aria-current="page" class="bottom-nav-item active">
+          <span class="material-symbols-outlined icon-nav icon-filled" aria-hidden="true">person</span>
+          <span>Akun</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/api.js"></script>
+  <script src="js/akun.js"></script>
+</body>
+</html>
