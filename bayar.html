@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Konfirmasi Pembayaran — GAME.ID</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/bayar.css">
+</head>
+<body>
+  <div class="page-shell">
+
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="top-left">
+        <a href="akun.html" class="icon-btn" aria-label="Kembali ke akun">
+          <span class="material-symbols-outlined icon-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="page-title">Konfirmasi Pembayaran</h1>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Ganti tema tampilan">
+          <span class="material-symbols-outlined icon-md" id="theme-icon" aria-hidden="true">dark_mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <div id="status-banner" class="status-banner" role="alert">
+        <span class="material-symbols-outlined icon-sm" id="status-icon" aria-hidden="true">info</span>
+        <span id="status-text"></span>
+      </div>
+
+      <!-- Status & Batas Waktu -->
+      <section class="card timer-card" aria-label="Status pembayaran">
+        <div class="timer-top">
+          <div>
+            <span class="muted-text">Nomor Invoice</span>
+            <p id="invoice-code-text" class="invoice-code tabular-nums">Memuat...</p>
+          </div>
+          <span id="order-status-badge" class="status-badge pending">Menunggu Bayar</span>
+        </div>
+        <div class="countdown-box">
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">schedule</span>
+          <span>Selesaikan pembayaran dalam <strong id="countdown-text" class="tabular-nums">30:00</strong></span>
+        </div>
+      </section>
+
+      <!-- Tujuan Transfer E-Wallet -->
+      <section class="card" aria-labelledby="dest-heading">
+        <h2 id="dest-heading" class="step-title">Tujuan Transfer E-Wallet</h2>
+        <div class="wallet-dest-box">
+          <div class="wallet-dest-header">
+            <span class="material-symbols-outlined icon-wallet" aria-hidden="true">account_balance_wallet</span>
+            <strong id="payment-method-name" class="wallet-title">-</strong>
+          </div>
+          <div class="account-copy-row">
+            <div>
+              <span class="muted-text">Nomor Tujuan / VA</span>
+              <p id="dest-account-number" class="dest-number tabular-nums">-</p>
+              <span id="dest-account-holder" class="muted-text">a.n. GAME.ID Official</span>
+            </div>
+            <button type="button" id="copy-number-btn" class="copy-btn">
+              <span class="material-symbols-outlined icon-xs" aria-hidden="true">content_copy</span>
+              <span>Salin</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="total-highlight">
+          <span class="muted-text">Total yang Harus Dibayar</span>
+          <div class="total-copy-row">
+            <strong id="pay-total-amount" class="total-price tabular-nums">Rp 0</strong>
+            <button type="button" id="copy-amount-btn" class="copy-btn">
+              <span class="material-symbols-outlined icon-xs" aria-hidden="true">content_copy</span>
+              <span>Salin Nominal</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rincian Pesanan -->
+      <section class="card" aria-labelledby="detail-heading">
+        <h2 id="detail-heading" class="step-title">Rincian Pesanan</h2>
+        <div class="detail-list">
+          <div class="detail-row">
+            <span class="muted-text">Layanan Game</span>
+            <strong id="detail-game" class="detail-val">-</strong>
+          </div>
+          <div class="detail-row">
+            <span class="muted-text">Item / Nominal</span>
+            <strong id="detail-item" class="detail-val">-</strong>
+          </div>
+          <div class="detail-row">
+            <span class="muted-text">ID Tujuan</span>
+            <strong id="detail-player" class="detail-val tabular-nums">-</strong>
+          </div>
+          <div class="detail-row">
+            <span class="muted-text">Waktu Pemesanan</span>
+            <strong id="detail-time" class="detail-val tabular-nums">-</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tombol Konfirmasi -->
+      <section class="action-stack">
+        <button type="button" id="btn-confirm-paid" class="btn-primary">
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">verified</span>
+          <span>Saya Sudah Bayar</span>
+        </button>
+        <button type="button" id="btn-check-status" class="btn-secondary">
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">sync</span>
+          <span>Cek Status Pesanan</span>
+        </button>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Pop-Up Status Pembayaran (Diproses / Berhasil / Gagal) -->
+  <div id="payment-popup" class="popup-backdrop" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+    <div class="popup-card">
+      <!-- Animasi 1: Sedang Diproses (Spinner Berputar) -->
+      <div id="anim-processing" class="anim-box show">
+        <div class="spinner-ring" aria-hidden="true"></div>
+      </div>
+
+      <!-- Animasi 2: Berhasil (Centang Hijau) -->
+      <div id="anim-success" class="anim-box">
+        <div class="circle-badge success-badge" aria-hidden="true">
+          <span class="material-symbols-outlined pop-icon">check</span>
+        </div>
+      </div>
+
+      <!-- Animasi 3: Gagal / Ditolak (Silang Merah) -->
+      <div id="anim-failed" class="anim-box">
+        <div class="circle-badge failed-badge" aria-hidden="true">
+          <span class="material-symbols-outlined pop-icon">close</span>
+        </div>
+      </div>
+
+      <h2 id="popup-title" class="popup-title">Pembelian Sedang Diproses</h2>
+      <p id="popup-desc" class="popup-desc">Sistem sedang memverifikasi pembayaran dan memproses pesanan Anda. Mohon tunggu sebentar...</p>
+
+      <div id="popup-actions" class="popup-actions">
+        <button type="button" id="popup-close-btn" class="btn-secondary full-btn">Tutup</button>
+        <a href="akun.html" id="popup-history-btn" class="btn-primary full-btn">Lihat Riwayat</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/api.js"></script>
+  <script src="js/bayar.js"></script>
+</body>
+</html>
