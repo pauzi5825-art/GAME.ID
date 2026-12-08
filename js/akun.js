@@ -1,5 +1,9 @@
 (function () {
-  const sb = window.GameIDApi && window.GameIDApi.supabase;
+  // Inisialisasi klien Supabase dari variabel global js/api.js
+  const sb = (window.GameIDApi && window.GameIDApi.supabase)
+    || (window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined'
+      ? window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim())
+      : null);
 
   // 1. Theme Toggle
   const themeBtn = document.getElementById('theme-toggle');
