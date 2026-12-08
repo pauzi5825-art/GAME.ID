@@ -90,6 +90,117 @@
     });
   }
 
+  // Pengaturan Unggah Gambar & Preview Poster
+  let posterMode = 'upload';
+  let selectedPosterFile = null;
+  let existingPosterUrl = '';
+
+  const bannerFileInput = document.getElementById('game-banner-file');
+  const bannerUrlInput = document.getElementById('game-banner-input');
+  const uploadFileLabel = document.getElementById('upload-file-label');
+  const previewBox = document.getElementById('poster-preview-box');
+  const previewImg = document.getElementById('poster-preview-img');
+  const clearPosterBtn = document.getElementById('clear-poster-btn');
+
+  function setPosterPreview(src) {
+    if (src) {
+      previewImg.src = src;
+      previewBox.classList.remove('hidden');
+    } else {
+      previewImg.src = '';
+      previewBox.classList.add('hidden');
+    }
+  }
+
+  function switchPosterMode(mode) {
+    posterMode = mode;
+    document.querySelectorAll('[data-poster-mode]').forEach(function (tab) {
+      tab.classList.toggle('active', tab.getAttribute('data-poster-mode') === mode);
+    });
+    document.getElementById('poster-upload-panel').classList.toggle('hidden', mode !== 'upload');
+    document.getElementById('poster-url-panel').classList.toggle('hidden', mode !== 'url');
+  }
+
+  document.querySelectorAll('[data-poster-mode]').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      switchPosterMode(tab.getAttribute('data-poster-mode'));
+    });
+  });
+
+  bannerFileInput.addEventListener('change', function () {
+    const file = bannerFileInput.files && bannerFileInput.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showStatus('error', 'error', 'Ukuran gambar maksimal 5 MB.');
+      bannerFileInput.value = '';
+      return;
+    }
+    selectedPosterFile = file;
+    uploadFileLabel.textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = function (ev) { setPosterPreview(ev.target.result); };
+    reader.readAsDataURL(file);
+  });
+
+  bannerUrlInput.addEventListener('input', function () {
+    selectedPosterFile = null;
+    existingPosterUrl = bannerUrlInput.value.trim();
+    setPosterPreview(existingPosterUrl);
+  });
+
+  clearPosterBtn.addEventListener('click', function () {
+    selectedPosterFile = null;
+    existingPosterUrl = '';
+    bannerFileInput.value = '';
+    bannerUrlInput.value = '';
+    uploadFileLabel.textContent = 'Pilih gambar dari perangkat (JPG/PNG/WEBP)';
+    setPosterPreview('');
+  });
+
+  function compressImageToDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const maxSide = 480;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+            else { w = Math.round((w * maxSide) / h); h = maxSide; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/webp', 0.82));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function resolvePosterUrl(slug) {
+    if (posterMode === 'url') return bannerUrlInput.value.trim() || null;
+    if (!selectedPosterFile) return existingPosterUrl || null;
+
+    const ext = (selectedPosterFile.name.split('.').pop() || 'png').toLowerCase();
+    const filePath = (slug || 'game') + '-' + Date.now() + '.' + ext;
+
+    const { error: uploadErr } = await sb.storage
+      .from('game-posters')
+      .upload(filePath, selectedPosterFile, { upsert: true });
+
+    if (!uploadErr) {
+      const { data: pub } = sb.storage.from('game-posters').getPublicUrl(filePath);
+      if (pub && pub.publicUrl) return pub.publicUrl;
+    }
+
+    return await compressImageToDataUrl(selectedPosterFile);
+  }
+  
   // 3. State Data Game & Nominal
   let gamesList = [];
   let selectedGameId = null;
@@ -244,14 +355,14 @@
     const editId = document.getElementById('edit-game-id').value;
     const nameVal = document.getElementById('game-name-input').value.trim();
     const slugVal = makeSlug(document.getElementById('game-slug-input').value.trim() || nameVal);
-    const bannerVal = document.getElementById('game-banner-input').value.trim();
     const descVal = document.getElementById('game-desc-input').value.trim();
     const requiresZone = document.getElementById('game-zone-checkbox').checked;
 
+    const finalBannerUrl = await resolvePosterUrl(slugVal);
     const payload = {
       name: nameVal,
       slug: slugVal,
-      banner_url: bannerVal || null,
+      banner_url: finalBannerUrl,
       description: descVal || 'Pengiriman diproses setelah pembayaran terverifikasi.',
       requires_zone: requiresZone
     };
