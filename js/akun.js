@@ -1,5 +1,5 @@
 (function () {
-  const sb = window.GameIDApi && window.GameIDApi.supabase;
+  const sb = window.GameIDApi && (window.GameIDApi.client || window.GameIDApi.supabase);
 
   // 1. Theme Toggle
   const themeBtn = document.getElementById('theme-toggle');
