@@ -1,0 +1,266 @@
+(function () {
+  const sb = window.GameIDApi && window.GameIDApi.supabase;
+
+  // 1. Theme Toggle
+  const themeBtn = document.getElementById('theme-toggle');
+  const themeIcon = document.getElementById('theme-icon');
+
+  function applyTheme(mode) {
+    if (mode === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      if (themeIcon) themeIcon.textContent = 'light_mode';
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      if (themeIcon) themeIcon.textContent = 'dark_mode';
+    }
+    try {
+      localStorage.setItem('gameid_theme', mode);
+    } catch (e) {}
+  }
+
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      applyTheme(isDark ? 'light' : 'dark');
+    });
+  }
+
+  try {
+    if (localStorage.getItem('gameid_theme') === 'dark') applyTheme('dark');
+  } catch (e) {}
+
+  // 2. Tab Switching (Orders vs Settings)
+  const accTabs = document.querySelectorAll('[data-acc-tab]');
+  const panelOrders = document.getElementById('panel-orders');
+  const panelSettings = document.getElementById('panel-settings');
+
+  function switchTab(target) {
+    accTabs.forEach(function (t) {
+      const active = t.getAttribute('data-acc-tab') === target;
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    panelOrders.classList.toggle('hidden', target !== 'orders');
+    panelSettings.classList.toggle('hidden', target !== 'settings');
+  }
+
+  accTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      switchTab(tab.getAttribute('data-acc-tab'));
+    });
+  });
+
+  const navOrders = document.getElementById('nav-orders');
+  if (navOrders) {
+    navOrders.addEventListener('click', function () {
+      switchTab('orders');
+    });
+  }
+
+  // 3. Muat Data Akun dari Supabase Auth
+  let currentUser = null;
+
+  function renderUserProfile(user) {
+    const meta = user.user_metadata || {};
+    const fullName = meta.full_name || meta.nama || user.email.split('@')[0];
+    const phone = meta.phone || meta.whatsapp || user.phone || 'Belum diatur';
+
+    document.getElementById('profile-avatar').textContent = fullName.charAt(0).toUpperCase();
+    document.getElementById('profile-name').textContent = fullName;
+    document.getElementById('profile-email').textContent = user.email;
+    document.getElementById('display-wa').textContent = 'WhatsApp: ' + phone;
+
+    document.getElementById('name-input').value = fullName;
+    document.getElementById('wa-input').value = phone !== 'Belum diatur' ? phone : '';
+  }
+
+  async function loadOrders(userId) {
+    if (!sb) return;
+    const { data, error } = await sb
+      .from('orders')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
+
+    if (error || !data || data.length === 0) return;
+
+    const orderList = document.getElementById('order-list');
+    orderList.innerHTML = data.map(function (item) {
+      const statusRaw = (item.status || 'menunggu').toLowerCase();
+      let badgeClass = 'badge-warning';
+      let badgeLabel = 'Menunggu Bayar';
+      let filterKey = 'menunggu';
+
+      if (statusRaw === 'berhasil' || statusRaw === 'paid' || statusRaw === 'success') {
+        badgeClass = 'badge-success';
+        badgeLabel = 'Berhasil';
+        filterKey = 'berhasil';
+      } else if (statusRaw === 'diproses' || statusRaw === 'processing') {
+        badgeClass = 'badge-info';
+        badgeLabel = 'Diproses';
+        filterKey = 'diproses';
+      }
+
+      const harga = Number(item.total_price || item.price || 0).toLocaleString('id-ID');
+      const tanggal = item.created_at
+        ? new Date(item.created_at).toLocaleString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          })
+        : '-';
+
+      return `
+        <article class="order-card" data-status="${filterKey}">
+          <div class="order-top">
+            <span class="invoice-id tabular-nums">${item.invoice_code || item.id}</span>
+            <span class="badge-status ${badgeClass}">${badgeLabel}</span>
+          </div>
+          <div class="order-mid">
+            <h2 class="order-title">${item.game_name || 'Top-Up Game'} • ${item.item_name || ''}</h2>
+            <p class="order-sub tabular-nums">ID: ${item.player_id || '-'} • ${item.payment_method || '-'}</p>
+          </div>
+          <div class="order-bottom">
+            <span class="order-sub">${tanggal}</span>
+            <span class="order-price tabular-nums">Rp ${harga}</span>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  async function initAccount() {
+    if (!sb) {
+      document.getElementById('profile-name').textContent = 'Koneksi Supabase belum siap';
+      return;
+    }
+    const { data, error } = await sb.auth.getUser();
+    if (error || !data || !data.user) {
+      window.location.href = 'masuk.html';
+      return;
+    }
+    currentUser = data.user;
+    renderUserProfile(currentUser);
+    await loadOrders(currentUser.id);
+  }
+
+  // 4. Logout Supabase
+  const logoutBtn = document.getElementById('btn-logout');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', async function () {
+      if (sb) await sb.auth.signOut();
+      window.location.href = 'masuk.html';
+    });
+  }
+
+  // 5. Simpan Perubahan Nama & Nomor WhatsApp ke Supabase
+  const profileForm = document.getElementById('profile-form');
+  const waStatus = document.getElementById('wa-status');
+
+  if (profileForm) {
+    profileForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!sb || !currentUser) return;
+
+      const btn = document.getElementById('btn-save-profile');
+      const newName = document.getElementById('name-input').value.trim();
+      const newWa = document.getElementById('wa-input').value.trim();
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      waStatus.classList.remove('show', 'error');
+
+      const { data, error } = await sb.auth.updateUser({
+        data: { full_name: newName, phone: newWa }
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Simpan Perubahan Profil';
+
+      if (error) {
+        waStatus.textContent = 'Gagal memperbarui: ' + error.message;
+        waStatus.classList.add('show', 'error');
+      } else {
+        currentUser = data.user;
+        renderUserProfile(currentUser);
+        waStatus.textContent = 'Nama dan nomor WhatsApp berhasil disimpan.';
+        waStatus.classList.add('show');
+      }
+    });
+  }
+
+  // 6. Ubah Kata Sandi ke Supabase
+  const pwForm = document.getElementById('pw-form');
+  const pwStatus = document.getElementById('pw-status');
+
+  if (pwForm) {
+    pwForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!sb) return;
+
+      const newPw = document.getElementById('new-pw').value;
+      const confirmPw = document.getElementById('confirm-pw').value;
+      const btn = document.getElementById('btn-save-pw');
+
+      pwStatus.classList.remove('show', 'error');
+      if (newPw !== confirmPw) {
+        pwStatus.textContent = 'Konfirmasi kata sandi baru tidak cocok.';
+        pwStatus.classList.add('show', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Memperbarui...';
+
+      const { error } = await sb.auth.updateUser({ password: newPw });
+
+      btn.disabled = false;
+      btn.textContent = 'Perbarui Kata Sandi';
+
+      if (error) {
+        pwStatus.textContent = 'Gagal mengubah sandi: ' + error.message;
+        pwStatus.classList.add('show', 'error');
+      } else {
+        pwStatus.textContent = 'Kata sandi akun berhasil diperbarui.';
+        pwStatus.classList.add('show');
+        pwForm.reset();
+      }
+    });
+  }
+
+  // 7. Pencarian & Filter Riwayat Pesanan
+  const invoiceSearch = document.getElementById('invoice-search');
+  const filterChips = document.querySelectorAll('.chip[data-filter]');
+  let activeFilter = 'semua';
+
+  function filterOrders() {
+    const q = (invoiceSearch.value || '').trim().toLowerCase();
+    const cards = document.querySelectorAll('.order-card');
+    cards.forEach(function (card) {
+      const status = card.getAttribute('data-status');
+      const text = (card.textContent || '').toLowerCase();
+      const matchFilter = activeFilter === 'semua' || status === activeFilter;
+      const matchSearch = !q || text.indexOf(q) !== -1;
+      card.style.display = matchFilter && matchSearch ? 'flex' : 'none';
+    });
+  }
+
+  if (invoiceSearch) {
+    invoiceSearch.addEventListener('input', filterOrders);
+  }
+
+  filterChips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      activeFilter = chip.getAttribute('data-filter');
+      filterChips.forEach(function (c) {
+        c.classList.remove('active');
+      });
+      chip.classList.add('active');
+      filterOrders();
+    });
+  });
+
+  initAccount();
+})();
