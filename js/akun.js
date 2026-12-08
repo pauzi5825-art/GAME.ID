@@ -1,9 +1,5 @@
 (function () {
-  // Inisialisasi klien Supabase dari variabel global js/api.js
-  const sb = (window.GameIDApi && window.GameIDApi.supabase)
-    || (window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined'
-      ? window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim())
-      : null);
+  const sb = window.GameIDApi && window.GameIDApi.supabase;
 
   // 1. Theme Toggle
   const themeBtn = document.getElementById('theme-toggle');
@@ -148,6 +144,23 @@
     currentUser = data.user;
     renderUserProfile(currentUser);
     await loadOrders(currentUser.id);
+
+    // Tampilkan tombol menuju Panel Admin khusus jika user berstatus admin
+    const { data: prof } = await sb
+      .from('profiles')
+      .select('role')
+      .eq('id', currentUser.id)
+      .single();
+
+    if ((currentUser.user_metadata && currentUser.user_metadata.role === 'admin') || (prof && prof.role === 'admin')) {
+      const adminLink = document.createElement('a');
+      adminLink.href = 'admin/login.html';
+      adminLink.textContent = 'Buka Panel Admin';
+      adminLink.className = 'btn-admin-shortcut';
+      adminLink.style.cssText = 'display:block;margin-top:12px;padding:12px;text-align:center;background:#2563EB;color:#fff;border-radius:10px;font-weight:600;text-decoration:none;';
+      const container = document.querySelector('.profile-card') || document.querySelector('main') || document.body;
+      container.appendChild(adminLink);
+    }
   }
 
   // 4. Logout Supabase
@@ -268,14 +281,3 @@
 
   initAccount();
 })();
-
-// Tampilkan tombol menuju Panel Admin khusus jika user berstatus admin
-if (profile && profile.role === 'admin') {
-  const adminLink = document.createElement('a');
-  adminLink.href = 'admin/login.html';
-  adminLink.textContent = 'Buka Panel Admin';
-  adminLink.className = 'btn-admin-shortcut';
-  adminLink.style.cssText = 'display:block;margin-top:12px;padding:12px;text-align:center;background:#2563EB;color:#fff;border-radius:10px;font-weight:600;text-decoration:none;';
-  const container = document.querySelector('.profile-card') || document.body;
-  container.appendChild(adminLink);
-}
