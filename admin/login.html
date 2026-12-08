@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Admin — GAME.ID</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../css/admin-login.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="top-bar">
+      <a href="../index.html" class="back-link">
+        <span class="material-symbols-outlined icon-sm" aria-hidden="true">arrow_back</span>
+        <span>Kembali ke Toko</span>
+      </a>
+      <button type="button" id="theme-toggle" class="icon-btn" aria-label="Ganti tema tampilan">
+        <span class="material-symbols-outlined icon-md" id="theme-icon" aria-hidden="true">dark_mode</span>
+      </button>
+    </header>
+
+    <main class="main-content">
+      <section class="auth-card" aria-labelledby="login-admin-title">
+        <div class="brand-header">
+          <div class="brand-logo-wrap">
+            <img src="../asset/logo.png" alt="Logo GAME.ID" class="brand-logo" onerror="this.style.display='none'">
+            <span class="admin-pill">
+              <span class="material-symbols-outlined icon-xs" aria-hidden="true">shield_person</span>
+              <span>Portal Admin</span>
+            </span>
+          </div>
+          <h1 id="login-admin-title" class="headline-md">Masuk Admin</h1>
+          <p class="body-md">Kelola katalog game, poster produk, dan pesanan masuk.</p>
+        </div>
+
+        <div id="status-banner" class="status-banner" role="alert">
+          <span class="material-symbols-outlined icon-sm" id="status-icon" aria-hidden="true">info</span>
+          <span id="status-text"></span>
+        </div>
+
+        <form id="admin-login-form" class="form-stack" novalidate>
+          <div class="field-group">
+            <label for="admin-email" class="label-md">Email Admin</label>
+            <div class="input-wrap">
+              <span class="material-symbols-outlined input-icon" aria-hidden="true">mail</span>
+              <input id="admin-email" type="email" class="field-input" placeholder="Masukkan email admin" autocomplete="email" required>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="admin-password" class="label-md">Kata Sandi</label>
+            <div class="input-wrap">
+              <span class="material-symbols-outlined input-icon" aria-hidden="true">lock</span>
+              <input id="admin-password" type="password" class="field-input" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+              <button type="button" class="toggle-pass-btn" id="toggle-pass" aria-label="Tampilkan kata sandi">
+                <span class="material-symbols-outlined icon-md" id="pass-icon" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="remember-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="remember-device" class="checkbox-input" checked>
+              <span class="body-sm">Ingat email di perangkat ini</span>
+            </label>
+          </div>
+
+          <button type="submit" id="btn-submit" class="primary-btn">
+            <span id="btn-submit-text">Masuk ke Dasbor</span>
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+      </section>
+
+      <div class="security-note">
+        <span class="material-symbols-outlined icon-note" aria-hidden="true">verified_user</span>
+        <p class="body-sm">Akses terbatas hanya untuk pengelola resmi GAME.ID.</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/admin-login.js"></script>
+</body>
+</html>
