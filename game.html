@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Top Up Game — GAME.ID</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <div class="page-shell">
+
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="top-left">
+        <a href="index.html" class="icon-btn" aria-label="Kembali ke beranda">
+          <span class="material-symbols-outlined icon-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 id="header-game-title" class="page-title">Top Up Game</h1>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Ganti tema tampilan">
+          <span class="material-symbols-outlined icon-md" id="theme-icon" aria-hidden="true">dark_mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <div id="status-banner" class="status-banner" role="alert">
+        <span class="material-symbols-outlined icon-sm" id="status-icon" aria-hidden="true">info</span>
+        <span id="status-text"></span>
+      </div>
+
+      <!-- Info Game -->
+      <section class="card" aria-label="Informasi game">
+        <div class="game-summary">
+          <div id="game-poster-wrap" class="game-poster-slot" aria-label="Poster game">
+            <span class="material-symbols-outlined icon-lg" aria-hidden="true">sports_esports</span>
+          </div>
+          <div class="game-meta">
+            <span id="game-name-title" class="step-title">Memuat Game...</span>
+            <p id="game-desc-text" class="muted-text">Pengiriman otomatis langsung ke ID akun setelah pembayaran terverifikasi.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. Masukkan ID -->
+      <section class="card" aria-labelledby="step1-title">
+        <h2 id="step1-title" class="step-title">1. Masukkan ID</h2>
+        <div class="id-grid" id="id-input-grid">
+          <label class="field-group">
+            <span class="field-label" id="user-id-label">User ID</span>
+            <input type="text" id="game-id-input" class="field-input tabular-nums" placeholder="Contoh: 12345678" autocomplete="off" required>
+          </label>
+          <label class="field-group" id="zone-field-group">
+            <span class="field-label" id="zone-id-label">Server / Zone</span>
+            <input type="text" id="game-zone-input" class="field-input tabular-nums" placeholder="2045" autocomplete="off">
+          </label>
+        </div>
+        <div id="account-preview" class="account-preview">
+          <span class="material-symbols-outlined icon-xs" aria-hidden="true">check_circle</span>
+          <span id="account-preview-text"></span>
+        </div>
+      </section>
+
+      <!-- 2. Pilih Nominal -->
+      <section class="card" aria-labelledby="step2-title">
+        <h2 id="step2-title" class="step-title">2. Pilih Nominal</h2>
+        <div id="nominal-grid" class="nominal-grid">
+          <p class="muted-text">Memuat daftar nominal...</p>
+        </div>
+      </section>
+
+      <!-- 3. Pilih E-Wallet -->
+      <section class="card" aria-labelledby="step3-title">
+        <h2 id="step3-title" class="step-title">3. Pilih E-Wallet</h2>
+        <div class="wallet-list">
+          <button type="button" class="wallet-item selected" data-wallet="DANA">
+            <span class="wallet-left">
+              <span class="material-symbols-outlined icon-wallet" aria-hidden="true">account_balance_wallet</span>
+              <span>DANA</span>
+            </span>
+            <span class="nominal-price tabular-nums">Rp 0</span>
+          </button>
+
+          <button type="button" class="wallet-item" data-wallet="GoPay">
+            <span class="wallet-left">
+              <span class="material-symbols-outlined icon-wallet" aria-hidden="true">account_balance_wallet</span>
+              <span>GoPay</span>
+            </span>
+            <span class="nominal-price tabular-nums">Rp 0</span>
+          </button>
+
+          <button type="button" class="wallet-item" data-wallet="OVO">
+            <span class="wallet-left">
+              <span class="material-symbols-outlined icon-wallet" aria-hidden="true">account_balance_wallet</span>
+              <span>OVO</span>
+            </span>
+            <span class="nominal-price tabular-nums">Rp 0</span>
+          </button>
+
+          <button type="button" class="wallet-item" data-wallet="ShopeePay">
+            <span class="wallet-left">
+              <span class="material-symbols-outlined icon-wallet" aria-hidden="true">account_balance_wallet</span>
+              <span>ShopeePay</span>
+            </span>
+            <span class="nominal-price tabular-nums">Rp 0</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. Notifikasi & Peringatan -->
+      <section class="card" aria-labelledby="step4-title">
+        <h2 id="step4-title" class="step-title">4. Notifikasi</h2>
+        <div class="notif-box">
+          <span class="material-symbols-outlined icon-wallet" aria-hidden="true">chat</span>
+          <span id="wa-notif-text" class="tabular-nums">Bukti transaksi tersimpan otomatis di riwayat akun Anda.</span>
+        </div>
+
+        <div class="warning-box">
+          <span class="material-symbols-outlined icon-warn" aria-hidden="true">info</span>
+          <span>Pastikan ID akun sudah benar. Pesanan yang sudah berhasil terkirim ke ID yang salah tidak dapat dibatalkan atau di-refund.</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Sticky Bottom Checkout Bar -->
+    <div class="checkout-bar">
+      <div>
+        <p class="total-label">Total Pembayaran</p>
+        <p id="total-price" class="total-amount tabular-nums">Rp 0</p>
+      </div>
+      <button type="button" id="pay-btn" class="btn-pay">
+        <span>Bayar</span>
+        <span class="material-symbols-outlined icon-sm" aria-hidden="true">arrow_forward</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Ringkasan Konfirmasi Modal -->
+  <div id="confirm-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card">
+      <h2 id="confirm-title" class="step-title">Ringkasan Pesanan</h2>
+      <div class="summary-row">
+        <span class="muted-text">Game</span>
+        <strong id="sum-game" class="summary-val">-</strong>
+      </div>
+      <div class="summary-row">
+        <span class="muted-text">Nominal</span>
+        <strong id="sum-nominal" class="summary-val">-</strong>
+      </div>
+      <div class="summary-row">
+        <span class="muted-text">ID Akun</span>
+        <strong id="sum-id" class="summary-val tabular-nums">-</strong>
+      </div>
+      <div class="summary-row">
+        <span class="muted-text">E-Wallet</span>
+        <strong id="sum-wallet" class="summary-val">DANA</strong>
+      </div>
+      <div class="summary-row summary-total-row">
+        <span class="muted-text">Total Final</span>
+        <strong id="sum-total" class="summary-total tabular-nums">Rp 0</strong>
+      </div>
+      <p class="muted-text">Batas waktu pembayaran 30 menit. Pastikan ID akun sudah benar sebelum melanjutkan.</p>
+      <div class="modal-actions">
+        <button type="button" id="cancel-confirm" class="icon-btn modal-cancel-btn">Batal</button>
+        <button type="button" id="proceed-pay" class="btn-pay modal-pay-btn">Lanjut Bayar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/api.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
