@@ -1,4 +1,4 @@
-const SUPABASE_URL = 'https://txmgbvvravjjzkjvcwtp.supabase.co';
+const SUPABASE_URL = 'https://tmxgbvvravjjzkjvcwtp.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRteGdidnZyYXZqanpranZjd3RwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjYwODYsImV4cCI6MjExMjI0MjA4Nn0.a75kzAsBlcsKasalnyifF-9ziFT2gEtdMW32LhskfYM';
 
 (function () {
