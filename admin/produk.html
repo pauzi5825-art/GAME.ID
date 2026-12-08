@@ -118,10 +118,38 @@
         <input type="text" id="game-slug-input" class="field-input" placeholder="mobile-legends">
       </label>
 
-      <label class="field-group">
-        <span class="field-label">URL Gambar Poster / Ikon</span>
-        <input type="url" id="game-banner-input" class="field-input" placeholder="https://...">
-      </label>
+      <!-- Pilihan Sumber Poster: Unggah File atau Link URL -->
+      <div class="field-group">
+        <div class="label-between">
+          <span class="field-label">Poster / Ikon Game</span>
+          <div class="source-tabs" role="tablist" aria-label="Sumber gambar poster">
+            <button type="button" class="source-tab active" data-poster-mode="upload">Unggah File</button>
+            <button type="button" class="source-tab" data-poster-mode="url">Link URL</button>
+          </div>
+        </div>
+
+        <!-- Panel Upload File -->
+        <div id="poster-upload-panel" class="upload-box">
+          <input type="file" id="game-banner-file" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+          <label for="game-banner-file" class="upload-trigger">
+            <span class="material-symbols-outlined icon-md" aria-hidden="true">upload_file</span>
+            <span id="upload-file-label">Pilih gambar dari perangkat (JPG/PNG/WEBP)</span>
+          </label>
+        </div>
+
+        <!-- Panel Link URL -->
+        <div id="poster-url-panel" class="url-panel hidden">
+          <input type="url" id="game-banner-input" class="field-input" placeholder="https://contoh.com/poster.jpg">
+        </div>
+
+        <!-- Preview Gambar -->
+        <div id="poster-preview-box" class="poster-preview-box hidden">
+          <img id="poster-preview-img" src="" alt="Pratinjau poster">
+          <button type="button" id="clear-poster-btn" class="clear-poster-btn" title="Hapus gambar">
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
 
       <label class="field-group">
         <span class="field-label">Deskripsi Singkat</span>
