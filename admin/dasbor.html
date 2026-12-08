@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dasbor Admin — GAME.ID</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../css/admin-dasbor.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <img src="../asset/logo.png" alt="Logo GAME.ID" class="brand-logo" onerror="this.style.display='none'">
+        <span class="admin-badge">Admin</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Ganti tema tampilan">
+          <span class="material-symbols-outlined icon-md" id="theme-icon" aria-hidden="true">dark_mode</span>
+        </button>
+        <button type="button" id="btn-logout" class="icon-btn" aria-label="Keluar dari admin" title="Keluar">
+          <span class="material-symbols-outlined icon-md" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="page-intro">
+        <div>
+          <h1 class="headline-md">Dasbor Admin</h1>
+          <p class="body-sm" id="current-date-label">Memuat tanggal...</p>
+        </div>
+        <a href="produk.html" class="quick-add-btn">
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">inventory_2</span>
+          <span>Produk</span>
+        </a>
+      </div>
+
+      <div id="status-banner" class="status-banner" role="alert">
+        <span class="material-symbols-outlined icon-sm" id="status-icon" aria-hidden="true">info</span>
+        <span id="status-text"></span>
+      </div>
+
+      <section class="metrics-grid" aria-label="Ringkasan metrik harian">
+        <article class="metric-card">
+          <div class="metric-top">
+            <span class="label-md">Pesanan Hari Ini</span>
+            <span class="material-symbols-outlined icon-primary" aria-hidden="true">receipt_long</span>
+          </div>
+          <p id="today-orders-count" class="metric-value tabular-nums">0</p>
+          <span id="total-orders-sub" class="metric-delta label-sm tabular-nums">Total 0 pesanan</span>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-top">
+            <span class="label-md">Pendapatan Sukses</span>
+            <span class="material-symbols-outlined icon-primary" aria-hidden="true">payments</span>
+          </div>
+          <p id="revenue-total" class="metric-value tabular-nums">Rp 0</p>
+          <span id="success-rate-sub" class="metric-delta label-sm tabular-nums">0 transaksi berhasil</span>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-top">
+            <span class="label-md">Layanan Game</span>
+            <span class="material-symbols-outlined icon-primary" aria-hidden="true">sports_esports</span>
+          </div>
+          <p id="active-games-count" class="metric-value tabular-nums">0</p>
+          <span id="active-products-sub" class="body-sm tabular-nums">0 nominal item aktif</span>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-top">
+            <span class="label-md">Perlu Diproses</span>
+            <span class="material-symbols-outlined icon-warning" aria-hidden="true">pending_actions</span>
+          </div>
+          <p id="pending-count" class="metric-value tabular-nums">0</p>
+          <span class="body-sm">Antrean verifikasi</span>
+        </article>
+      </section>
+
+      <section class="section-card" aria-labelledby="orders-heading">
+        <div class="section-header">
+          <h2 id="orders-heading" class="title-md">Pesanan Terbaru</h2>
+          <span id="orders-visible-count" class="body-sm tabular-nums">0 pesanan</span>
+        </div>
+
+        <div class="filter-row" role="tablist" aria-label="Filter status pesanan">
+          <button type="button" class="filter-chip active" data-filter="all">Semua</button>
+          <button type="button" class="filter-chip" data-filter="pending">Perlu Diproses</button>
+          <button type="button" class="filter-chip" data-filter="done">Berhasil</button>
+          <button type="button" class="filter-chip" data-filter="failed">Gagal</button>
+        </div>
+
+        <div id="order-list" class="order-list">
+          <div class="empty-state">
+            <span class="material-symbols-outlined empty-icon" aria-hidden="true">inbox</span>
+            <p class="body-md">Memuat data transaksi...</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navigasi admin">
+      <a href="dasbor.html" class="nav-item active">
+        <span class="material-symbols-outlined nav-icon filled" aria-hidden="true">dashboard</span>
+        <span>Dasbor</span>
+      </a>
+      <a href="pesanan.html" class="nav-item">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">receipt_long</span>
+        <span>Pesanan</span>
+      </a>
+      <a href="produk.html" class="nav-item">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">inventory_2</span>
+        <span>Produk</span>
+      </a>
+      <a href="../index.html" class="nav-item">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">storefront</span>
+        <span>Toko</span>
+      </a>
+    </nav>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/admin-dasbor.js"></script>
+</body>
+</html>
