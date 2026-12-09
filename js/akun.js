@@ -57,13 +57,14 @@
     });
   }
 
-  // 3. Muat Data Akun dari Supabase Auth
+  // 3. Muat Data Akun dari Supabase Auth & Tabel public.profiles
   let currentUser = null;
 
-  function renderUserProfile(user) {
+  function renderUserProfile(user, profileRow) {
     const meta = user.user_metadata || {};
-    const fullName = meta.full_name || meta.nama || user.email.split('@')[0];
-    const phone = meta.phone || meta.whatsapp || user.phone || 'Belum diatur';
+    const prof = profileRow || {};
+    const fullName = prof.full_name || prof.nama || meta.full_name || meta.nama || user.email.split('@')[0];
+    const phone = prof.whatsapp || meta.whatsapp || meta.phone || user.phone || 'Belum diatur';
 
     document.getElementById('profile-avatar').textContent = fullName.charAt(0).toUpperCase();
     document.getElementById('profile-name').textContent = fullName;
@@ -91,17 +92,17 @@
       let badgeLabel = 'Menunggu Bayar';
       let filterKey = 'menunggu';
 
-      if (statusRaw === 'berhasil' || statusRaw === 'paid' || statusRaw === 'success') {
+      if (['berhasil', 'paid', 'success', 'done', 'completed'].includes(statusRaw)) {
         badgeClass = 'badge-success';
         badgeLabel = 'Berhasil';
         filterKey = 'berhasil';
-      } else if (statusRaw === 'diproses' || statusRaw === 'processing') {
+      } else if (['diproses', 'processing', 'verifikasi'].includes(statusRaw)) {
         badgeClass = 'badge-info';
         badgeLabel = 'Diproses';
         filterKey = 'diproses';
       }
 
-      const harga = Number(item.total_price || item.price || 0).toLocaleString('id-ID');
+      const harga = Number(item.total_price || item.total_amount || item.price || 0).toLocaleString('id-ID');
       const tanggal = item.created_at
         ? new Date(item.created_at).toLocaleString('id-ID', {
             day: '2-digit',
@@ -119,8 +120,8 @@
             <span class="badge-status ${badgeClass}">${badgeLabel}</span>
           </div>
           <div class="order-mid">
-            <h2 class="order-title">${item.game_name || 'Top-Up Game'} • ${item.item_name || ''}</h2>
-            <p class="order-sub tabular-nums">ID: ${item.player_id || '-'} • ${item.payment_method || '-'}</p>
+            <h2 class="order-title">${item.game_name || 'Top-Up Game'} • ${item.item_name || item.product_name || ''}</h2>
+            <p class="order-sub tabular-nums">ID: ${item.player_id || item.target_id || '-'} • ${item.payment_method || '-'}</p>
           </div>
           <div class="order-bottom">
             <span class="order-sub">${tanggal}</span>
@@ -142,16 +143,17 @@
       return;
     }
     currentUser = data.user;
-    renderUserProfile(currentUser);
+
+    const { data: prof } = await sb
+      .from('profiles')
+      .select('*')
+      .eq('id', currentUser.id)
+      .maybeSingle();
+
+    renderUserProfile(currentUser, prof);
     await loadOrders(currentUser.id);
 
     // Tampilkan tombol menuju Panel Admin khusus jika user berstatus admin
-    const { data: prof } = await sb
-      .from('profiles')
-      .select('role')
-      .eq('id', currentUser.id)
-      .single();
-
     if ((currentUser.user_metadata && currentUser.user_metadata.role === 'admin') || (prof && prof.role === 'admin')) {
       const adminLink = document.createElement('a');
       adminLink.href = 'admin/login.html';
@@ -172,7 +174,7 @@
     });
   }
 
-  // 5. Simpan Perubahan Nama & Nomor WhatsApp ke Supabase
+  // 5. Simpan Perubahan Nama & Nomor WhatsApp ke public.profiles + Supabase Auth
   const profileForm = document.getElementById('profile-form');
   const waStatus = document.getElementById('wa-status');
 
@@ -185,26 +187,55 @@
       const newName = document.getElementById('name-input').value.trim();
       const newWa = document.getElementById('wa-input').value.trim();
 
+      if (!newName) {
+        waStatus.textContent = 'Nama tampilan tidak boleh kosong.';
+        waStatus.classList.add('show', 'error');
+        return;
+      }
+
       btn.disabled = true;
       btn.textContent = 'Menyimpan...';
       waStatus.classList.remove('show', 'error');
 
-      const { data, error } = await sb.auth.updateUser({
-        data: { full_name: newName, phone: newWa }
+      // A. Simpan ke tabel public.profiles (agar terbaca di Table Editor & checkout)
+      const { data: profSaved, error: profError } = await sb
+        .from('profiles')
+        .upsert(
+          {
+            id: currentUser.id,
+            full_name: newName,
+            whatsapp: newWa || null
+          },
+          { onConflict: 'id' }
+        )
+        .select()
+        .single();
+
+      // B. Sinkronkan juga ke metadata Supabase Auth
+      const { data: authSaved, error: authError } = await sb.auth.updateUser({
+        data: {
+          full_name: newName,
+          whatsapp: newWa,
+          phone: newWa
+        }
       });
 
       btn.disabled = false;
       btn.textContent = 'Simpan Perubahan Profil';
 
-      if (error) {
-        waStatus.textContent = 'Gagal memperbarui: ' + error.message;
+      if (profError || authError) {
+        const msg = (profError && profError.message) || (authError && authError.message);
+        waStatus.textContent = 'Gagal memperbarui profil: ' + msg;
         waStatus.classList.add('show', 'error');
-      } else {
-        currentUser = data.user;
-        renderUserProfile(currentUser);
-        waStatus.textContent = 'Nama dan nomor WhatsApp berhasil disimpan.';
-        waStatus.classList.add('show');
+        return;
       }
+
+      if (authSaved && authSaved.user) {
+        currentUser = authSaved.user;
+      }
+      renderUserProfile(currentUser, profSaved);
+      waStatus.textContent = 'Nama dan nomor WhatsApp berhasil disimpan ke database.';
+      waStatus.classList.add('show');
     });
   }
 
