@@ -690,13 +690,75 @@
   <script>
   (async function initBerandaDynamic() {
     const sb = window.GameIDApi && window.GameIDApi.client;
+
+    // 1. Cek Status Login Akun di Header & Menu Samping
+    if (sb) {
+      try {
+        const { data: sessionData } = await sb.auth.getSession();
+        const user = sessionData && sessionData.session && sessionData.session.user;
+        if (user) {
+          const headerAuthBtn = document.getElementById('header-auth-btn');
+          if (headerAuthBtn) {
+            headerAuthBtn.textContent = 'Akun Saya';
+            headerAuthBtn.href = 'akun.html';
+          }
+          const drawerAuthBtn = document.querySelector('#drawer-backdrop a[href="masuk.html"]');
+          if (drawerAuthBtn) {
+            drawerAuthBtn.textContent = 'Akun Saya';
+            drawerAuthBtn.href = 'akun.html';
+          }
+        }
+      } catch (err) {}
+    }
+
+    // 2. Aktifkan Kolom Pencarian Game, Voucher & Item di Beranda
+    const searchForm = document.querySelector('.search-form');
+    const searchInput = document.getElementById('marketplace-search');
+
+    function filterBerandaItems(rawQuery) {
+      const keyword = String(rawQuery || '').toLowerCase().trim();
+      const targetCards = document.querySelectorAll(
+        '.poster-slot-item, .thematic-card, .product-card'
+      );
+
+      targetCards.forEach(function (card) {
+        const cardText = (card.textContent || '').toLowerCase();
+        const isMatch = !keyword || cardText.includes(keyword);
+        card.style.display = isMatch ? '' : 'none';
+      });
+
+      document.querySelectorAll('.catalog-section, .thematic-section').forEach(function (sec) {
+        if (!keyword) {
+          sec.style.display = '';
+          return;
+        }
+        const cardsInSec = sec.querySelectorAll('.poster-slot-item, .thematic-card, .product-card');
+        if (cardsInSec.length === 0) return;
+        const hasVisible = Array.from(cardsInSec).some(c => c.style.display !== 'none');
+        sec.style.display = hasVisible ? '' : 'none';
+      });
+    }
+
+    if (searchForm) {
+      searchForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (searchInput) filterBerandaItems(searchInput.value);
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        filterBerandaItems(searchInput.value);
+      });
+    }
+
     if (!sb) return;
 
     function formatRp(num) {
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
 
-    // 1. Muat Grid Top Up Game dari Supabase
+    // 3. Muat Grid Top Up Game dari Supabase
     const firstCard = document.querySelector('#katalog-topup a[href^="game.html?slug="]');
     const gameGrid = firstCard ? firstCard.parentElement : null;
     if (gameGrid && firstCard) {
@@ -723,10 +785,14 @@
           if (labelEl) labelEl.textContent = g.name;
           return card.outerHTML;
         }).join('');
+
+        if (searchInput && searchInput.value.trim()) {
+          filterBerandaItems(searchInput.value);
+        }
       }
     }
 
-    // 2. Muat Banner Utama Beranda (Hero Carousel) dari tabel banners
+    // 4. Muat Banner Utama Beranda (Hero Carousel) dari tabel banners
     const heroCarousel = document.querySelector('.hero-carousel');
     if (heroCarousel) {
       const { data: banners } = await sb
@@ -763,7 +829,7 @@
       }
     }
 
-    // 3. Muat Pengaturan & Timer Promo Tematik dari tabel promo_events
+    // 5. Muat Pengaturan & Timer Promo Tematik dari tabel promo_events
     const thematicSection = document.querySelector('.thematic-section');
     if (thematicSection) {
       const { data: promoEvt } = await sb
@@ -804,7 +870,7 @@
         }
       }
 
-      // 4. Muat Kartu Item Promo Tematik dari tabel promo_items
+      // 6. Muat Kartu Item Promo Tematik dari tabel promo_items
       const thematicCarousel = thematicSection.querySelector('.thematic-carousel');
       if (thematicCarousel) {
         const { data: pItems } = await sb
