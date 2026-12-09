@@ -1,5 +1,5 @@
 export default async function handler(req, res) {
-  const targetOrigin = 'https://txmgbvvravjjzkjvcwtp.supabase.co';
+  const targetOrigin = 'https://tmxgbvvravjjzkjvcwtp.supabase.co';
   const incomingUrl = new URL(req.url, `https://${req.headers.host}`);
 
   // Ambil path asli setelah /supabase dan hapus query parameter 'path' sisipan Vercel rewrite
