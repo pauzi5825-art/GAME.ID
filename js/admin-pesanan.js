@@ -31,31 +31,10 @@
   const copyModalTargetBtn = document.getElementById('copy-modal-target');
   const saveOrderBtn = document.getElementById('save-order-btn');
 
-  // 1. Theme Switcher
-  const themeBtn = document.getElementById('theme-toggle');
-  const themeIcon = document.getElementById('theme-icon');
-
-  function applyTheme(mode) {
-    if (mode === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      if (themeIcon) themeIcon.textContent = 'light_mode';
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-      if (themeIcon) themeIcon.textContent = 'dark_mode';
-    }
-    try {
-      localStorage.setItem('gameid_theme', mode);
-    } catch (e) {}
-  }
-
-  if (themeBtn) {
-    themeBtn.addEventListener('click', function () {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      applyTheme(isDark ? 'light' : 'dark');
-    });
-  }
+  // 1. Pastikan tema selalu terang (bersihkan sisa preferensi gelap lama)
+  document.documentElement.removeAttribute('data-theme');
   try {
-    if (localStorage.getItem('gameid_theme') === 'dark') applyTheme('dark');
+    localStorage.removeItem('gameid_theme');
   } catch (e) {}
 
   // 2. Toast & Clipboard Helpers
@@ -247,7 +226,7 @@
             <div class="info-block" style="justify-content:space-between;">
               <div>
                 <div class="info-sub">Total Pembayaran</div>
-                <div class="info-title tabular-nums" style="color:var(--primary,#1d4ed8);">${totalAmount}</div>
+                <div class="info-title tabular-nums" style="color:var(--primary,#2563eb);">${totalAmount}</div>
               </div>
               ${snVal ? `<div class="sn-tag">SN: ${snVal}</div>` : ''}
               ${proofUrl ? `<a href="${proofUrl}" target="_blank" rel="noopener" class="btn-mini" style="width:fit-content;">Lihat Bukti Bayar</a>` : ''}
