@@ -1,7 +1,13 @@
 export default async function handler(req, res) {
-  const targetHost = 'tmxgbvvravjjzkjvcwtp.supabase.co';
-  const rawPath = req.url.replace(/^\/supabase/, '') || '/';
-  const targetUrl = `${targetHost}${rawPath.startsWith('/') ? rawPath : '/' + rawPath}`;
+  const targetOrigin = 'https://txmgbvvravjjzkjvcwtp.supabase.co';
+  const incomingUrl = new URL(req.url, `https://${req.headers.host}`);
+
+  // Ambil path asli setelah /supabase dan hapus query parameter 'path' sisipan Vercel rewrite
+  const cleanPath = incomingUrl.pathname.replace(/^\/supabase/, '') || '/';
+  incomingUrl.searchParams.delete('path');
+  const queryString = incomingUrl.searchParams.toString();
+
+  const targetUrl = `${targetOrigin}${cleanPath}${queryString ? '?' + queryString : ''}`;
 
   const headers = {};
   for (const [key, value] of Object.entries(req.headers)) {
