@@ -658,6 +658,37 @@
   <script src="js/api.js"></script>
   <script src="js/game.js"></script>
   <script>
+  (function () {
+    var openBtn = document.getElementById('open-menu');
+    var backdrop = document.getElementById('drawer-backdrop');
+    if (!openBtn || !backdrop) return;
+
+    var closeBtn = backdrop.querySelector('button');
+    var links = backdrop.querySelectorAll('a');
+
+    function bukaMenu() {
+      backdrop.classList.add('open', 'active', 'is-open');
+      backdrop.style.display = 'flex';
+      backdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function tutupMenu() {
+      backdrop.classList.remove('open', 'active', 'is-open');
+      backdrop.style.display = '';
+      backdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    openBtn.addEventListener('click', bukaMenu);
+    if (closeBtn) closeBtn.addEventListener('click', tutupMenu);
+    backdrop.addEventListener('click', function (e) {
+      if (e.target === backdrop) tutupMenu();
+    });
+    for (var i = 0; i < links.length; i++) {
+      links[i].addEventListener('click', tutupMenu);
+    }
+  })();
+</script>
+<script>
   (async function loadBerandaGames() {
     const sb = window.GameIDApi && window.GameIDApi.client;
     if (!sb) return;
