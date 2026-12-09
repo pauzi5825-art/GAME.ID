@@ -754,6 +754,12 @@
 
     if (!sb) return;
 
+    const proxyBase = (window.GameIDApi && window.GameIDApi.SUPABASE_URL) || '/supabase';
+    function toProxyImg(url) {
+      if (!url) return '';
+      return String(url).replace(/^https:\/\/[a-z0-9]+\.supabase\.co/i, proxyBase);
+    }
+
     function formatRp(num) {
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
@@ -774,7 +780,7 @@
           card.href = 'game.html?slug=' + encodeURIComponent(g.slug);
           card.setAttribute('data-game-name', (g.name || '').toLowerCase());
 
-          const imgUrl = g.banner_url || g.poster_url || '';
+          const imgUrl = toProxyImg(g.banner_url || g.poster_url || '');
           const posterBox = card.firstElementChild;
           if (posterBox && imgUrl) {
             posterBox.style.overflow = 'hidden';
@@ -799,14 +805,18 @@
         .from('banners')
         .select('*')
         .eq('is_active', true)
-        .order('sort_order', { ascending: true })
         .order('created_at', { ascending: false });
 
-      if (banners && banners.length > 0) {
-        heroCarousel.innerHTML = banners.map(function (b, idx) {
+      const heroBanners = (banners || []).filter(function (b) {
+        return !b.section || b.section === 'hero';
+      });
+
+      if (heroBanners.length > 0) {
+        heroCarousel.innerHTML = heroBanners.map(function (b, idx) {
           const HeadingTag = idx === 0 ? 'h1' : 'h2';
-          const bgMedia = b.image_url
-            ? `<img src="${b.image_url}" alt="${b.title}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;">
+          const safeImg = toProxyImg(b.image_url);
+          const bgMedia = safeImg
+            ? `<img src="${safeImg}" alt="${b.title || 'Banner Promo'}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;">
                <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(11,42,91,0.18) 0%, rgba(11,42,91,0.82) 100%);z-index:1;"></div>`
             : `<div class="hero-placeholder"></div>`;
 
@@ -814,11 +824,11 @@
             <article class="hero-card" style="position:relative;overflow:hidden;">
               ${bgMedia}
               <div class="hero-overlay" style="position:relative;z-index:2;">
-                <span class="badge-primary">${b.badge_text || 'Promo Top Up'}</span>
-                <${HeadingTag} class="hero-title">${b.title}</${HeadingTag}>
+                <span class="badge-primary">${b.theme_label || b.badge_text || 'Promo Top Up'}</span>
+                <${HeadingTag} class="hero-title">${b.title || 'Promo Spesial GAME.ID'}</${HeadingTag}>
                 <div class="hero-cta-wrap">
                   <a href="${b.target_url || '#katalog-topup'}" class="hero-cta">
-                    <span>${b.button_text || 'Top Up Sekarang'}</span>
+                    <span>${b.cta_text || b.button_text || 'Top Up Sekarang'}</span>
                     <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
                   </a>
                 </div>
@@ -829,7 +839,7 @@
       }
     }
 
-    // 5. Muat Pengaturan & Timer Promo Tematik dari tabel promo_events
+    // 5. Muat Pengaturan & Timer Promo Tematik dari tabel promo_events / banners(section='thematic')
     const thematicSection = document.querySelector('.thematic-section');
     if (thematicSection) {
       const { data: promoEvt } = await sb
@@ -838,35 +848,54 @@
         .eq('id', 1)
         .maybeSingle();
 
-      if (promoEvt) {
-        if (promoEvt.is_active === false) {
-          thematicSection.style.display = 'none';
-        } else {
-          const badgeEl = thematicSection.querySelector('.badge-primary');
-          const titleEl = document.getElementById('heading-tematik');
-          const timerEl = thematicSection.querySelector('.countdown-pill');
+      const { data: thematicBanners } = await sb
+        .from('banners')
+        .select('*')
+        .eq('is_active', true)
+        .eq('section', 'thematic')
+        .order('created_at', { ascending: false })
+        .limit(1);
 
-          if (badgeEl && promoEvt.badge_text) badgeEl.textContent = promoEvt.badge_text;
-          if (titleEl && promoEvt.title) titleEl.textContent = promoEvt.title;
+      const activeThematic = (thematicBanners && thematicBanners[0]) || null;
 
-          if (timerEl && promoEvt.end_time) {
-            const targetMs = new Date(promoEvt.end_time).getTime();
-            function tickPromoTimer() {
-              const diff = targetMs - Date.now();
-              if (diff <= 0) {
-                timerEl.textContent = '00:00:00';
-                return;
-              }
-              const totalSec = Math.floor(diff / 1000);
-              const hrs = Math.floor(totalSec / 3600);
-              const mins = Math.floor((totalSec % 3600) / 60);
-              const secs = totalSec % 60;
-              const pad = n => String(n).padStart(2, '0');
-              timerEl.textContent = `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+      if (promoEvt && promoEvt.is_active === false && !activeThematic) {
+        thematicSection.style.display = 'none';
+      } else {
+        const badgeEl = thematicSection.querySelector('.badge-primary');
+        const titleEl = document.getElementById('heading-tematik');
+        const timerEl = thematicSection.querySelector('.countdown-pill');
+
+        const badgeText = (activeThematic && activeThematic.theme_label) || (promoEvt && promoEvt.badge_text);
+        const titleText = (activeThematic && activeThematic.title) || (promoEvt && promoEvt.title);
+        const endTimeVal = (activeThematic && activeThematic.ends_at) || (promoEvt && promoEvt.end_time);
+
+        if (badgeEl && badgeText) badgeEl.textContent = badgeText;
+        if (titleEl && titleText) titleEl.textContent = titleText;
+
+        if (activeThematic && activeThematic.image_url) {
+          const tImg = toProxyImg(activeThematic.image_url);
+          thematicSection.style.backgroundImage = `linear-gradient(135deg, rgba(11,42,91,0.88) 0%, rgba(37,99,235,0.78) 100%), url('${tImg}')`;
+          thematicSection.style.backgroundSize = 'cover';
+          thematicSection.style.backgroundPosition = 'center';
+        }
+
+        if (timerEl && endTimeVal) {
+          const targetMs = new Date(endTimeVal).getTime();
+          function tickPromoTimer() {
+            const diff = targetMs - Date.now();
+            if (diff <= 0) {
+              timerEl.textContent = '00:00:00';
+              return;
             }
-            tickPromoTimer();
-            setInterval(tickPromoTimer, 1000);
+            const totalSec = Math.floor(diff / 1000);
+            const hrs = Math.floor(totalSec / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            const pad = n => String(n).padStart(2, '0');
+            timerEl.textContent = `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
           }
+          tickPromoTimer();
+          setInterval(tickPromoTimer, 1000);
         }
       }
 
@@ -877,13 +906,13 @@
           .from('promo_items')
           .select('*')
           .eq('is_active', true)
-          .order('sort_order', { ascending: true })
           .order('created_at', { ascending: false });
 
         if (pItems && pItems.length > 0) {
           thematicCarousel.innerHTML = pItems.map(function (item) {
-            const thumbContent = item.image_url
-              ? `<img src="${item.image_url}" alt="${item.title}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`
+            const safeThumb = toProxyImg(item.image_url);
+            const thumbContent = safeThumb
+              ? `<img src="${safeThumb}" alt="${item.title}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`
               : `<span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span>`;
 
             return `
