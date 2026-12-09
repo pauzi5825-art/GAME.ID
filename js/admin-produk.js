@@ -182,23 +182,26 @@
     });
   }
 
-  async function resolvePosterUrl(slug) {
-    if (posterMode === 'url') return bannerUrlInput.value.trim() || null;
-    if (!selectedPosterFile) return existingPosterUrl || null;
-
-    const ext = (selectedPosterFile.name.split('.').pop() || 'png').toLowerCase();
-    const filePath = (slug || 'game') + '-' + Date.now() + '.' + ext;
+  async function uploadOrCompressImage(fileObj, prefix, maxSide) {
+    const ext = (fileObj.name.split('.').pop() || 'png').toLowerCase();
+    const filePath = prefix + '-' + Date.now() + '.' + ext;
 
     const { error: uploadErr } = await sb.storage
       .from('game-posters')
-      .upload(filePath, selectedPosterFile, { upsert: true });
+      .upload(filePath, fileObj, { upsert: true });
 
     if (!uploadErr) {
       const { data: pub } = sb.storage.from('game-posters').getPublicUrl(filePath);
       if (pub && pub.publicUrl) return pub.publicUrl;
     }
 
-    return await compressImageToDataUrl(selectedPosterFile, 480);
+    return await compressImageToDataUrl(fileObj, maxSide || 600);
+  }
+
+  async function resolvePosterUrl(slug) {
+    if (posterMode === 'url') return bannerUrlInput.value.trim() || null;
+    if (!selectedPosterFile) return existingPosterUrl || null;
+    return await uploadOrCompressImage(selectedPosterFile, slug || 'game', 480);
   }
   
   // 3. State Data Game & Nominal
@@ -381,7 +384,6 @@
     await loadGames();
   });
 
-  // Event Klik Kartu Game (Pilih / Edit / Hapus)
   document.getElementById('game-list').addEventListener('click', async function (e) {
     const editBtn = e.target.closest('[data-edit-game]');
     const delBtn = e.target.closest('[data-delete-game]');
@@ -467,7 +469,6 @@
     await loadProductsForSelectedGame();
   });
 
-  // Event Aksi Baris Nominal Produk
   document.getElementById('product-list').addEventListener('click', async function (e) {
     const toggleBtn = e.target.closest('[data-toggle-prod]');
     const editBtn = e.target.closest('[data-edit-prod]');
@@ -507,7 +508,7 @@
   });
 
   // =========================================================================
-  // 6. KELOLA BANNER BERANDA & WAKTU PROMO TEMATIK
+  // 6. KELOLA BANNER UTAMA BERANDA
   // =========================================================================
   let bannersList = [];
   let selectedHeroFile = null;
@@ -535,20 +536,7 @@
     if (!selectedHeroFile) {
       return document.getElementById('hero-image-url-input').value.trim() || existingUrl || null;
     }
-
-    const ext = (selectedHeroFile.name.split('.').pop() || 'png').toLowerCase();
-    const filePath = 'hero-banner-' + Date.now() + '.' + ext;
-
-    const { error: uploadErr } = await sb.storage
-      .from('game-posters')
-      .upload(filePath, selectedHeroFile, { upsert: true });
-
-    if (!uploadErr) {
-      const { data: pub } = sb.storage.from('game-posters').getPublicUrl(filePath);
-      if (pub && pub.publicUrl) return pub.publicUrl;
-    }
-
-    return await compressImageToDataUrl(selectedHeroFile, 960);
+    return await uploadOrCompressImage(selectedHeroFile, 'hero-banner', 960);
   }
 
   async function loadBanners() {
@@ -701,7 +689,9 @@
     });
   }
 
-  // Pengaturan Promo Tematik & Timer
+  // =========================================================================
+  // 7. PENGATURAN WAKTU & KARTU ITEM PROMO TEMATIK
+  // =========================================================================
   function toLocalDatetimeValue(isoStr) {
     const d = isoStr ? new Date(isoStr) : new Date(Date.now() + 6 * 3600 * 1000);
     const pad = n => String(n).padStart(2, '0');
@@ -777,6 +767,191 @@
     });
   }
 
+  // Kelola Kartu Item Promo Tematik (Tambah / Edit Gambar / Hapus)
+  let promoItemsList = [];
+  let selectedPromoItemFile = null;
+
+  const promoItemModal = document.getElementById('promo-item-modal');
+  const promoItemForm = document.getElementById('promo-item-form');
+  const promoItemFileInput = document.getElementById('pitem-image-file');
+  const promoItemUploadLabel = document.getElementById('pitem-upload-label');
+
+  if (promoItemFileInput) {
+    promoItemFileInput.addEventListener('change', function () {
+      const file = promoItemFileInput.files && promoItemFileInput.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showStatus('error', 'error', 'Ukuran gambar item promo maksimal 5 MB.');
+        promoItemFileInput.value = '';
+        return;
+      }
+      selectedPromoItemFile = file;
+      if (promoItemUploadLabel) promoItemUploadLabel.textContent = file.name;
+    });
+  }
+
+  async function resolvePromoItemImageUrl(existingUrl) {
+    if (!selectedPromoItemFile) {
+      return document.getElementById('pitem-image-url-input').value.trim() || existingUrl || null;
+    }
+    return await uploadOrCompressImage(selectedPromoItemFile, 'promo-item', 600);
+  }
+
+  async function loadPromoItems() {
+    const listEl = document.getElementById('promo-item-list');
+    if (!listEl) return;
+
+    const { data, error } = await sb
+      .from('promo_items')
+      .select('*')
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      listEl.innerHTML = `<div class="empty-state"><p class="body-sm">Tabel promo_items belum dibuat: ${error.message}</p></div>`;
+      return;
+    }
+
+    promoItemsList = data || [];
+    if (promoItemsList.length === 0) {
+      listEl.innerHTML = `
+        <div class="empty-state">
+          <span class="material-symbols-outlined empty-icon" aria-hidden="true">local_offer</span>
+          <p class="body-md">Belum ada kartu produk promo tematik. Klik "+ Item Promo" di atas.</p>
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = promoItemsList.map(function (item) {
+      const thumbHtml = item.image_url
+        ? `<img src="${item.image_url}" alt="${item.title}">`
+        : '<span class="material-symbols-outlined">image</span>';
+      return `
+        <div class="game-item" style="cursor:default;">
+          <div class="game-item-left">
+            <div class="game-thumb">${thumbHtml}</div>
+            <div class="game-text">
+              <span class="item-title">${item.title}</span>
+              <span class="body-sm tabular-nums">${item.category_label || 'Top Up'} • ${formatRupiah(item.price)}</span>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="mini-btn" data-edit-pitem="${item.id}" title="Edit Item Promo">
+              <span class="material-symbols-outlined icon-sm">edit</span>
+            </button>
+            <button type="button" class="mini-btn danger" data-delete-pitem="${item.id}" title="Hapus Item Promo">
+              <span class="material-symbols-outlined icon-sm">delete</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const openPromoItemBtn = document.getElementById('open-promo-item-modal-btn');
+  if (openPromoItemBtn) {
+    openPromoItemBtn.addEventListener('click', function () {
+      document.getElementById('promo-item-modal-title').textContent = 'Tambah Item Promo Tematik';
+      document.getElementById('edit-promo-item-id').value = '';
+      selectedPromoItemFile = null;
+      if (promoItemUploadLabel) promoItemUploadLabel.textContent = 'Pilih gambar dari perangkat';
+      promoItemForm.reset();
+      document.getElementById('pitem-category-input').value = 'Top Up';
+      document.getElementById('pitem-sold-input').value = '500+ terjual';
+      document.getElementById('pitem-rating-input').value = '4.9';
+      document.getElementById('pitem-link-input').value = 'game.html?game=mobile-legends';
+      document.getElementById('pitem-active-checkbox').checked = true;
+      promoItemModal.classList.add('open');
+    });
+  }
+
+  const closePromoItemBtn = document.getElementById('close-promo-item-modal');
+  if (closePromoItemBtn) {
+    closePromoItemBtn.addEventListener('click', function () {
+      promoItemModal.classList.remove('open');
+    });
+  }
+
+  if (promoItemForm) {
+    promoItemForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const saveBtn = document.getElementById('save-promo-item-btn');
+      const editId = document.getElementById('edit-promo-item-id').value;
+      const existingObj = promoItemsList.find(item => String(item.id) === String(editId));
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Menyimpan...';
+
+      const imageUrl = await resolvePromoItemImageUrl(existingObj ? existingObj.image_url : '');
+      const payload = {
+        category_label: document.getElementById('pitem-category-input').value.trim() || 'Top Up',
+        title: document.getElementById('pitem-title-input').value.trim(),
+        price: Number(document.getElementById('pitem-price-input').value || 0),
+        sold_text: document.getElementById('pitem-sold-input').value.trim() || '500+ terjual',
+        rating: document.getElementById('pitem-rating-input').value.trim() || '4.9',
+        target_url: document.getElementById('pitem-link-input').value.trim() || '#katalog-topup',
+        image_url: imageUrl,
+        is_active: document.getElementById('pitem-active-checkbox').checked
+      };
+
+      const res = editId
+        ? await sb.from('promo_items').update(payload).eq('id', editId)
+        : await sb.from('promo_items').insert([payload]);
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Simpan Item Promo';
+
+      if (res.error) {
+        showStatus('error', 'error', 'Gagal menyimpan item promo: ' + res.error.message);
+        return;
+      }
+
+      promoItemModal.classList.remove('open');
+      showStatus('success', 'check_circle', 'Kartu item promo tematik berhasil disimpan.');
+      await loadPromoItems();
+    });
+  }
+
+  const promoItemListEl = document.getElementById('promo-item-list');
+  if (promoItemListEl) {
+    promoItemListEl.addEventListener('click', async function (e) {
+      const editBtn = e.target.closest('[data-edit-pitem]');
+      const delBtn = e.target.closest('[data-delete-pitem]');
+
+      if (editBtn) {
+        const item = promoItemsList.find(p => String(p.id) === editBtn.getAttribute('data-edit-pitem'));
+        if (!item) return;
+        document.getElementById('promo-item-modal-title').textContent = 'Edit Item Promo Tematik';
+        document.getElementById('edit-promo-item-id').value = item.id;
+        selectedPromoItemFile = null;
+        if (promoItemUploadLabel) promoItemUploadLabel.textContent = 'Pilih gambar baru (kosongkan jika tetap)';
+        document.getElementById('pitem-category-input').value = item.category_label || 'Top Up';
+        document.getElementById('pitem-title-input').value = item.title || '';
+        document.getElementById('pitem-price-input').value = item.price || 0;
+        document.getElementById('pitem-sold-input').value = item.sold_text || '';
+        document.getElementById('pitem-rating-input').value = item.rating || '4.9';
+        document.getElementById('pitem-link-input').value = item.target_url || '';
+        document.getElementById('pitem-image-url-input').value = item.image_url || '';
+        document.getElementById('pitem-active-checkbox').checked = item.is_active !== false;
+        promoItemModal.classList.add('open');
+        return;
+      }
+
+      if (delBtn) {
+        const id = delBtn.getAttribute('data-delete-pitem');
+        if (!confirm('Hapus item promo tematik ini?')) return;
+        const { error } = await sb.from('promo_items').delete().eq('id', id);
+        if (error) {
+          showStatus('error', 'error', 'Gagal menghapus item promo: ' + error.message);
+          return;
+        }
+        showStatus('success', 'check_circle', 'Item promo berhasil dihapus.');
+        await loadPromoItems();
+      }
+    });
+  }
+
   // Inisialisasi
   (async function init() {
     const adminUser = await guardAdmin();
@@ -784,7 +959,8 @@
     await Promise.all([
       loadGames(),
       loadBanners(),
-      loadPromoEvent()
+      loadPromoEvent(),
+      loadPromoItems()
     ]);
   })();
 })();
