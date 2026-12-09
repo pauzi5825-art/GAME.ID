@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Kelola Produk — GAME.ID</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <title>Kelola Produk &amp; Promo — GAME.ID</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link rel="stylesheet" href="../css/admin-produk.css">
 </head>
@@ -28,13 +28,19 @@
     <main class="main-content">
       <div class="page-intro">
         <div>
-          <h1 class="headline-md">Kelola Produk</h1>
-          <p class="body-sm">Atur daftar game, poster, dan harga nominal top-up</p>
+          <h1 class="headline-md">Kelola Produk &amp; Promo</h1>
+          <p class="body-sm">Atur banner promo tematik, layanan game, dan harga nominal top-up</p>
         </div>
-        <button type="button" id="open-game-modal-btn" class="quick-add-btn">
-          <span class="material-symbols-outlined icon-sm" aria-hidden="true">add</span>
-          <span>Tambah Game</span>
-        </button>
+        <div class="intro-actions">
+          <button type="button" id="open-banner-modal-btn" class="secondary-add-btn">
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">campaign</span>
+            <span>Tambah Promo</span>
+          </button>
+          <button type="button" id="open-game-modal-btn" class="quick-add-btn">
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">add</span>
+            <span>Tambah Game</span>
+          </button>
+        </div>
       </div>
 
       <div id="status-banner" class="status-banner" role="alert">
@@ -42,7 +48,25 @@
         <span id="status-text"></span>
       </div>
 
-      <!-- Bagian 1: Daftar Layanan Game -->
+      <!-- Bagian 1: Banner & Promo Tematik -->
+      <section class="section-card" aria-labelledby="banners-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="banners-heading" class="title-md">Banner &amp; Promo Tematik</h2>
+            <p class="body-sm">Kelola spanduk promo utama, label tematik, dan batas waktu promo berakhir</p>
+          </div>
+          <span id="banners-count-label" class="body-sm tabular-nums">0 banner</span>
+        </div>
+
+        <div id="banner-list" class="banner-list">
+          <div class="empty-state">
+            <span class="material-symbols-outlined empty-icon" aria-hidden="true">campaign</span>
+            <p class="body-md">Memuat daftar banner promo...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bagian 2: Daftar Layanan Game -->
       <section class="section-card" aria-labelledby="games-heading">
         <div class="section-header">
           <h2 id="games-heading" class="title-md">Daftar Layanan Game</h2>
@@ -57,7 +81,7 @@
         </div>
       </section>
 
-      <!-- Bagian 2: Daftar Nominal / Paket Item per Game -->
+      <!-- Bagian 3: Daftar Nominal / Paket Item per Game -->
       <section class="section-card" aria-labelledby="nominals-heading">
         <div class="section-header">
           <div>
@@ -100,6 +124,81 @@
     </nav>
   </div>
 
+  <!-- Modal Tambah / Edit Banner & Promo Tematik -->
+  <div id="banner-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="banner-modal-title">
+    <form id="banner-form" class="modal-card">
+      <h2 id="banner-modal-title" class="title-md">Tambah Banner &amp; Promo Tematik</h2>
+      <input type="hidden" id="edit-banner-id">
+
+      <label class="field-group">
+        <span class="field-label">Judul Promo *</span>
+        <input type="text" id="banner-title-input" class="field-input" placeholder="Contoh: Flash Sale Weekend MLBB" required>
+      </label>
+
+      <div class="field-row-2">
+        <label class="field-group">
+          <span class="field-label">Label / Tema Promo</span>
+          <input type="text" id="banner-theme-input" class="field-input" placeholder="Contoh: Ramadhan / Payday / Diskon 20%">
+        </label>
+
+        <label class="field-group">
+          <span class="field-label">Waktu Promo Habis</span>
+          <input type="datetime-local" id="banner-expires-input" class="field-input tabular-nums">
+        </label>
+      </div>
+
+      <label class="field-group">
+        <span class="field-label">Deskripsi Singkat Promo</span>
+        <input type="text" id="banner-desc-input" class="field-input" placeholder="Bonus diamond ekstra khusus transaksi hari ini.">
+      </label>
+
+      <!-- Pilihan Sumber Gambar Banner: Unggah File atau Link URL -->
+      <div class="field-group">
+        <div class="label-between">
+          <span class="field-label">Gambar Banner Promo</span>
+          <div class="source-tabs" role="tablist" aria-label="Sumber gambar banner">
+            <button type="button" class="source-tab active" data-banner-mode="upload">Unggah File</button>
+            <button type="button" class="source-tab" data-banner-mode="url">Link URL</button>
+          </div>
+        </div>
+
+        <div id="banner-upload-panel" class="upload-box">
+          <input type="file" id="promo-banner-file" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+          <label for="promo-banner-file" class="upload-trigger">
+            <span class="material-symbols-outlined icon-md" aria-hidden="true">upload_file</span>
+            <span id="banner-upload-label">Pilih banner promo (rasio 16:9, JPG/PNG/WEBP)</span>
+          </label>
+        </div>
+
+        <div id="banner-url-panel" class="url-panel hidden">
+          <input type="url" id="promo-banner-url-input" class="field-input" placeholder="https://contoh.com/banner-promo.jpg">
+        </div>
+
+        <div id="banner-preview-box" class="banner-preview-box hidden">
+          <img id="banner-preview-img" src="" alt="Pratinjau banner promo">
+          <button type="button" id="clear-banner-btn" class="clear-poster-btn" title="Hapus banner">
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+
+      <label class="field-group">
+        <span class="field-label">Tautan Tujuan / Slug Game (Opsional)</span>
+        <input type="text" id="banner-link-input" class="field-input" placeholder="Contoh: pesan.html?game=mobile-legends">
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="banner-active-checkbox" checked>
+        <span>Tampilkan promo ini secara aktif di beranda</span>
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" id="close-banner-modal" class="btn-secondary">Batal</button>
+        <button type="submit" id="save-banner-btn" class="btn-primary">Simpan Promo</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Modal Tambah / Edit Game -->
   <div id="game-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="game-modal-title">
     <form id="game-form" class="modal-card">
@@ -126,7 +225,6 @@
           </div>
         </div>
 
-        <!-- Panel Upload File -->
         <div id="poster-upload-panel" class="upload-box">
           <input type="file" id="game-banner-file" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
           <label for="game-banner-file" class="upload-trigger">
@@ -135,12 +233,10 @@
           </label>
         </div>
 
-        <!-- Panel Link URL -->
         <div id="poster-url-panel" class="url-panel hidden">
           <input type="url" id="game-banner-input" class="field-input" placeholder="https://contoh.com/poster.jpg">
         </div>
 
-        <!-- Preview Gambar -->
         <div id="poster-preview-box" class="poster-preview-box hidden">
           <img id="poster-preview-img" src="" alt="Pratinjau poster">
           <button type="button" id="clear-poster-btn" class="clear-poster-btn" title="Hapus gambar">
