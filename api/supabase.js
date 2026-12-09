@@ -1,6 +1,20 @@
+import https from 'node:https';
+
 export default async function handler(req, res) {
+  const targetHost = 'txmgbvvravjjzkjvcwtp.supabase.co';
   const targetPath = req.url.replace(/^\/supabase/, '') || '/';
-  const targetUrl = `https://txmgbvvravjjzkjvcwtp.supabase.co${targetPath}`;
+
+  // 1. Cari IP asli Supabase langsung via Cloudflare DNS-over-HTTPS (1.1.1.1)
+  let resolvedIp = null;
+  try {
+    const dohRes = await fetch(
+      `https://1.1.1.1/dns-query?name=${targetHost}&type=A`,
+      { headers: { Accept: 'application/dns-json' } }
+    );
+    const dohData = await dohRes.json();
+    const aRecord = (dohData.Answer || []).find((r) => r.type === 1);
+    if (aRecord) resolvedIp = aRecord.data;
+  } catch (_) {}
 
   const headers = {};
   for (const [key, value] of Object.entries(req.headers)) {
@@ -8,31 +22,50 @@ export default async function handler(req, res) {
       headers[key] = value;
     }
   }
+  headers['host'] = targetHost;
 
-  try {
-    const hasBody = !['GET', 'HEAD'].includes(req.method);
-    const body = hasBody
-      ? (typeof req.body === 'string' ? req.body : JSON.stringify(req.body))
-      : undefined;
+  const hasBody = !['GET', 'HEAD'].includes(req.method);
+  const bodyStr = hasBody
+    ? (typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {}))
+    : undefined;
+  if (bodyStr) {
+    headers['content-length'] = Buffer.byteLength(bodyStr);
+  }
 
-    const response = await fetch(targetUrl, {
+  return new Promise((resolve) => {
+    const options = {
+      hostname: resolvedIp || targetHost,
+      port: 443,
+      path: targetPath,
       method: req.method,
       headers,
-      body
+      servername: targetHost // SNI wajib agar sertifikat SSL Supabase valid
+    };
+
+    const proxyReq = https.request(options, (proxyRes) => {
+      res.status(proxyRes.statusCode || 500);
+      for (const [k, v] of Object.entries(proxyRes.headers)) {
+        if (!['content-encoding', 'transfer-encoding'].includes(k.toLowerCase())) {
+          res.setHeader(k, v);
+        }
+      }
+      const chunks = [];
+      proxyRes.on('data', (chunk) => chunks.push(chunk));
+      proxyRes.on('end', () => {
+        res.send(Buffer.concat(chunks));
+        resolve();
+      });
     });
 
-    const arrayBuffer = await response.arrayBuffer();
-    res.status(response.status);
-    response.headers.forEach((value, key) => {
-      if (!['content-encoding', 'transfer-encoding'].includes(key.toLowerCase())) {
-        res.setHeader(key, value);
-      }
+    proxyReq.on('error', (err) => {
+      res.status(502).json({
+        message: `Proxy error (${resolvedIp || 'no-ip'}): ${err.message}`,
+        error: err.message
+      });
+      resolve();
     });
-    res.send(Buffer.from(arrayBuffer));
-  } catch (err) {
-    res.status(502).json({
-      error: 'Proxy gagal terhubung ke Supabase',
-      detail: err.message
-    });
-  }
+
+    if (bodyStr) proxyReq.write(bodyStr);
+    proxyReq.end();
+  });
 }
