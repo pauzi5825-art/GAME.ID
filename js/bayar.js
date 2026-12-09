@@ -104,17 +104,31 @@
 
   let currentOrder = null;
   let realtimeChannel = null;
+  let pollTimer = null;
+  let isPolling = false;
+
+  function isFinalOrderStatus(rawStatus) {
+    const s = String(rawStatus || '').toLowerCase();
+    return ['berhasil', 'paid', 'success', 'done', 'completed', 'gagal', 'failed', 'ditolak', 'batal', 'cancelled', 'expired'].includes(s);
+  }
+
+  function stopAutoPolling() {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }
 
   function applyStatusBadge(rawStatus) {
     const badge = document.getElementById('order-status-badge');
     const confirmBtn = document.getElementById('btn-confirm-paid');
     const s = (rawStatus || 'pending').toLowerCase();
 
-    if (['berhasil', 'paid', 'success', 'done'].includes(s)) {
+    if (['berhasil', 'paid', 'success', 'done', 'completed'].includes(s)) {
       badge.className = 'status-badge success';
       badge.textContent = 'Berhasil';
       if (confirmBtn) confirmBtn.disabled = true;
-    } else if (['gagal', 'failed', 'ditolak', 'batal', 'cancelled'].includes(s)) {
+    } else if (['gagal', 'failed', 'ditolak', 'batal', 'cancelled', 'expired'].includes(s)) {
       badge.className = 'status-badge failed';
       badge.textContent = 'Gagal / Ditolak';
       if (confirmBtn) confirmBtn.disabled = true;
@@ -160,10 +174,12 @@
 
     // Tampilkan pop-up sesuai status terkini di database
     const s = (order.status || '').toLowerCase();
-    if (['berhasil', 'paid', 'success', 'done'].includes(s)) {
+    if (['berhasil', 'paid', 'success', 'done', 'completed'].includes(s)) {
+      stopAutoPolling();
       const snInfo = order.sn_number ? ` (Kode SN: ${order.sn_number})` : '';
       openStatusPopup('success', 'Pembayaran terverifikasi dan item telah berhasil dikirim ke akun game Anda.' + snInfo);
-    } else if (['gagal', 'failed', 'ditolak', 'batal', 'cancelled'].includes(s)) {
+    } else if (['gagal', 'failed', 'ditolak', 'batal', 'cancelled', 'expired'].includes(s)) {
+      stopAutoPolling();
       const noteInfo = order.admin_note ? ` Alasan: ${order.admin_note}` : '';
       openStatusPopup('failed', 'Transaksi dibatalkan atau ditolak oleh admin.' + noteInfo);
     } else if (['diproses', 'processing', 'verifikasi'].includes(s)) {
@@ -184,6 +200,7 @@
         countdownEl.textContent = '00:00 (Kedaluwarsa)';
         const st = (currentOrder && currentOrder.status || '').toLowerCase();
         if (currentOrder && (st === 'menunggu' || st === 'pending')) {
+          stopAutoPolling();
           applyStatusBadge('cancelled');
           openStatusPopup('failed', 'Waktu pembayaran 30 menit telah habis. Silakan buat pesanan ulang.');
         }
@@ -256,22 +273,69 @@
     }, 700);
   });
 
-  // 8. Pantau Perubahan Status Admin Secara Real-Time
+  // 8. Pantau Perubahan Status Admin Secara Real-Time + Auto-Polling Cadangan
   function subscribeOrderUpdates(orderId) {
     if (!sb || !orderId) return;
-    realtimeChannel = sb
-      .channel('order-status-' + orderId)
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'orders', filter: 'id=eq.' + orderId },
-        function (payload) {
-          if (payload && payload.new) {
-            renderOrderDetails(payload.new);
+
+    // A. Jalur Utama: Supabase Realtime (Instan)
+    if (!realtimeChannel) {
+      realtimeChannel = sb
+        .channel('order-status-' + orderId)
+        .on(
+          'postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'orders', filter: 'id=eq.' + orderId },
+          function (payload) {
+            if (payload && payload.new) {
+              renderOrderDetails(payload.new);
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    // B. Jalur Cadangan: Auto-polling setiap 4 detik jika status belum final
+    if (currentOrder && isFinalOrderStatus(currentOrder.status)) return;
+
+    stopAutoPolling();
+    pollTimer = setInterval(async function () {
+      if (!currentOrder || isPolling) return;
+
+      if (isFinalOrderStatus(currentOrder.status)) {
+        stopAutoPolling();
+        return;
+      }
+
+      isPolling = true;
+      try {
+        const { data, error } = await sb
+          .from('orders')
+          .select('*')
+          .eq('id', orderId)
+          .single();
+
+        if (!error && data) {
+          const statusChanged = data.status !== currentOrder.status;
+          const snChanged = (data.sn_number || '') !== (currentOrder.sn_number || '');
+          const noteChanged = (data.admin_note || '') !== (currentOrder.admin_note || '');
+
+          if (statusChanged || snChanged || noteChanged) {
+            renderOrderDetails(data);
           }
         }
-      )
-      .subscribe();
+      } catch (err) {
+        // Abaikan error jaringan sementara; siklus polling berikutnya akan mencoba lagi
+      } finally {
+        isPolling = false;
+      }
+    }, 4000);
   }
+
+  window.addEventListener('beforeunload', function () {
+    stopAutoPolling();
+    if (sb && realtimeChannel) {
+      sb.removeChannel(realtimeChannel);
+    }
+  });
 
   // 9. Muat Data Pesanan Berdasarkan ?invoice=...
   async function initPaymentPage() {
