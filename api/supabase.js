@@ -1,10 +1,16 @@
 import https from 'node:https';
 
-export default async function handler(req, res) {
-  const targetHost = 'tmxgbvvravjjzkjvcwtp.supabase.co';
-  const targetPath = req.url.replace(/^\/supabase/, '') || '/';
+export const config = {
+  api: {
+    bodyParser: false
+  }
+};
 
-  // 1. Cari IP asli Supabase langsung via Cloudflare DNS-over-HTTPS (1.1.1.1)
+export default async function handler(req, res) {
+  const targetHost = 'txmgbvvravjjzkjvcwtp.supabase.co';
+  const rawPath = req.url.replace(/^\/supabase/, '') || '/';
+  const targetPath = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+
   let resolvedIp = null;
   try {
     const dohRes = await fetch(
@@ -16,20 +22,23 @@ export default async function handler(req, res) {
     if (aRecord) resolvedIp = aRecord.data;
   } catch (_) {}
 
+  const rawBody = await new Promise((resolve) => {
+    if (['GET', 'HEAD'].includes(req.method)) return resolve(null);
+    const chunks = [];
+    req.on('data', (chunk) => chunks.push(chunk));
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+  });
+
   const headers = {};
   for (const [key, value] of Object.entries(req.headers)) {
-    if (!['host', 'connection', 'content-length'].includes(key.toLowerCase())) {
+    const lower = key.toLowerCase();
+    if (!['host', 'connection', 'content-length'].includes(lower)) {
       headers[key] = value;
     }
   }
   headers['host'] = targetHost;
-
-  const hasBody = !['GET', 'HEAD'].includes(req.method);
-  const bodyStr = hasBody
-    ? (typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {}))
-    : undefined;
-  if (bodyStr) {
-    headers['content-length'] = Buffer.byteLength(bodyStr);
+  if (rawBody && rawBody.length > 0) {
+    headers['content-length'] = rawBody.length;
   }
 
   return new Promise((resolve) => {
@@ -39,7 +48,7 @@ export default async function handler(req, res) {
       path: targetPath,
       method: req.method,
       headers,
-      servername: targetHost // SNI wajib agar sertifikat SSL Supabase valid
+      servername: targetHost
     };
 
     const proxyReq = https.request(options, (proxyRes) => {
@@ -59,13 +68,13 @@ export default async function handler(req, res) {
 
     proxyReq.on('error', (err) => {
       res.status(502).json({
-        message: `Proxy error (${resolvedIp || 'no-ip'}): ${err.message}`,
+        message: `Proxy error: ${err.message}`,
         error: err.message
       });
       resolve();
     });
 
-    if (bodyStr) proxyReq.write(bodyStr);
+    if (rawBody && rawBody.length > 0) proxyReq.write(rawBody);
     proxyReq.end();
   });
 }
