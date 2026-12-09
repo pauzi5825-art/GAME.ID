@@ -1,5 +1,6 @@
 :root {
   --primary: #2563EB;
+  --primary-hover: #1D4ED8;
   --on-primary: #FFFFFF;
   --secondary: #0B2A5B;
   --on-secondary: #FFFFFF;
@@ -116,7 +117,7 @@ button {
   background-color: var(--primary-container);
   color: var(--on-primary-container);
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 14px;
 }
 
@@ -193,44 +194,66 @@ button {
 
 .intro-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--gutter-sm);
 }
 
-.quick-add-btn {
+/* Tombol Sesuai Tema Web GAME.ID */
+.quick-add-btn,
+.btn-theme-primary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  min-height: 44px;
-  padding: 0 var(--gutter-md);
+  min-height: 42px;
+  padding: 0 14px;
   border-radius: var(--radius-md);
   background-color: var(--primary);
   color: var(--on-primary);
   font-size: 12px;
   font-weight: 600;
   flex-shrink: 0;
-  transition: opacity var(--transition-fast);
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
 }
-.quick-add-btn:hover {
-  opacity: 0.92;
+.quick-add-btn:hover,
+.btn-theme-primary:hover {
+  background-color: var(--primary-hover);
 }
 
-.secondary-add-btn {
+.btn-theme-outline {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: var(--radius-default);
-  background-color: var(--primary-container);
-  color: var(--on-primary-container);
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  border: 1.5px solid var(--primary);
+  color: var(--primary);
   font-size: 12px;
   font-weight: 600;
   flex-shrink: 0;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
-.secondary-add-btn:disabled {
-  opacity: 0.5;
+.btn-theme-outline:hover {
+  background-color: var(--primary-container);
+}
+.btn-theme-outline:disabled {
+  opacity: 0.45;
+  border-color: var(--outline-variant);
+  color: var(--on-surface-variant);
   cursor: not-allowed;
+}
+
+.btn-theme-primary.sm,
+.btn-theme-outline.sm {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-default);
+  font-size: 12px;
 }
 
 .status-banner {
@@ -258,6 +281,7 @@ button {
 
 .section-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--gutter-sm);
@@ -270,43 +294,49 @@ button {
   justify-content: center;
   text-align: center;
   padding: 24px 16px;
-  gap: 6px;
-  border: 1px dashed var(--outline);
+  gap: 8px;
+  border: 1px dashed var(--outline-variant);
   border-radius: var(--radius-default);
+  background-color: var(--surface-container-low);
 }
 
 .empty-icon {
   font-size: 32px;
-  color: var(--on-surface-variant);
+  color: var(--primary);
 }
 
-/* Banner & Promo Tematik List */
+/* =========================================================
+   Kartu Banner Utama & Kartu Promo Tematik
+   ========================================================= */
 .banner-list,
 .game-list,
 .product-list {
   display: flex;
   flex-direction: column;
-  gap: var(--gutter-sm);
+  gap: var(--gutter-md);
 }
 
 .banner-item {
   border: 1px solid var(--outline);
-  border-radius: var(--radius-default);
+  border-radius: var(--radius-md);
   background-color: var(--surface-container-low);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
 }
 
 .banner-cover {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 7;
-  background-color: var(--primary-container);
+  background: linear-gradient(135deg, #0B2A5B 0%, #1E40AF 65%, #2563EB 100%);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: var(--primary);
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.85);
   overflow: hidden;
 }
 .banner-cover img {
@@ -315,24 +345,50 @@ button {
   object-fit: cover;
 }
 
+.banner-empty-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-default);
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px dashed rgba(255, 255, 255, 0.45);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 500;
+}
+
 .theme-chip {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  padding: 3px 10px;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
   border-radius: var(--radius-full);
-  background-color: rgba(11, 42, 91, 0.85);
+  background-color: var(--primary);
   color: #FFFFFF;
   font-size: 11px;
   font-weight: 600;
+  box-shadow: 0 2px 6px rgba(11, 42, 91, 0.25);
+}
+
+.countdown-pill-overlay {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background-color: #FFFFFF;
+  color: var(--secondary);
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(11, 42, 91, 0.2);
 }
 
 .banner-body {
   padding: var(--gutter-md);
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--gutter-sm);
+  flex-direction: column;
+  gap: 10px;
 }
 
 .banner-meta {
@@ -342,12 +398,38 @@ button {
   min-width: 0;
 }
 
+.banner-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--outline);
+}
+
+.btn-edit-banner-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-default);
+  background-color: var(--primary);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color var(--transition-fast);
+}
+.btn-edit-banner-theme:hover {
+  background-color: var(--primary-hover);
+}
+
 .expiry-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   width: fit-content;
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: var(--radius-full);
   font-size: 11px;
   font-weight: 600;
@@ -359,8 +441,32 @@ button {
   color: #DC2626;
 }
 .expiry-badge.always {
-  background-color: #E0F2FE;
-  color: #0369A1;
+  background-color: var(--primary-container);
+  color: var(--primary);
+}
+
+/* Preset Chips di Modal Promo */
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.preset-chip {
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--outline-variant);
+  background-color: var(--surface-container-low);
+  color: var(--on-surface);
+  font-size: 11px;
+  font-weight: 600;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+.preset-chip:hover {
+  border-color: var(--primary);
+  background-color: var(--primary-container);
+  color: var(--primary);
 }
 
 /* Game List Cards */
@@ -444,10 +550,12 @@ button {
 .mini-btn:hover {
   border-color: var(--primary);
   color: var(--primary);
+  background-color: var(--primary-container);
 }
 .mini-btn.danger:hover {
   border-color: var(--error);
   color: var(--error);
+  background-color: #FEF2F2;
 }
 
 /* Product Row */
@@ -510,7 +618,7 @@ button {
 
 .modal-card {
   width: 100%;
-  max-width: 480px;
+  max-width: 500px;
   max-height: 92vh;
   overflow-y: auto;
   background-color: var(--surface);
@@ -542,7 +650,7 @@ button {
 
 .field-label {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--on-surface);
 }
 
@@ -700,6 +808,9 @@ button {
 .btn-primary {
   background-color: var(--primary);
   color: var(--on-primary);
+}
+.btn-primary:hover {
+  background-color: var(--primary-hover);
 }
 .btn-secondary {
   border: 1px solid var(--outline);
