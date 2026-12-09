@@ -1,32 +1,10 @@
 (function () {
   const sb = window.GameIDApi && (window.GameIDApi.client || window.GameIDApi.supabase);
 
-  // 1. Theme Toggle
-  const themeBtn = document.getElementById('theme-toggle');
-  const themeIcon = document.getElementById('theme-icon');
-
-  function applyTheme(mode) {
-    if (mode === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      if (themeIcon) themeIcon.textContent = 'light_mode';
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-      if (themeIcon) themeIcon.textContent = 'dark_mode';
-    }
-    try {
-      localStorage.setItem('gameid_theme', mode);
-    } catch (e) {}
-  }
-
-  if (themeBtn) {
-    themeBtn.addEventListener('click', function () {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      applyTheme(isDark ? 'light' : 'dark');
-    });
-  }
-
+  // 1. Pastikan tema selalu terang (bersihkan sisa preferensi gelap lama)
+  document.documentElement.removeAttribute('data-theme');
   try {
-    if (localStorage.getItem('gameid_theme') === 'dark') applyTheme('dark');
+    localStorage.removeItem('gameid_theme');
   } catch (e) {}
 
   // 2. Tab Switching (Orders vs Settings)
@@ -197,7 +175,6 @@
       btn.textContent = 'Menyimpan...';
       waStatus.classList.remove('show', 'error');
 
-      // A. Simpan ke tabel public.profiles (agar terbaca di Table Editor & checkout)
       const { data: profSaved, error: profError } = await sb
         .from('profiles')
         .upsert(
@@ -211,7 +188,6 @@
         .select()
         .single();
 
-      // B. Sinkronkan juga ke metadata Supabase Auth
       const { data: authSaved, error: authError } = await sb.auth.updateUser({
         data: {
           full_name: newName,
