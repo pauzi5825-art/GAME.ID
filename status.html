@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lacak Pesanan — GAME.ID</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0" rel="stylesheet">
+  <link rel="stylesheet" href="css/dasar.css">
+  <link rel="stylesheet" href="css/komponen.css">
+  <link rel="stylesheet" href="css/status.css">
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-row">
+        <div class="header-left" style="display:flex;align-items:center;gap:10px;">
+          <a href="index.html" class="icon-btn" aria-label="Kembali ke Beranda" title="Beranda">
+            <span class="material-symbols-outlined">arrow_back</span>
+          </a>
+          <a href="index.html" class="brand-link" aria-label="GAME.ID">
+            <img src="asset/logo.png" alt="GAME.ID" class="brand-logo">
+          </a>
+        </div>
+        <div class="header-right" style="display:flex;align-items:center;gap:8px;">
+          <a href="akun.html" class="btn outline sm">Riwayat Akun</a>
+          <button type="button" id="theme-toggle" class="icon-btn" aria-label="Ganti Tema" title="Ganti Tema">
+            <span id="theme-icon" class="material-symbols-outlined">dark_mode</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="status-main">
+      <!-- Kartu Pencarian Invoice / WhatsApp -->
+      <section class="tracker-hero-card">
+        <div class="hero-badge">
+          <span class="material-symbols-outlined">receipt_long</span>
+          <span>Lacak Transaksi Real-Time</span>
+        </div>
+        <h1>Cek Status Pesanan</h1>
+        <p class="hero-sub">Masukkan <strong>Kode Invoice</strong> (contoh: <code>INV-09621302</code>) atau <strong>Nomor WhatsApp</strong> yang digunakan saat pemesanan.</p>
+
+        <form id="track-order-form" class="track-form">
+          <div class="input-wrapper">
+            <span class="material-symbols-outlined input-icon">search</span>
+            <input
+              type="text"
+              id="track-query-input"
+              placeholder="Contoh: INV-09621302 atau 0857xxxx"
+              autocomplete="off"
+              required
+            >
+            <button type="button" id="clear-query-btn" class="clear-btn" hidden aria-label="Hapus pencarian">
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+          <button type="submit" id="track-submit-btn" class="btn primary">
+            <span>Lacak Pesanan</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Banner Peringatan / Info -->
+      <div id="track-alert" class="track-alert" hidden role="status"></div>
+
+      <!-- Area Hasil Pencarian -->
+      <section id="track-results" class="track-results" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- Toast Notifikasi Salin -->
+  <div id="copy-toast" class="copy-toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/api.js"></script>
+  <script src="js/status.js"></script>
+</body>
+</html>
