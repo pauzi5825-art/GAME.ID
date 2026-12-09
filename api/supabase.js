@@ -27,7 +27,7 @@ async function resolveSupabaseIp(hostname) {
 }
 
 export default async function handler(req, res) {
-  const targetHost = 'txmgbvvravjjzkjvcwtp.supabase.co';
+  const targetHost = 'tmxgbvvravjjzkjvcwtp.supabase.co';
   const rawPath = req.url.replace(/^\/supabase/, '') || '/';
   const targetPath = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
 
