@@ -79,9 +79,10 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tata Letak Utama Mobile-First */
+/* Tata Letak Utama Responsif (HP, Tablet, Laptop & PC) */
 .page-shell {
   min-height: 100vh;
+  width: 100%;
   max-width: 600px;
   margin: 0 auto;
   display: flex;
@@ -264,4 +265,69 @@ button {
 .bottom-nav-item.active,
 .bottom-nav-item:hover {
   color: var(--primary);
+}
+
+/* =========================================================
+   Penyesuaian Layar Tablet (min-width: 768px)
+   ========================================================= */
+@media (min-width: 768px) {
+  .page-shell {
+    max-width: 960px;
+    padding-bottom: var(--gutter-xl);
+  }
+
+  .top-header {
+    padding: var(--gutter-md) var(--gutter-xl);
+  }
+
+  .catalog-section {
+    padding: 0 var(--gutter-xl);
+  }
+
+  .grid-4 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--gutter-md);
+  }
+
+  .grid-2 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gutter-lg);
+  }
+
+  .site-footer {
+    padding: var(--gutter-xl);
+  }
+
+  .bottom-nav {
+    display: none;
+  }
+}
+
+/* =========================================================
+   Penyesuaian Layar Laptop & PC (min-width: 1024px)
+   ========================================================= */
+@media (min-width: 1024px) {
+  .page-shell {
+    max-width: 1280px;
+  }
+
+  .grid-4 {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: var(--gutter-lg);
+  }
+
+  .grid-2 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gutter-lg);
+  }
+
+  .footer-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 var(--gutter-xl);
+  }
+
+  .footer-link-item {
+    border-bottom: none;
+  }
 }
