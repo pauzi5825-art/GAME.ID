@@ -793,3 +793,80 @@
   font-size: 13px;
   color: var(--on-surface-variant);
 }
+
+/* =========================================================
+   Penyesuaian Komponen untuk Tablet, Laptop & PC (min-width: 768px)
+   ========================================================= */
+@media (min-width: 768px) {
+  .hero-carousel {
+    padding: 0 var(--gutter-xl);
+    gap: var(--gutter-lg);
+  }
+
+  .hero-card {
+    min-width: calc(50% - (var(--gutter-lg) / 2));
+    aspect-ratio: 16 / 8;
+  }
+
+  .hero-title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .trust-bar {
+    margin: 0 var(--gutter-xl);
+    padding: var(--gutter-md) var(--gutter-lg);
+  }
+
+  .category-strip-wrap {
+    padding: 0 var(--gutter-xl);
+  }
+
+  .category-strip {
+    justify-content: space-between;
+    gap: var(--gutter-lg);
+  }
+
+  .category-item {
+    min-width: 84px;
+  }
+
+  .thematic-section {
+    margin: 0 var(--gutter-xl);
+  }
+
+  .thematic-card {
+    width: 210px;
+  }
+
+  .reviews-carousel {
+    padding: 0 var(--gutter-xl);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+
+  .review-card {
+    width: 100%;
+  }
+
+  .pagination-dots {
+    display: none;
+  }
+
+  .auth-card {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: var(--gutter-xl);
+  }
+}
+
+@media (min-width: 1024px) {
+  .reviews-carousel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .thematic-card {
+    width: 230px;
+  }
+}
