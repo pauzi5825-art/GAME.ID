@@ -31,7 +31,7 @@
       <div class="page-intro">
         <div>
           <h1 class="headline-md">Kelola Produk</h1>
-          <p class="body-sm">Atur daftar game, poster, dan harga nominal top-up</p>
+          <p class="body-sm">Atur daftar game, poster, harga nominal, banner, dan waktu promo</p>
         </div>
         <button type="button" id="open-game-modal-btn" class="quick-add-btn">
           <span class="material-symbols-outlined icon-sm" aria-hidden="true">add</span>
@@ -78,6 +78,62 @@
             <p class="body-md">Belum ada game dipilih.</p>
           </div>
         </div>
+      </section>
+
+      <!-- Bagian 3: Kelola Banner Utama Beranda -->
+      <section class="section-card" aria-labelledby="banners-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="banners-heading" class="title-md">Banner Utama Beranda</h2>
+            <p class="body-sm">Ganti gambar, judul promo, dan tombol banner carousel</p>
+          </div>
+          <button type="button" id="open-banner-modal-btn" class="secondary-add-btn">
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">add_photo_alternate</span>
+            <span>Banner</span>
+          </button>
+        </div>
+
+        <div id="banner-list" class="game-list">
+          <div class="empty-state">
+            <span class="material-symbols-outlined empty-icon" aria-hidden="true">view_carousel</span>
+            <p class="body-md">Memuat daftar banner...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bagian 4: Pengaturan Waktu Promo Tematik -->
+      <section class="section-card" aria-labelledby="promo-timer-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="promo-timer-heading" class="title-md">Promo Tematik & Hitung Mundur</h2>
+            <p class="body-sm">Atur judul promo dan batas waktu hitung mundur di beranda</p>
+          </div>
+          <span id="promo-status-pill" class="stock-badge active">Aktif</span>
+        </div>
+
+        <form id="promo-event-form" style="display:flex;flex-direction:column;gap:12px;">
+          <label class="field-group">
+            <span class="field-label">Label Badge Promo</span>
+            <input type="text" id="promo-badge-input" class="field-input" placeholder="Promo Tematik" value="Promo Tematik">
+          </label>
+
+          <label class="field-group">
+            <span class="field-label">Judul Blok Promo *</span>
+            <input type="text" id="promo-title-input" class="field-input" placeholder="Bundling Arena & RPG" required>
+          </label>
+
+          <label class="field-group">
+            <span class="field-label">Batas Waktu Berakhir Promo (Tanggal & Jam) *</span>
+            <input type="datetime-local" id="promo-endtime-input" class="field-input tabular-nums" required>
+          </label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="promo-active-checkbox" checked>
+            <span>Tampilkan blok promo & timer di beranda</span>
+          </label>
+
+          <button type="submit" id="save-promo-btn" class="btn-primary">Simpan Pengaturan Promo</button>
+        </form>
       </section>
     </main>
 
@@ -192,6 +248,60 @@
       <div class="modal-actions">
         <button type="button" id="close-product-modal" class="btn-secondary">Batal</button>
         <button type="submit" id="save-product-btn" class="btn-primary">Simpan Nominal</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Tambah / Edit Banner Utama -->
+  <div id="banner-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="banner-modal-title">
+    <form id="banner-form" class="modal-card" style="max-height:90vh;overflow-y:auto;">
+      <h2 id="banner-modal-title" class="title-md">Tambah Banner Beranda</h2>
+      <input type="hidden" id="edit-banner-id">
+
+      <label class="field-group">
+        <span class="field-label">Badge Label Kecil</span>
+        <input type="text" id="hero-badge-input" class="field-input" placeholder="Contoh: Promo Top Up" value="Promo Top Up">
+      </label>
+
+      <label class="field-group">
+        <span class="field-label">Judul Utama Banner *</span>
+        <input type="text" id="hero-title-input" class="field-input" placeholder="Contoh: Bonus Diamond Hingga 15%" required>
+      </label>
+
+      <label class="field-group">
+        <span class="field-label">Teks Tombol</span>
+        <input type="text" id="hero-btn-text-input" class="field-input" placeholder="Top Up Sekarang" value="Top Up Sekarang">
+      </label>
+
+      <label class="field-group">
+        <span class="field-label">Tautan Tujuan Klik</span>
+        <input type="text" id="hero-link-input" class="field-input" placeholder="game.html?game=mobile-legends atau #katalog-topup" value="#katalog-topup">
+      </label>
+
+      <div class="field-group">
+        <span class="field-label">Unggah Gambar Banner (JPG/PNG/WEBP, maks 5MB)</span>
+        <div class="upload-box">
+          <input type="file" id="hero-banner-file" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+          <label for="hero-banner-file" class="upload-trigger">
+            <span class="material-symbols-outlined icon-md" aria-hidden="true">upload_file</span>
+            <span id="hero-upload-label">Pilih gambar banner dari perangkat</span>
+          </label>
+        </div>
+      </div>
+
+      <label class="field-group">
+        <span class="field-label">Atau Tempel Link URL Gambar Banner</span>
+        <input type="url" id="hero-image-url-input" class="field-input" placeholder="https://contoh.com/banner-promo.jpg">
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="hero-active-checkbox" checked>
+        <span>Aktifkan banner ini di beranda</span>
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" id="close-banner-modal" class="btn-secondary">Batal</button>
+        <button type="submit" id="save-banner-btn" class="btn-primary">Simpan Banner</button>
       </div>
     </form>
   </div>
