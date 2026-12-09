@@ -29,21 +29,6 @@
   --transition-fast: 150ms ease-out;
 }
 
-[data-theme="dark"] {
-  --primary: #60A5FA;
-  --on-primary: #0B192C;
-  --secondary: #1E293B;
-  --on-secondary: #F8FAFC;
-  --primary-container: #1E3A8A;
-  --on-primary-container: #DBEAFE;
-  --surface: #0F172A;
-  --on-surface: #F1F5F9;
-  --surface-container-low: #1E293B;
-  --on-surface-variant: #94A3B8;
-  --outline: #334155;
-  --outline-variant: #475569;
-}
-
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -495,4 +480,40 @@ button {
 .nav-item.active {
   color: var(--primary);
   background-color: var(--primary-container);
+}
+
+/* =========================================================
+   Penyesuaian Layar Tablet, Laptop & PC (min-width: 768px)
+   ========================================================= */
+@media (min-width: 768px) {
+  .top-bar {
+    padding: var(--gutter-md) var(--gutter-xl);
+  }
+
+  .main-content {
+    max-width: 960px;
+    padding: var(--gutter-xl);
+    gap: var(--gutter-xl);
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gutter-lg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .main-content {
+    max-width: 1200px;
+  }
+
+  .order-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gutter-md);
+  }
+
+  .empty-state {
+    grid-column: 1 / -1;
+  }
 }
