@@ -31,7 +31,7 @@
       <div class="page-intro">
         <div>
           <h1 class="headline-md">Kelola Produk</h1>
-          <p class="body-sm">Atur daftar game, poster, harga nominal, banner, dan waktu promo</p>
+          <p class="body-sm">Atur daftar game, poster, harga nominal, banner, dan promo tematik</p>
         </div>
         <button type="button" id="open-game-modal-btn" class="quick-add-btn">
           <span class="material-symbols-outlined icon-sm" aria-hidden="true">add</span>
@@ -101,12 +101,12 @@
         </div>
       </section>
 
-      <!-- Bagian 4: Pengaturan Waktu Promo Tematik -->
+      <!-- Bagian 4: Pengaturan Waktu & Kartu Item Promo Tematik -->
       <section class="section-card" aria-labelledby="promo-timer-heading">
         <div class="section-header">
           <div>
             <h2 id="promo-timer-heading" class="title-md">Promo Tematik & Hitung Mundur</h2>
-            <p class="body-sm">Atur judul promo dan batas waktu hitung mundur di beranda</p>
+            <p class="body-sm">Atur judul promo, batas waktu, dan kartu gambar promo tematik</p>
           </div>
           <span id="promo-status-pill" class="stock-badge active">Aktif</span>
         </div>
@@ -134,6 +134,27 @@
 
           <button type="submit" id="save-promo-btn" class="btn-primary">Simpan Pengaturan Promo</button>
         </form>
+
+        <!-- Sub-bagian: Daftar Kartu Gambar Item Promo Tematik -->
+        <div style="border-top:1px solid var(--outline);padding-top:14px;margin-top:4px;display:flex;flex-direction:column;gap:10px;">
+          <div class="section-header">
+            <div>
+              <h3 class="title-md" style="font-size:14px;">Kartu Produk Promo Tematik</h3>
+              <p class="body-sm">Tambah atau edit gambar & harga item di dalam kotak promo</p>
+            </div>
+            <button type="button" id="open-promo-item-modal-btn" class="secondary-add-btn">
+              <span class="material-symbols-outlined icon-sm" aria-hidden="true">add_photo_alternate</span>
+              <span>Item Promo</span>
+            </button>
+          </div>
+
+          <div id="promo-item-list" class="game-list">
+            <div class="empty-state">
+              <span class="material-symbols-outlined empty-icon" aria-hidden="true">local_offer</span>
+              <p class="body-md">Memuat item promo tematik...</p>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -174,7 +195,6 @@
         <input type="text" id="game-slug-input" class="field-input" placeholder="mobile-legends">
       </label>
 
-      <!-- Pilihan Sumber Poster: Unggah File atau Link URL -->
       <div class="field-group">
         <div class="label-between">
           <span class="field-label">Poster / Ikon Game</span>
@@ -184,7 +204,6 @@
           </div>
         </div>
 
-        <!-- Panel Upload File -->
         <div id="poster-upload-panel" class="upload-box">
           <input type="file" id="game-banner-file" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
           <label for="game-banner-file" class="upload-trigger">
@@ -193,12 +212,10 @@
           </label>
         </div>
 
-        <!-- Panel Link URL -->
         <div id="poster-url-panel" class="url-panel hidden">
           <input type="url" id="game-banner-input" class="field-input" placeholder="https://contoh.com/poster.jpg">
         </div>
 
-        <!-- Preview Gambar -->
         <div id="poster-preview-box" class="poster-preview-box hidden">
           <img id="poster-preview-img" src="" alt="Pratinjau poster">
           <button type="button" id="clear-poster-btn" class="clear-poster-btn" title="Hapus gambar">
@@ -302,6 +319,71 @@
       <div class="modal-actions">
         <button type="button" id="close-banner-modal" class="btn-secondary">Batal</button>
         <button type="submit" id="save-banner-btn" class="btn-primary">Simpan Banner</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Tambah / Edit Kartu Item Promo Tematik -->
+  <div id="promo-item-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="promo-item-modal-title">
+    <form id="promo-item-form" class="modal-card" style="max-height:90vh;overflow-y:auto;">
+      <h2 id="promo-item-modal-title" class="title-md">Tambah Item Promo Tematik</h2>
+      <input type="hidden" id="edit-promo-item-id">
+
+      <label class="field-group">
+        <span class="field-label">Kategori Kecil</span>
+        <input type="text" id="pitem-category-input" class="field-input" placeholder="Contoh: Top Up / Membership / Voucher" value="Top Up">
+      </label>
+
+      <label class="field-group">
+        <span class="field-label">Nama Item Promo *</span>
+        <input type="text" id="pitem-title-input" class="field-input" placeholder="Contoh: Weekly Diamond Pass" required>
+      </label>
+
+      <label class="field-group">
+        <span class="field-label">Harga Promo (Rp) *</span>
+        <input type="number" id="pitem-price-input" class="field-input tabular-nums" placeholder="27500" min="100" required>
+      </label>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <label class="field-group">
+          <span class="field-label">Info Terjual</span>
+          <input type="text" id="pitem-sold-input" class="field-input" placeholder="1,4rb terjual" value="500+ terjual">
+        </label>
+        <label class="field-group">
+          <span class="field-label">Rating</span>
+          <input type="text" id="pitem-rating-input" class="field-input tabular-nums" placeholder="4.9" value="4.9">
+        </label>
+      </div>
+
+      <label class="field-group">
+        <span class="field-label">Tautan Halaman Tujuan</span>
+        <input type="text" id="pitem-link-input" class="field-input" placeholder="game.html?game=mobile-legends" value="game.html?game=mobile-legends">
+      </label>
+
+      <div class="field-group">
+        <span class="field-label">Unggah Gambar Item Promo (JPG/PNG/WEBP)</span>
+        <div class="upload-box">
+          <input type="file" id="pitem-image-file" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+          <label for="pitem-image-file" class="upload-trigger">
+            <span class="material-symbols-outlined icon-md" aria-hidden="true">upload_file</span>
+            <span id="pitem-upload-label">Pilih gambar dari perangkat</span>
+          </label>
+        </div>
+      </div>
+
+      <label class="field-group">
+        <span class="field-label">Atau Tempel Link URL Gambar</span>
+        <input type="url" id="pitem-image-url-input" class="field-input" placeholder="https://contoh.com/gambar-item.jpg">
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="pitem-active-checkbox" checked>
+        <span>Tampilkan item ini di Promo Tematik</span>
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" id="close-promo-item-modal" class="btn-secondary">Batal</button>
+        <button type="submit" id="save-promo-item-btn" class="btn-primary">Simpan Item Promo</button>
       </div>
     </form>
   </div>
