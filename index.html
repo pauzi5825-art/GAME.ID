@@ -656,7 +656,6 @@
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/api.js"></script>
-  <script src="js/game.js"></script>
   <script>
   (function () {
     var openBtn = document.getElementById('open-menu');
@@ -687,49 +686,160 @@
       links[i].addEventListener('click', tutupMenu);
     }
   })();
-</script>
-<script>
-  (async function loadBerandaGames() {
+  </script>
+  <script>
+  (async function initBerandaDynamic() {
     const sb = window.GameIDApi && window.GameIDApi.client;
     if (!sb) return;
 
-    // Cari grid Top Up Game berdasarkan kartu game pertama di beranda
-    const firstCard = document.querySelector('a[href^="game.html?slug="]');
+    function formatRp(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    // 1. Muat Grid Top Up Game dari Supabase
+    const firstCard = document.querySelector('#katalog-topup a[href^="game.html?slug="]');
     const gameGrid = firstCard ? firstCard.parentElement : null;
-    if (!gameGrid) return;
+    if (gameGrid && firstCard) {
+      const { data: games } = await sb
+        .from('games')
+        .select('id, name, slug, banner_url, poster_url')
+        .order('name', { ascending: true });
 
-    const { data: games, error } = await sb
-      .from('games')
-      .select('id, name, slug, banner_url, poster_url')
-      .order('name', { ascending: true });
+      if (games && games.length > 0) {
+        const templateCard = firstCard.cloneNode(true);
+        gameGrid.innerHTML = games.map(function (g) {
+          const card = templateCard.cloneNode(true);
+          card.href = 'game.html?slug=' + encodeURIComponent(g.slug);
+          card.setAttribute('data-game-name', (g.name || '').toLowerCase());
 
-    if (error || !games || games.length === 0) return;
+          const imgUrl = g.banner_url || g.poster_url || '';
+          const posterBox = card.firstElementChild;
+          if (posterBox && imgUrl) {
+            posterBox.style.overflow = 'hidden';
+            posterBox.innerHTML = `<img src="${imgUrl}" alt="${g.name}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`;
+          }
 
-    // Salin struktur dan class kartu asli agar tampilan CSS tetap persis
-    const templateCard = firstCard.cloneNode(true);
+          const labelEl = card.lastElementChild;
+          if (labelEl) labelEl.textContent = g.name;
+          return card.outerHTML;
+        }).join('');
+      }
+    }
 
-    gameGrid.innerHTML = games.map(function (g) {
-      const card = templateCard.cloneNode(true);
-      card.href = 'game.html?slug=' + encodeURIComponent(g.slug);
-      card.setAttribute('data-game-name', (g.name || '').toLowerCase());
+    // 2. Muat Banner Utama Beranda (Hero Carousel) dari tabel banners
+    const heroCarousel = document.querySelector('.hero-carousel');
+    if (heroCarousel) {
+      const { data: banners } = await sb
+        .from('banners')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
 
-      // Ganti gambar poster/ikon jika tersedia di Supabase
-      const imgUrl = g.banner_url || g.poster_url || '';
-      const posterBox = card.firstElementChild;
-      if (posterBox && imgUrl) {
-        posterBox.style.overflow = 'hidden';
-        posterBox.innerHTML = `<img src="${imgUrl}" alt="${g.name}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`;
+      if (banners && banners.length > 0) {
+        heroCarousel.innerHTML = banners.map(function (b, idx) {
+          const HeadingTag = idx === 0 ? 'h1' : 'h2';
+          const bgMedia = b.image_url
+            ? `<img src="${b.image_url}" alt="${b.title}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;">
+               <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(11,42,91,0.18) 0%, rgba(11,42,91,0.82) 100%);z-index:1;"></div>`
+            : `<div class="hero-placeholder"></div>`;
+
+          return `
+            <article class="hero-card" style="position:relative;overflow:hidden;">
+              ${bgMedia}
+              <div class="hero-overlay" style="position:relative;z-index:2;">
+                <span class="badge-primary">${b.badge_text || 'Promo Top Up'}</span>
+                <${HeadingTag} class="hero-title">${b.title}</${HeadingTag}>
+                <div class="hero-cta-wrap">
+                  <a href="${b.target_url || '#katalog-topup'}" class="hero-cta">
+                    <span>${b.button_text || 'Top Up Sekarang'}</span>
+                    <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+    }
+
+    // 3. Muat Pengaturan & Timer Promo Tematik dari tabel promo_events
+    const thematicSection = document.querySelector('.thematic-section');
+    if (thematicSection) {
+      const { data: promoEvt } = await sb
+        .from('promo_events')
+        .select('*')
+        .eq('id', 1)
+        .maybeSingle();
+
+      if (promoEvt) {
+        if (promoEvt.is_active === false) {
+          thematicSection.style.display = 'none';
+        } else {
+          const badgeEl = thematicSection.querySelector('.badge-primary');
+          const titleEl = document.getElementById('heading-tematik');
+          const timerEl = thematicSection.querySelector('.countdown-pill');
+
+          if (badgeEl && promoEvt.badge_text) badgeEl.textContent = promoEvt.badge_text;
+          if (titleEl && promoEvt.title) titleEl.textContent = promoEvt.title;
+
+          if (timerEl && promoEvt.end_time) {
+            const targetMs = new Date(promoEvt.end_time).getTime();
+            function tickPromoTimer() {
+              const diff = targetMs - Date.now();
+              if (diff <= 0) {
+                timerEl.textContent = '00:00:00';
+                return;
+              }
+              const totalSec = Math.floor(diff / 1000);
+              const hrs = Math.floor(totalSec / 3600);
+              const mins = Math.floor((totalSec % 3600) / 60);
+              const secs = totalSec % 60;
+              const pad = n => String(n).padStart(2, '0');
+              timerEl.textContent = `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+            }
+            tickPromoTimer();
+            setInterval(tickPromoTimer, 1000);
+          }
+        }
       }
 
-      // Ganti label nama game pada elemen teks terakhir di dalam kartu
-      const labelEl = card.lastElementChild;
-      if (labelEl) {
-        labelEl.textContent = g.name;
-      }
+      // 4. Muat Kartu Item Promo Tematik dari tabel promo_items
+      const thematicCarousel = thematicSection.querySelector('.thematic-carousel');
+      if (thematicCarousel) {
+        const { data: pItems } = await sb
+          .from('promo_items')
+          .select('*')
+          .eq('is_active', true)
+          .order('sort_order', { ascending: true })
+          .order('created_at', { ascending: false });
 
-      return card.outerHTML;
-    }).join('');
+        if (pItems && pItems.length > 0) {
+          thematicCarousel.innerHTML = pItems.map(function (item) {
+            const thumbContent = item.image_url
+              ? `<img src="${item.image_url}" alt="${item.title}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`
+              : `<span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span>`;
+
+            return `
+              <a href="${item.target_url || '#katalog-topup'}" class="thematic-card">
+                <span class="thematic-thumb" style="overflow:hidden;">${thumbContent}</span>
+                <span class="card-cat">${item.category_label || 'Top Up'}</span>
+                <h3 class="card-title-sm">${item.title}</h3>
+                <p class="card-price tabular-nums">${formatRp(item.price)}</p>
+                <div class="card-meta-row">
+                  <span class="tabular-nums">${item.sold_text || '500+ terjual'}</span>
+                  <span class="rating-inline tabular-nums">
+                    <span class="material-symbols-outlined icon-filled" style="font-size: 14px; color: var(--primary);" aria-hidden="true">star</span>
+                    ${item.rating || '4.9'}
+                  </span>
+                </div>
+              </a>
+            `;
+          }).join('');
+        }
+      }
+    }
   })();
-</script>
+  </script>
 </body>
 </html>
