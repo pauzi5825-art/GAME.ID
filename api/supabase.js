@@ -1,7 +1,7 @@
 import https from 'node:https';
 
 export default async function handler(req, res) {
-  const targetHost = 'txmgbvvravjjzkjvcwtp.supabase.co';
+  const targetHost = 'tmxgbvvravjjzkjvcwtp.supabase.co';
   const targetPath = req.url.replace(/^\/supabase/, '') || '/';
 
   // 1. Cari IP asli Supabase langsung via Cloudflare DNS-over-HTTPS (1.1.1.1)
