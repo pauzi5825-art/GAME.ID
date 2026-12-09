@@ -1,5 +1,5 @@
 export default async function handler(req, res) {
-  const targetHost = 'https://txmgbvvravjjzkjvcwtp.supabase.co';
+  const targetHost = 'tmxgbvvravjjzkjvcwtp.supabase.co';
   const rawPath = req.url.replace(/^\/supabase/, '') || '/';
   const targetUrl = `${targetHost}${rawPath.startsWith('/') ? rawPath : '/' + rawPath}`;
 
@@ -29,8 +29,9 @@ export default async function handler(req, res) {
     if (contentType) res.setHeader('Content-Type', contentType);
     res.send(text);
   } catch (err) {
+    const causeMsg = err.cause ? `${err.cause.code || ''} ${err.cause.message || ''}` : '';
     res.status(502).json({
-      message: `Fetch gagal: ${err.message}`,
+      message: `Fetch gagal: ${err.message} (${causeMsg.trim()})`,
       error: err.message
     });
   }
