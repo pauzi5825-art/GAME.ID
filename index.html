@@ -815,26 +815,24 @@
         heroCarousel.innerHTML = heroBanners.map(function (b, idx) {
           const HeadingTag = idx === 0 ? 'h1' : 'h2';
           const safeImg = toProxyImg(b.image_url);
-          const targetHref = b.target_url || '#katalog-topup';
           const bgMedia = safeImg
-            ? `<img src="${safeImg}" alt="${b.title || 'Banner Promo'}" style="width:100%;height:auto;max-height:360px;object-fit:contain;display:block;margin:0 auto;background:#0b2a5b;">`
-            : `<div class="hero-placeholder"></div>
-               <div class="hero-overlay">
-                 <span class="badge-primary">${b.theme_label || b.badge_text || 'Promo Top Up'}</span>
-                 <${HeadingTag} class="hero-title">${b.title || 'Promo Spesial GAME.ID'}</${HeadingTag}>
-                 <div class="hero-cta-wrap">
-                   <a href="${targetHref}" class="hero-cta">
-                     <span>${b.cta_text || b.button_text || 'Top Up Sekarang'}</span>
-                     <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
-                   </a>
-                 </div>
-               </div>`;
+            ? `<img src="${safeImg}" alt="${b.title || 'Banner Promo'}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;">
+               <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(11,42,91,0.18) 0%, rgba(11,42,91,0.82) 100%);z-index:1;"></div>`
+            : `<div class="hero-placeholder"></div>`;
 
           return `
-            <article class="hero-card" style="position:relative;overflow:hidden;height:auto;min-height:0;background:#0b2a5b;">
-              <a href="${targetHref}" aria-label="${b.title || 'Lihat Promo'}" style="display:block;text-decoration:none;color:inherit;">
-                ${bgMedia}
-              </a>
+            <article class="hero-card" style="position:relative;overflow:hidden;">
+              ${bgMedia}
+              <div class="hero-overlay" style="position:relative;z-index:2;">
+                <span class="badge-primary">${b.theme_label || b.badge_text || 'Promo Top Up'}</span>
+                <${HeadingTag} class="hero-title">${b.title || 'Promo Spesial GAME.ID'}</${HeadingTag}>
+                <div class="hero-cta-wrap">
+                  <a href="${b.target_url || '#katalog-topup'}" class="hero-cta">
+                    <span>${b.cta_text || b.button_text || 'Top Up Sekarang'}</span>
+                    <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+                  </a>
+                </div>
+              </div>
             </article>
           `;
         }).join('');
