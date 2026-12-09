@@ -1,0 +1,415 @@
+.page-shell {
+  min-height: 100vh;
+  background: var(--bg-page, #f5f7fb);
+  color: var(--text-main, #0f172a);
+}
+
+.status-main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Kartu Pencarian Utama */
+.tracker-hero-card {
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  background: rgba(29, 78, 216, 0.1);
+  color: var(--primary, #1d4ed8);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+.hero-badge .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.tracker-hero-card h1 {
+  font-size: 21px;
+  font-weight: 700;
+  margin: 2px 0 0;
+}
+
+.hero-sub {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted, #64748b);
+  margin: 0;
+}
+
+.hero-sub code {
+  background: var(--bg-subtle, #f1f5f9);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-main, #0f172a);
+}
+
+.track-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+@media (min-width: 540px) {
+  .track-form {
+    flex-direction: row;
+  }
+}
+
+.input-wrapper {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 20px;
+  color: var(--text-muted, #64748b);
+  pointer-events: none;
+}
+
+.input-wrapper input {
+  width: 100%;
+  padding: 11px 36px 11px 40px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  background: var(--bg-card, #ffffff);
+  color: var(--text-main, #0f172a);
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.input-wrapper input:focus {
+  outline: none;
+  border-color: var(--primary, #1d4ed8);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+}
+
+.clear-btn {
+  position: absolute;
+  right: 8px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted, #64748b);
+  cursor: pointer;
+  display: inline-flex;
+  padding: 4px;
+}
+
+.track-form .btn.primary {
+  padding: 11px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Alert Banner */
+.track-alert {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.track-alert.error {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+/* Hasil Kartu Transaksi */
+.track-results {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.result-card {
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 16px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--border-color, #e2e8f0);
+}
+
+.result-invoice {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary, #1d4ed8);
+}
+
+.result-time {
+  font-size: 12px;
+  color: var(--text-muted, #64748b);
+  margin-top: 2px;
+}
+
+.status-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.status-pill.pending { background: #fef3c7; color: #92400e; }
+.status-pill.processing { background: #dbeafe; color: #1e40af; }
+.status-pill.success { background: #dcfce7; color: #166534; }
+.status-pill.cancelled { background: #fee2e2; color: #991b1b; }
+
+/* Progress Stepper Mini */
+.progress-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--bg-subtle, #f8fafc);
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted, #94a3b8);
+}
+
+.step-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.step-item.active {
+  color: var(--primary, #1d4ed8);
+}
+
+.step-item.active .step-dot {
+  background: var(--primary, #1d4ed8);
+  color: #ffffff;
+}
+
+.step-item.done {
+  color: #16a34a;
+}
+
+.step-item.done .step-dot {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+/* Rincian Baris */
+.detail-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.detail-label {
+  color: var(--text-muted, #64748b);
+}
+
+.detail-val {
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Kotak Nomor SN */
+.sn-box {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sn-box-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #065f46;
+  letter-spacing: 0.04em;
+}
+
+.sn-box-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sn-code-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: #064e3b;
+  word-break: break-all;
+}
+
+.btn-copy-sn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #059669;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-copy-sn:hover {
+  background: #047857;
+}
+
+.btn-copy-sn .material-symbols-outlined {
+  font-size: 15px;
+}
+
+/* Catatan Pembatalan / Admin */
+.note-box {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
+.result-footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.btn.sm {
+  padding: 7px 14px;
+  font-size: 12px;
+  border-radius: 9px;
+}
+
+/* Empty State */
+.empty-tracker {
+  background: var(--bg-card, #ffffff);
+  border: 1px dashed var(--border-color, #cbd5e1);
+  border-radius: 16px;
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--text-muted, #64748b);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.empty-tracker .material-symbols-outlined {
+  font-size: 34px;
+}
+
+/* Toast */
+.copy-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 200;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+/* Dark Mode */
+[data-theme="dark"] .page-shell {
+  background: #0b1120;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .tracker-hero-card,
+[data-theme="dark"] .result-card,
+[data-theme="dark"] .input-wrapper input,
+[data-theme="dark"] .empty-tracker {
+  background: #111827;
+  border-color: #1f2937;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .hero-sub code,
+[data-theme="dark"] .progress-steps {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .sn-box {
+  background: rgba(6, 95, 70, 0.25);
+  border-color: #065f46;
+}
+
+[data-theme="dark"] .sn-box-label,
+[data-theme="dark"] .sn-code-text {
+  color: #6ee7b7;
+}
