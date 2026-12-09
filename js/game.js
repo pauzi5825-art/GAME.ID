@@ -1,5 +1,5 @@
 (function () {
-  const sb = (window.GameIDApi && window.GameIDApi.supabase)
+  const sb = (window.GameIDApi && (window.GameIDApi.client || window.GameIDApi.supabase))
     || (window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined'
       ? window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim())
       : null);
@@ -51,6 +51,7 @@
 
   // 3. State Pilihan Checkout
   let currentUser = null;
+  let userWhatsapp = '';
   let activeGame = {
     id: null,
     slug: '',
@@ -160,9 +161,9 @@
           .eq('id', currentUser.id)
           .single();
 
-        const waNumber = (prof && prof.whatsapp) || (currentUser.user_metadata && currentUser.user_metadata.whatsapp);
-        if (waNumber) {
-          document.getElementById('wa-notif-text').textContent = 'Bukti transaksi dikirim ke WhatsApp akun: ' + waNumber;
+        userWhatsapp = (prof && prof.whatsapp) || (currentUser.user_metadata && currentUser.user_metadata.whatsapp) || '';
+        if (userWhatsapp) {
+          document.getElementById('wa-notif-text').textContent = 'Bukti transaksi dikirim ke WhatsApp akun: ' + userWhatsapp;
         }
       }
 
@@ -284,16 +285,24 @@
       proceedPay.disabled = true;
       proceedPay.textContent = 'Memproses...';
 
-      const { error } = await sb.from('orders').insert([{
+      const payload = {
         user_id: currentUser.id,
+        game_id: activeGame.id || null,
         invoice_code: invoiceCode,
         game_name: activeGame.name,
         item_name: selectedNominal,
+        product_name: selectedNominal,
         player_id: fullPlayerId,
+        target_id: idVal,
+        zone_id: zoneVal || null,
+        whatsapp: userWhatsapp || null,
         payment_method: selectedWallet,
         total_price: selectedPrice,
-        status: 'menunggu'
-      }]);
+        total_amount: selectedPrice,
+        status: 'pending'
+      };
+
+      const { error } = await sb.from('orders').insert([payload]);
 
       if (error) {
         proceedPay.disabled = false;
