@@ -4,34 +4,11 @@
       ? window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim())
       : null);
 
-  // 1. Pengaturan Tema (Terang / Gelap)
-  const root = document.documentElement;
-  const themeToggle = document.getElementById('theme-toggle');
-  const themeIcon = document.getElementById('theme-icon');
-
-  function applyTheme(theme) {
-    if (theme === 'dark') {
-      root.setAttribute('data-theme', 'dark');
-      if (themeIcon) themeIcon.textContent = 'light_mode';
-    } else {
-      root.removeAttribute('data-theme');
-      if (themeIcon) themeIcon.textContent = 'dark_mode';
-    }
-  }
-
+  // 1. Pastikan tema selalu terang (bersihkan sisa preferensi gelap lama)
+  document.documentElement.removeAttribute('data-theme');
   try {
-    if (localStorage.getItem('gameid_theme') === 'dark') applyTheme('dark');
+    localStorage.removeItem('gameid_theme');
   } catch (e) {}
-
-  if (themeToggle) {
-    themeToggle.addEventListener('click', function () {
-      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
-      try {
-        localStorage.setItem('gameid_theme', next);
-      } catch (e) {}
-    });
-  }
 
   // 2. Tampilkan Tanggal Hari Ini
   const dateLabel = document.getElementById('current-date-label');
