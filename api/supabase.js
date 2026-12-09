@@ -6,21 +6,32 @@ export const config = {
   }
 };
 
+async function resolveSupabaseIp(hostname) {
+  const dohEndpoints = [
+    `https://dns.google/resolve?name=${hostname}&type=A`,
+    `https://cloudflare-dns.com/dns-query?name=${hostname}&type=A`
+  ];
+
+  for (const url of dohEndpoints) {
+    try {
+      const res = await fetch(url, {
+        headers: { Accept: 'application/dns-json' }
+      });
+      const data = await res.json();
+      const aRecord = (data.Answer || []).find((r) => r.type === 1);
+      if (aRecord && aRecord.data) return aRecord.data;
+    } catch (_) {}
+  }
+  // IP Anycast Cloudflare Supabase sebagai cadangan terakhir jika DoH gagal
+  return '104.18.38.10';
+}
+
 export default async function handler(req, res) {
   const targetHost = 'txmgbvvravjjzkjvcwtp.supabase.co';
   const rawPath = req.url.replace(/^\/supabase/, '') || '/';
   const targetPath = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
 
-  let resolvedIp = null;
-  try {
-    const dohRes = await fetch(
-      `https://1.1.1.1/dns-query?name=${targetHost}&type=A`,
-      { headers: { Accept: 'application/dns-json' } }
-    );
-    const dohData = await dohRes.json();
-    const aRecord = (dohData.Answer || []).find((r) => r.type === 1);
-    if (aRecord) resolvedIp = aRecord.data;
-  } catch (_) {}
+  const resolvedIp = await resolveSupabaseIp(targetHost);
 
   const rawBody = await new Promise((resolve) => {
     if (['GET', 'HEAD'].includes(req.method)) return resolve(null);
@@ -43,7 +54,7 @@ export default async function handler(req, res) {
 
   return new Promise((resolve) => {
     const options = {
-      hostname: resolvedIp || targetHost,
+      hostname: resolvedIp,
       port: 443,
       path: targetPath,
       method: req.method,
@@ -68,7 +79,7 @@ export default async function handler(req, res) {
 
     proxyReq.on('error', (err) => {
       res.status(502).json({
-        message: `Proxy error: ${err.message}`,
+        message: `Proxy error (${resolvedIp}): ${err.message}`,
         error: err.message
       });
       resolve();
