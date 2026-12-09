@@ -3,83 +3,367 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pemulihan Akun — GAME.ID</title>
+  <title>Pulihkan Kata Sandi — GAME.ID</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0" rel="stylesheet">
   <link rel="stylesheet" href="css/dasar.css">
   <link rel="stylesheet" href="css/komponen.css">
+  <style>
+    .auth-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-page, #f5f7fb);
+      color: var(--text-main, #0f172a);
+    }
+    .auth-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 48px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: 18px;
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .auth-icon-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(29, 78, 216, 0.1);
+      color: var(--primary, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .auth-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-muted, #64748b);
+      margin: 4px 0 0;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-box input {
+      width: 100%;
+      padding: 11px 40px 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color, #cbd5e1);
+      background: var(--bg-card, #ffffff);
+      color: var(--text-main, #0f172a);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .input-box input:focus {
+      outline: none;
+      border-color: var(--primary, #1d4ed8);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+    .toggle-pw-btn {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted, #64748b);
+      cursor: pointer;
+      display: inline-flex;
+      padding: 4px;
+    }
+    .status-msg {
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-size: 13px;
+      line-height: 1.45;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .status-msg.error {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+    .auth-footer-link {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted, #64748b);
+      padding-top: 4px;
+    }
+    .auth-footer-link a {
+      color: var(--primary, #1d4ed8);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    [data-theme="dark"] .auth-shell {
+      background: #0b1120;
+      color: #f1f5f9;
+    }
+    [data-theme="dark"] .auth-card,
+    [data-theme="dark"] .input-box input {
+      background: #111827;
+      border-color: #1f2937;
+      color: #f1f5f9;
+    }
+  </style>
 </head>
 <body>
-  <div class="page-shell auth-shell">
-
+  <div class="auth-shell">
     <header class="top-header">
       <div class="header-row">
-        <div class="header-left">
-          <a href="masuk.html" class="icon-btn" aria-label="Kembali ke halaman masuk">
-            <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">arrow_back</span>
+        <div class="header-left" style="display:flex;align-items:center;gap:10px;">
+          <a href="masuk.html" class="icon-btn" aria-label="Kembali ke Masuk">
+            <span class="material-symbols-outlined">arrow_back</span>
           </a>
-          <a href="index.html" class="brand-link" aria-label="GAME.ID Beranda">
-            <img src="asset/logo.png" alt="Logo GAME.ID" class="brand-logo">
+          <a href="index.html" class="brand-link" aria-label="GAME.ID">
+            <img src="asset/logo.png" alt="GAME.ID" class="brand-logo">
           </a>
         </div>
-        <a href="masuk.html" class="see-all-link">Masuk</a>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Ganti Tema">
+          <span id="theme-icon" class="material-symbols-outlined">dark_mode</span>
+        </button>
       </div>
     </header>
 
     <main class="auth-main">
-      <section class="auth-card" aria-labelledby="heading-lupa">
-        <div class="auth-card-header">
-          <span class="badge-primary">Pemulihan Akun</span>
-          <h1 id="heading-lupa" class="section-title">Lupa Akun atau Sandi?</h1>
-          <p class="auth-subtitle">Masukkan email atau nomor WhatsApp terdaftar untuk mencari akun dan mengirim kode reset.</p>
+      <section class="auth-card">
+        <div class="auth-icon-badge">
+          <span id="card-mode-icon" class="material-symbols-outlined">lock_reset</span>
         </div>
 
-        <form id="form-lupa" class="auth-form" novalidate>
+        <div>
+          <h1 id="card-mode-title" class="auth-title">Lupa Kata Sandi?</h1>
+          <p id="card-mode-desc" class="auth-desc">
+            Masukkan alamat email yang terdaftar pada akun GAME.ID Anda. Kami akan mengirimkan tautan untuk mengatur ulang kata sandi.
+          </p>
+        </div>
+
+        <div id="reset-alert" class="status-msg" hidden role="status"></div>
+
+        <!-- Tahap 1: Form Kirim Email Pemulihan -->
+        <form id="request-reset-form" style="display:flex;flex-direction:column;gap:14px;">
           <div class="form-group">
-            <label for="recover-identity" class="form-label">Email atau Nomor WhatsApp Terdaftar</label>
+            <label for="reset-email">Email Terdaftar</label>
             <div class="input-box">
-              <span class="material-symbols-outlined input-icon" aria-hidden="true">person_search</span>
-              <input id="recover-identity" name="identity" type="text" class="form-control" placeholder="nama@email.com atau 08xxxxxxxxxx" required>
+              <input type="email" id="reset-email" placeholder="nama@email.com" required autocomplete="email">
             </div>
           </div>
+          <button type="submit" id="btn-send-reset" class="btn primary" style="width:100%;padding:12px;border-radius:12px;font-weight:600;">
+            Kirim Tautan Pemulihan
+          </button>
+        </form>
 
-          <div id="otp-step" class="form-group" style="display: none;">
-            <label for="recover-otp" class="form-label">Kode Verifikasi (6 Digit)</label>
+        <!-- Tahap 2: Form Simpan Kata Sandi Baru (Muncul setelah klik link di email) -->
+        <form id="new-password-form" hidden style="display:flex;flex-direction:column;gap:14px;">
+          <div class="form-group">
+            <label for="new-password">Kata Sandi Baru</label>
             <div class="input-box">
-              <span class="material-symbols-outlined input-icon" aria-hidden="true">pin</span>
-              <input id="recover-otp" name="otp" type="text" inputmode="numeric" maxlength="6" class="form-control" placeholder="Masukkan 6 digit kode">
-            </div>
-          </div>
-
-          <div id="newpass-step" class="form-group" style="display: none;">
-            <label for="recover-newpass" class="form-label">Kata Sandi Baru</label>
-            <div class="input-box">
-              <span class="material-symbols-outlined input-icon" aria-hidden="true">lock_reset</span>
-              <input id="recover-newpass" name="new_password" type="password" class="form-control" placeholder="Minimal 8 karakter" minlength="8">
-              <button type="button" class="toggle-pass-btn" data-target="recover-newpass" aria-label="Tampilkan atau sembunyikan kata sandi">
-                <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">visibility</span>
+              <input type="password" id="new-password" placeholder="Minimal 6 karakter" minlength="6" required>
+              <button type="button" class="toggle-pw-btn" data-target="new-password" aria-label="Lihat sandi">
+                <span class="material-symbols-outlined">visibility</span>
               </button>
             </div>
           </div>
 
-          <p id="auth-feedback" class="form-feedback" role="alert" aria-live="polite"></p>
+          <div class="form-group">
+            <label for="confirm-new-password">Ulangi Kata Sandi Baru</label>
+            <div class="input-box">
+              <input type="password" id="confirm-new-password" placeholder="Ketik ulang kata sandi baru" minlength="6" required>
+              <button type="button" class="toggle-pw-btn" data-target="confirm-new-password" aria-label="Lihat sandi">
+                <span class="material-symbols-outlined">visibility</span>
+              </button>
+            </div>
+          </div>
 
-          <button type="submit" id="btn-submit-lupa" class="btn-primary btn-block">Kirim Kode Pemulihan</button>
+          <button type="submit" id="btn-update-password" class="btn primary" style="width:100%;padding:12px;border-radius:12px;font-weight:600;">
+            Simpan Kata Sandi Baru
+          </button>
         </form>
 
-        <div class="auth-footer">
-          <span>Ingat detail akunmu?</span>
-          <a href="masuk.html" class="see-all-link">Kembali Masuk</a>
+        <div class="auth-footer-link">
+          Ingat kata sandi Anda? <a href="masuk.html">Kembali ke halaman Masuk</a>
         </div>
       </section>
     </main>
-
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/api.js"></script>
-  <script src="js/auth.js"></script>
+  <script>
+    (function () {
+      const sb = window.GameIDApi && (window.GameIDApi.client || window.GameIDApi.supabase);
+
+      // 1. Tema Terang / Gelap
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+
+      function applyTheme(mode) {
+        if (mode === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          if (themeIcon) themeIcon.textContent = 'light_mode';
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+          if (themeIcon) themeIcon.textContent = 'dark_mode';
+        }
+        try { localStorage.setItem('gameid_theme', mode); } catch (e) {}
+      }
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          applyTheme(isDark ? 'light' : 'dark');
+        });
+      }
+      try { if (localStorage.getItem('gameid_theme') === 'dark') applyTheme('dark'); } catch (e) {}
+
+      // 2. Helper UI
+      const alertBox = document.getElementById('reset-alert');
+      const requestForm = document.getElementById('request-reset-form');
+      const newPwForm = document.getElementById('new-password-form');
+      const cardTitle = document.getElementById('card-mode-title');
+      const cardDesc = document.getElementById('card-mode-desc');
+      const cardIcon = document.getElementById('card-mode-icon');
+
+      function showAlert(msg, isError) {
+        alertBox.textContent = msg;
+        alertBox.className = 'status-msg' + (isError ? ' error' : '');
+        alertBox.hidden = false;
+      }
+
+      function switchToNewPasswordMode() {
+        requestForm.hidden = true;
+        newPwForm.hidden = false;
+        cardIcon.textContent = 'verified_user';
+        cardTitle.textContent = 'Buat Kata Sandi Baru';
+        cardDesc.textContent = 'Tautan pemulihan terverifikasi. Silakan masukkan kata sandi baru untuk akun GAME.ID Anda.';
+      }
+
+      // Toggle lihat/sembunyikan kata sandi
+      document.querySelectorAll('.toggle-pw-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const input = document.getElementById(btn.getAttribute('data-target'));
+          if (!input) return;
+          const isPass = input.type === 'password';
+          input.type = isPass ? 'text' : 'password';
+          btn.querySelector('span').textContent = isPass ? 'visibility_off' : 'visibility';
+        });
+      });
+
+      // 3. Deteksi Sesi Pemulihan dari Link Email Supabase
+      if (sb) {
+        sb.auth.onAuthStateChange(function (event) {
+          if (event === 'PASSWORD_RECOVERY') {
+            alertBox.hidden = true;
+            switchToNewPasswordMode();
+          }
+        });
+
+        // Cek juga jika URL mengandung hash/query recovery saat halaman dimuat
+        (async function checkRecoveryUrl() {
+          const hash = window.location.hash || '';
+          const search = window.location.search || '';
+          if (hash.includes('type=recovery') || search.includes('code=') || search.includes('type=recovery')) {
+            const { data } = await sb.auth.getSession();
+            if (data && data.session) {
+              switchToNewPasswordMode();
+            }
+          }
+        })();
+      }
+
+      // 4. Submit Tahap 1: Kirim Tautan Reset Password
+      requestForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!sb) {
+          showAlert('Koneksi Supabase belum siap. Muat ulang halaman.', true);
+          return;
+        }
+
+        const email = document.getElementById('reset-email').value.trim();
+        const btn = document.getElementById('btn-send-reset');
+        alertBox.hidden = true;
+
+        btn.disabled = true;
+        btn.textContent = 'Mengirim Tautan...';
+
+        const redirectUrl = window.location.origin + '/lupa.html';
+        const { error } = await sb.auth.resetPasswordForEmail(email, {
+          redirectTo: redirectUrl
+        });
+
+        btn.disabled = false;
+        btn.textContent = 'Kirim Tautan Pemulihan';
+
+        if (error) {
+          showAlert('Gagal mengirim email pemulihan: ' + error.message, true);
+          return;
+        }
+
+        showAlert('Tautan pemulihan telah dikirim ke ' + email + '. Periksa kotak masuk atau folder Spam, lalu klik tautan di dalamnya.', false);
+      });
+
+      // 5. Submit Tahap 2: Simpan Kata Sandi Baru
+      newPwForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!sb) return;
+
+        const newPassword = document.getElementById('new-password').value;
+        const confirmPassword = document.getElementById('confirm-new-password').value;
+        const btn = document.getElementById('btn-update-password');
+
+        alertBox.hidden = true;
+
+        if (newPassword !== confirmPassword) {
+          showAlert('Konfirmasi kata sandi baru tidak cocok.', true);
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan Sandi...';
+
+        const { error } = await sb.auth.updateUser({ password: newPassword });
+
+        btn.disabled = false;
+        btn.textContent = 'Simpan Kata Sandi Baru';
+
+        if (error) {
+          showAlert('Gagal menyimpan kata sandi baru: ' + error.message, true);
+          return;
+        }
+
+        showAlert('Kata sandi berhasil diperbarui! Mengalihkan ke halaman Masuk...', false);
+        setTimeout(async function () {
+          await sb.auth.signOut();
+          window.location.href = 'masuk.html';
+        }, 1800);
+      });
+    })();
+  </script>
 </body>
 </html>
