@@ -1,5 +1,5 @@
 (function () {
-  const sb = (window.GameIDApi && window.GameIDApi.supabase)
+  const sb = (window.GameIDApi && (window.GameIDApi.client || window.GameIDApi.supabase))
     || (window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined'
       ? window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim())
       : null);
@@ -63,6 +63,7 @@
   const popupCloseBtn = document.getElementById('popup-close-btn');
 
   function openStatusPopup(state, customDesc) {
+    if (!popupBackdrop) return;
     animProcessing.classList.remove('show');
     animSuccess.classList.remove('show');
     animFailed.classList.remove('show');
@@ -93,7 +94,7 @@
     });
   }
 
-  // 4. Data Nomor Tujuan E-Wallet (Bisa disinkronkan dari tabel admin_config)
+  // 4. Data Nomor Tujuan E-Wallet
   const WALLET_DESTINATIONS = {
     DANA: { number: '0857-0000-0000', holder: 'a.n. GAME.ID (DANA)' },
     GoPay: { number: '0857-0000-0000', holder: 'a.n. GAME.ID (GoPay)' },
@@ -107,7 +108,7 @@
   function applyStatusBadge(rawStatus) {
     const badge = document.getElementById('order-status-badge');
     const confirmBtn = document.getElementById('btn-confirm-paid');
-    const s = (rawStatus || 'menunggu').toLowerCase();
+    const s = (rawStatus || 'pending').toLowerCase();
 
     if (['berhasil', 'paid', 'success', 'done'].includes(s)) {
       badge.className = 'status-badge success';
@@ -132,16 +133,19 @@
     currentOrder = order;
     const method = order.payment_method || 'DANA';
     const dest = WALLET_DESTINATIONS[method] || { number: '0857-0000-0000', holder: 'a.n. GAME.ID' };
+    const totalPrice = order.total_price || order.total_amount || 0;
+    const itemName = order.item_name || order.product_name || '-';
+    const playerId = order.player_id || (order.zone_id ? `${order.target_id} (${order.zone_id})` : (order.target_id || '-'));
 
     document.getElementById('invoice-code-text').textContent = order.invoice_code || '-';
     document.getElementById('payment-method-name').textContent = method;
     document.getElementById('dest-account-number').textContent = dest.number;
     document.getElementById('dest-account-holder').textContent = dest.holder;
-    document.getElementById('pay-total-amount').textContent = formatRp(order.total_price);
+    document.getElementById('pay-total-amount').textContent = formatRp(totalPrice);
 
     document.getElementById('detail-game').textContent = order.game_name || '-';
-    document.getElementById('detail-item').textContent = order.item_name || '-';
-    document.getElementById('detail-player').textContent = order.player_id || '-';
+    document.getElementById('detail-item').textContent = itemName;
+    document.getElementById('detail-player').textContent = playerId;
     document.getElementById('detail-time').textContent = order.created_at
       ? new Date(order.created_at).toLocaleString('id-ID', {
           day: '2-digit',
@@ -154,12 +158,14 @@
 
     applyStatusBadge(order.status);
 
-    // Langsung tampilkan pop-up sesuai status terkini di database
+    // Tampilkan pop-up sesuai status terkini di database
     const s = (order.status || '').toLowerCase();
     if (['berhasil', 'paid', 'success', 'done'].includes(s)) {
-      openStatusPopup('success');
+      const snInfo = order.sn_number ? ` (Kode SN: ${order.sn_number})` : '';
+      openStatusPopup('success', 'Pembayaran terverifikasi dan item telah berhasil dikirim ke akun game Anda.' + snInfo);
     } else if (['gagal', 'failed', 'ditolak', 'batal', 'cancelled'].includes(s)) {
-      openStatusPopup('failed');
+      const noteInfo = order.admin_note ? ` Alasan: ${order.admin_note}` : '';
+      openStatusPopup('failed', 'Transaksi dibatalkan atau ditolak oleh admin.' + noteInfo);
     } else if (['diproses', 'processing', 'verifikasi'].includes(s)) {
       openStatusPopup('processing');
     }
@@ -176,8 +182,9 @@
       if (diff <= 0) {
         clearInterval(timer);
         countdownEl.textContent = '00:00 (Kedaluwarsa)';
-        if (currentOrder && (currentOrder.status || '').toLowerCase() === 'menunggu') {
-          applyStatusBadge('gagal');
+        const st = (currentOrder && currentOrder.status || '').toLowerCase();
+        if (currentOrder && (st === 'menunggu' || st === 'pending')) {
+          applyStatusBadge('cancelled');
           openStatusPopup('failed', 'Waktu pembayaran 30 menit telah habis. Silakan buat pesanan ulang.');
         }
         return;
@@ -198,7 +205,8 @@
 
   document.getElementById('copy-amount-btn').addEventListener('click', function () {
     if (!currentOrder) return;
-    navigator.clipboard.writeText(String(currentOrder.total_price || 0)).then(function () {
+    const rawAmount = currentOrder.total_price || currentOrder.total_amount || 0;
+    navigator.clipboard.writeText(String(rawAmount)).then(function () {
       showToast('Nominal transfer berhasil disalin.', false);
     });
   });
@@ -211,7 +219,7 @@
 
     const { error } = await sb
       .from('orders')
-      .update({ status: 'diproses' })
+      .update({ status: 'processing' })
       .eq('id', currentOrder.id);
 
     if (error) {
@@ -219,8 +227,8 @@
       return;
     }
 
-    currentOrder.status = 'diproses';
-    applyStatusBadge('diproses');
+    currentOrder.status = 'processing';
+    applyStatusBadge('processing');
   });
 
   document.getElementById('btn-check-status').addEventListener('click', async function () {
@@ -242,13 +250,13 @@
 
       renderOrderDetails(data);
       const s = (data.status || '').toLowerCase();
-      if (s === 'menunggu') {
+      if (s === 'menunggu' || s === 'pending') {
         openStatusPopup('processing', 'Pembayaran belum dikonfirmasi. Tekan "Saya Sudah Bayar" setelah melakukan transfer.');
       }
     }, 700);
   });
 
-  // 8. Pantau Perubahan Status Admin Secara Real-Time (Supabase Realtime)
+  // 8. Pantau Perubahan Status Admin Secara Real-Time
   function subscribeOrderUpdates(orderId) {
     if (!sb || !orderId) return;
     realtimeChannel = sb
@@ -283,7 +291,6 @@
       return;
     }
 
-    // Opsional: Ambil nomor e-wallet toko dari tabel admin_config jika tersedia
     const { data: cfgData } = await sb.from('admin_config').select('*').limit(1);
     if (cfgData && cfgData.length > 0 && cfgData[0].payment_number) {
       Object.keys(WALLET_DESTINATIONS).forEach(function (key) {
