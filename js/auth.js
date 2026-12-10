@@ -1,160 +1,102 @@
 (function () {
-  const sb = (window.GameIDApi && (window.GameIDApi.client || window.GameIDApi.supabase))
-    || (window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined'
-      ? window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim())
-      : null);
+  const feedbackEl = document.getElementById('auth-feedback');
 
-  // 1. Pengaturan Tema (Terang / Gelap)
-  const root = document.documentElement;
-  const themeToggle = document.getElementById('theme-toggle');
-  const themeIcon = document.getElementById('theme-icon');
-
-  function applyTheme(theme) {
-    if (theme === 'dark') {
-      root.setAttribute('data-theme', 'dark');
-      if (themeIcon) themeIcon.textContent = 'light_mode';
-    } else {
-      root.removeAttribute('data-theme');
-      if (themeIcon) themeIcon.textContent = 'dark_mode';
-    }
+  function setFeedback(message, isSuccess = false) {
+    if (!feedbackEl) return;
+    feedbackEl.textContent = message;
+    feedbackEl.classList.toggle('success', isSuccess);
   }
 
-  try {
-    if (localStorage.getItem('gameid_theme') === 'dark') applyTheme('dark');
-  } catch (e) {}
+  document.querySelectorAll('.toggle-pass-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-target');
+      const input = document.getElementById(targetId);
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (!input) return;
 
-  if (themeToggle) {
-    themeToggle.addEventListener('click', function () {
-      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      if (icon) icon.textContent = isPassword ? 'visibility_off' : 'visibility';
+    });
+  });
+
+  // 1. Form Masuk (masuk.html)
+  const formMasuk = document.getElementById('form-masuk');
+  if (formMasuk) {
+    formMasuk.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      if (!email || !password) {
+        setFeedback('Email dan kata sandi wajib diisi.');
+        return;
+      }
+
+      setFeedback('Memverifikasi akun...', true);
       try {
-        localStorage.setItem('gameid_theme', next);
-      } catch (e) {}
-    });
-  }
-
-  // 2. Tampilkan / Sembunyikan Kata Sandi
-  const passInput = document.getElementById('admin-password');
-  const togglePass = document.getElementById('toggle-pass');
-  const passIcon = document.getElementById('pass-icon');
-
-  if (togglePass && passInput) {
-    togglePass.addEventListener('click', function () {
-      const isHidden = passInput.type === 'password';
-      passInput.type = isHidden ? 'text' : 'password';
-      if (passIcon) passIcon.textContent = isHidden ? 'visibility_off' : 'visibility';
-    });
-  }
-
-  // 3. Muat Email Tersimpan (Jika Opsi "Ingat email" Pernah Dicentang)
-  const emailInput = document.getElementById('admin-email');
-  const rememberCheck = document.getElementById('remember-device');
-
-  try {
-    const rememberedEmail = localStorage.getItem('gameid_admin_email');
-    if (rememberedEmail && emailInput) {
-      emailInput.value = rememberedEmail;
-    }
-  } catch (e) {}
-
-  // 4. Helper Banner Status & Verifikasi Role Admin
-  const banner = document.getElementById('status-banner');
-  const statusIcon = document.getElementById('status-icon');
-  const statusText = document.getElementById('status-text');
-
-  function showStatus(type, icon, message) {
-    banner.classList.remove('error', 'success', 'show');
-    banner.classList.add(type, 'show');
-    statusIcon.textContent = icon;
-    statusText.textContent = message;
-  }
-
-  async function verifyAdminRole(user) {
-    if (!user || !sb) return false;
-    if (user.user_metadata && user.user_metadata.role === 'admin') return true;
-
-    const { data, error } = await sb
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single();
-
-    return !error && data && data.role === 'admin';
-  }
-
-  // Jika sudah login sebagai admin aktif, langsung arahkan ke dasbor
-  if (sb) {
-    sb.auth.getUser().then(async function (res) {
-      if (res.data && res.data.user && await verifyAdminRole(res.data.user)) {
-        window.location.href = 'dasbor.html';
+        await window.GameIDApi.signIn({ email, password });
+        window.location.href = 'akun.html';
+      } catch (err) {
+        setFeedback(err.message || 'Gagal masuk. Periksa email dan kata sandi.');
       }
     });
   }
 
-  // 5. Proses Submit Login Admin
-  const form = document.getElementById('admin-login-form');
-  const submitBtn = document.getElementById('btn-submit');
-  const submitText = document.getElementById('btn-submit-text');
-
-  if (form) {
-    form.addEventListener('submit', async function (e) {
+  // 2. Form Daftar (daftar.html)
+  const formDaftar = document.getElementById('form-daftar');
+  if (formDaftar) {
+    formDaftar.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const email = emailInput.value.trim();
-      const pass = passInput.value;
+      const fullName = document.getElementById('reg-nama').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const whatsapp = document.getElementById('reg-wa').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const confirmPassword = document.getElementById('reg-confirm').value;
 
-      banner.classList.remove('error', 'success', 'show');
+      if (!fullName || !email || !whatsapp || !password) {
+        setFeedback('Semua kolom pendaftaran wajib diisi.');
+        return;
+      }
+      if (password.length < 8) {
+        setFeedback('Kata sandi minimal 8 karakter.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        setFeedback('Konfirmasi kata sandi tidak cocok.');
+        return;
+      }
+
+      setFeedback('Mendaftarkan akun...', true);
+      try {
+        await window.GameIDApi.signUp({ email, password, fullName, whatsapp });
+        setFeedback('Pendaftaran berhasil! Cek email untuk verifikasi lalu masuk.', true);
+        setTimeout(() => { window.location.href = 'masuk.html'; }, 1200);
+      } catch (err) {
+        setFeedback(err.message || 'Pendaftaran gagal.');
+      }
+    });
+  }
+
+  // 3. Form Lupa Sandi (lupa.html)
+  const formLupa = document.getElementById('form-lupa');
+  if (formLupa) {
+    formLupa.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('recover-identity').value.trim();
 
       if (!email || !email.includes('@')) {
-        showStatus('error', 'error', 'Masukkan alamat email admin yang valid.');
+        setFeedback('Masukkan alamat email yang terdaftar.');
         return;
       }
 
-      if (pass.length < 6) {
-        showStatus('error', 'error', 'Kata sandi minimal 6 karakter.');
-        return;
-      }
-
-      if (!sb) {
-        showStatus('error', 'error', 'Koneksi Supabase belum siap. Muat ulang halaman.');
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitText.textContent = 'Memverifikasi...';
-
-      const { data, error } = await sb.auth.signInWithPassword({
-        email: email,
-        password: pass
-      });
-
-      if (error || !data || !data.user) {
-        submitBtn.disabled = false;
-        submitText.textContent = 'Masuk ke Dasbor';
-        showStatus('error', 'error', 'Email atau kata sandi salah.');
-        return;
-      }
-
-      const isAdmin = await verifyAdminRole(data.user);
-      if (!isAdmin) {
-        await sb.auth.signOut();
-        submitBtn.disabled = false;
-        submitText.textContent = 'Masuk ke Dasbor';
-        showStatus('error', 'block', 'Akses ditolak. Akun ini tidak terdaftar sebagai admin.');
-        return;
-      }
-
+      setFeedback('Mengirim tautan pemulihan...', true);
       try {
-        if (rememberCheck && rememberCheck.checked) {
-          localStorage.setItem('gameid_admin_email', email);
-        } else {
-          localStorage.removeItem('gameid_admin_email');
-        }
-      } catch (e) {}
-
-      showStatus('success', 'check_circle', 'Berhasil masuk sebagai ' + email + '. Mengalihkan ke Dasbor...');
-      setTimeout(function () {
-        window.location.href = 'dasbor.html';
-      }, 600);
+        await window.GameIDApi.resetPassword(email);
+        setFeedback('Tautan reset kata sandi telah dikirim ke ' + email + '.', true);
+      } catch (err) {
+        setFeedback(err.message || 'Gagal mengirim email pemulihan.');
+      }
     });
   }
 })();
