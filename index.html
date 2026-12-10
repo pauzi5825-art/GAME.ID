@@ -816,17 +816,17 @@
           const HeadingTag = idx === 0 ? 'h1' : 'h2';
           const safeImg = toProxyImg(b.image_url);
           const bgMedia = safeImg
-            ? `<img src="${safeImg}" alt="${b.title || 'Banner Promo'}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;">
-               <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(11,42,91,0.18) 0%, rgba(11,42,91,0.82) 100%);z-index:1;"></div>`
-            : `<div class="hero-placeholder"></div>`;
+            ? `<img src="${safeImg}" alt="${b.title || 'Banner Promo'}" style="width:100%;height:auto;display:block;">
+               <div style="position:absolute;inset:0;background:linear-gradient(135deg, rgba(11,42,91,0.04) 40%, rgba(11,42,91,0.88) 100%);z-index:1;pointer-events:none;"></div>`
+            : `<div class="hero-placeholder" style="min-height:200px;"></div>`;
 
           return `
-            <article class="hero-card" style="position:relative;overflow:hidden;">
+            <article class="hero-card" style="position:relative;overflow:hidden;height:auto;min-height:180px;background:#0b2a5b;">
               ${bgMedia}
-              <div class="hero-overlay" style="position:relative;z-index:2;">
+              <div class="hero-overlay" style="position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;text-align:right;padding:16px 20px;gap:6px;">
                 <span class="badge-primary">${b.theme_label || b.badge_text || 'Promo Top Up'}</span>
-                <${HeadingTag} class="hero-title">${b.title || 'Promo Spesial GAME.ID'}</${HeadingTag}>
-                <div class="hero-cta-wrap">
+                <${HeadingTag} class="hero-title" style="margin:0;text-shadow:0 2px 8px rgba(0,0,0,0.55);">${b.title || 'Promo Spesial GAME.ID'}</${HeadingTag}>
+                <div class="hero-cta-wrap" style="margin-top:4px;">
                   <a href="${b.target_url || '#katalog-topup'}" class="hero-cta">
                     <span>${b.cta_text || b.button_text || 'Top Up Sekarang'}</span>
                     <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
