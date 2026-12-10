@@ -1,5 +1,6 @@
 (function () {
- const sb = window.GameIDApi && (window.GameIDApi.client || window.GameIDApi.supabase);
+  const sb = window.GameIDApi && (window.GameIDApi.client || window.GameIDApi.supabase);
+
   // 1. Pastikan tema selalu terang (bersihkan sisa preferensi gelap lama)
   document.documentElement.removeAttribute('data-theme');
   try {
@@ -86,8 +87,6 @@
       return null;
     }
     return user;
-  }
-    return data.user;
   }
 
   const logoutBtn = document.getElementById('btn-logout');
