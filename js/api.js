@@ -28,6 +28,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
   window.GameIDApi = {
     client,
+    supabase: client,
 
     async signUp({ email, password, fullName, whatsapp }) {
       const { data, error } = await client.auth.signUp({
@@ -53,7 +54,8 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     },
 
     async resetPassword(email) {
-      const redirectTo = `${window.location.origin}/masuk.html`;
+      const basePath = window.location.pathname.startsWith('/GAME.ID') ? '/GAME.ID' : '';
+      const redirectTo = `${window.location.origin}${basePath}/masuk.html`;
       const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
       if (error) throw error;
     },
@@ -265,12 +267,9 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       });
   }
 
-  const isAdminPage = window.location.pathname.includes('/admin/');
-  if (!isAdminPage) {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initHomeBannerSync);
-    } else {
-      initHomeBannerSync();
-    }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHomeBannerSync);
+  } else {
+    initHomeBannerSync();
   }
 })();
