@@ -1,6 +1,4 @@
-const SUPABASE_URL = window.location.hostname.includes('vercel.app')
-  ? `${window.location.origin}/supabase`
-  : 'https://gameid-three.vercel.app/supabase';
+const SUPABASE_URL = 'https://tmxgbnvravjjzkjvfcwtp.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRteGdidnZyYXZqanpranZjd3RwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjYwODYsImV4cCI6MjExMjI0MjA4Nn0.a75kzAsBlcsKasalnyifF-9ziFT2gEtdMW32LhskfYM';
 
 (function () {
@@ -267,9 +265,12 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initHomeBannerSync);
-  } else {
-    initHomeBannerSync();
+  const isAdminPage = window.location.pathname.includes('/admin/');
+  if (!isAdminPage) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initHomeBannerSync);
+    } else {
+      initHomeBannerSync();
+    }
   }
 })();
