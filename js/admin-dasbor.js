@@ -1,9 +1,5 @@
 (function () {
-  const sb = (window.GameIDApi && window.GameIDApi.supabase)
-    || (window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined'
-      ? window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim())
-      : null);
-
+ const sb = window.GameIDApi && (window.GameIDApi.client || window.GameIDApi.supabase);
   // 1. Pastikan tema selalu terang (bersihkan sisa preferensi gelap lama)
   document.documentElement.removeAttribute('data-theme');
   try {
@@ -62,18 +58,24 @@
       window.location.href = 'login.html';
       return null;
     }
-    const { data, error } = await sb.auth.getUser();
-    if (error || !data || !data.user) {
-      window.location.href = 'login.html';
-      return null;
+    const { data: sessionData } = await sb.auth.getSession();
+    let user = sessionData && sessionData.session && sessionData.session.user;
+
+    if (!user) {
+      const { data, error } = await sb.auth.getUser();
+      if (error || !data || !data.user) {
+        window.location.href = 'login.html';
+        return null;
+      }
+      user = data.user;
     }
 
-    let isAdmin = data.user.user_metadata && data.user.user_metadata.role === 'admin';
+    let isAdmin = user.user_metadata && user.user_metadata.role === 'admin';
     if (!isAdmin) {
       const { data: prof } = await sb
         .from('profiles')
         .select('role')
-        .eq('id', data.user.id)
+        .eq('id', user.id)
         .single();
       isAdmin = prof && prof.role === 'admin';
     }
@@ -83,6 +85,8 @@
       window.location.href = 'login.html';
       return null;
     }
+    return user;
+  }
     return data.user;
   }
 
