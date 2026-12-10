@@ -91,6 +91,11 @@
 
   // 3. Cek Sesi Admin
   async function checkAdminSession() {
+    const { data: sessionData } = await sb.auth.getSession();
+    if (sessionData && sessionData.session && sessionData.session.user) {
+      return true;
+    }
+
     const { data, error } = await sb.auth.getUser();
     if (error || !data || !data.user) {
       window.location.href = 'login.html';
