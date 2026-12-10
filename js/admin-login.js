@@ -1,5 +1,5 @@
 (function () {
-  const sb = (window.GameIDApi && window.GameIDApi.supabase)
+  const sb = (window.GameIDApi && (window.GameIDApi.client || window.GameIDApi.supabase))
     || (window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined'
       ? window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim())
       : null);
