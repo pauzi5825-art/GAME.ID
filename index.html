@@ -755,8 +755,19 @@
 
     if (!sb) return;
 
+    const supabaseOrigin = (window.GameIDApi && window.GameIDApi.SUPABASE_URL) || 'https://tmugbwnvravjjzkjvfcwtp.supabase.co';
     function cleanImgUrl(url) {
-      return url ? String(url).trim() : '';
+      if (!url) return '';
+      if (window.GameIDApi && typeof window.GameIDApi.resolveStorageUrl === 'function') {
+        return window.GameIDApi.resolveStorageUrl(url);
+      }
+      let s = String(url).trim();
+      if (s.startsWith('/supabase/')) {
+        s = supabaseOrigin + s.replace(/^\/supabase/, '');
+      } else if (/^https?:\/\/[^/]+\/supabase\//i.test(s)) {
+        s = s.replace(/^https?:\/\/[^/]+\/supabase/i, supabaseOrigin);
+      }
+      return s;
     }
 
     function formatRp(num) {
@@ -871,7 +882,6 @@
         if (badgeEl && badgeText) badgeEl.textContent = badgeText;
         if (titleEl && titleText) titleEl.textContent = titleText;
 
-        // Tampilkan gambar banner tematik sebagai banner utuh di atas daftar kartu item (bukan latar belakang transparan)
         thematicSection.style.backgroundImage = '';
         if (activeThematic && activeThematic.image_url) {
           const tImg = cleanImgUrl(activeThematic.image_url);
