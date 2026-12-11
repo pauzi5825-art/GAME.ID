@@ -169,7 +169,7 @@
         qrisImg.src = dest.qris_url.trim();
         qrisBox.style.display = 'block';
         if (qrisHolder && dest.holder) {
-          qrisHolder.textContent = dest.holder + ' — Scan via e-wallet / mobile banking';
+          qrisHolder.textContent = dest.holder + ' — Scan atau unduh QRIS di bawah';
         }
       } else {
         qrisBox.style.display = 'none';
@@ -247,7 +247,7 @@
     }, 1000);
   }
 
-  // 6. Tombol Salin Nomor & Nominal
+  // 6. Tombol Salin Nomor, Nominal & Unduh Gambar QRIS
   document.getElementById('copy-number-btn').addEventListener('click', function () {
     const num = document.getElementById('dest-account-number').textContent.replace(/-/g, '');
     navigator.clipboard.writeText(num).then(function () {
@@ -262,6 +262,43 @@
       showToast('Nominal transfer berhasil disalin.', false);
     });
   });
+
+  const downloadQrisBtn = document.getElementById('download-qris-btn');
+  if (downloadQrisBtn) {
+    downloadQrisBtn.addEventListener('click', async function () {
+      const qrisImg = document.getElementById('dest-qris-img');
+      const imgUrl = qrisImg && qrisImg.src ? qrisImg.src : '';
+      if (!imgUrl) {
+        showToast('Gambar QRIS belum tersedia untuk diunduh.', true);
+        return;
+      }
+
+      const invoiceSuffix = currentOrder && currentOrder.invoice_code ? '-' + currentOrder.invoice_code : '';
+      const fileName = 'QRIS-GAMEID' + invoiceSuffix + '.png';
+
+      try {
+        const res = await fetch(imgUrl, { mode: 'cors' });
+        if (!res.ok) throw new Error('Gagal mengambil file gambar');
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () {
+          URL.revokeObjectURL(blobUrl);
+        }, 1500);
+
+        showToast('Gambar QRIS berhasil diunduh.', false);
+      } catch (err) {
+        window.open(imgUrl, '_blank', 'noopener');
+        showToast('Membuka gambar QRIS di tab baru untuk disimpan.', false);
+      }
+    });
+  }
 
   // 7. Aksi Tombol "Saya Sudah Bayar" & "Cek Status Pesanan"
   document.getElementById('btn-confirm-paid').addEventListener('click', async function () {
@@ -371,7 +408,6 @@
 
   // 9. Muat Konfigurasi Pembayaran & Data Pesanan Berdasarkan ?invoice=...
   async function loadPaymentDestinations() {
-    // Prioritas 1: Tabel payment_methods (nomor per e-wallet + gambar QRIS)
     const { data: pmData, error: pmError } = await sb
       .from('payment_methods')
       .select('name, account_number, account_name, qris_url, is_active')
@@ -390,7 +426,6 @@
       return;
     }
 
-    // Prioritas 2 (Fallback): Tabel admin_config lama jika payment_methods kosong
     const { data: cfgData } = await sb.from('admin_config').select('*').limit(1);
     if (cfgData && cfgData.length > 0 && cfgData[0].payment_number) {
       Object.keys(WALLET_DESTINATIONS).forEach(function (key) {
