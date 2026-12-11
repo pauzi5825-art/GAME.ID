@@ -75,11 +75,19 @@
         </div>
       </section>
 
-      <!-- 3. Pilih E-Wallet -->
+      <!-- 3. Pilih Pembayaran (E-Wallet & QRIS) -->
       <section class="card" aria-labelledby="step3-title">
-        <h2 id="step3-title" class="step-title">3. Pilih E-Wallet</h2>
-        <div class="wallet-list">
-          <button type="button" class="wallet-item selected" data-wallet="DANA">
+        <h2 id="step3-title" class="step-title">3. Pilih Pembayaran</h2>
+        <div class="wallet-list" id="wallet-list">
+          <button type="button" class="wallet-item selected" data-wallet="QRIS">
+            <span class="wallet-left">
+              <span class="material-symbols-outlined icon-wallet" aria-hidden="true">qr_code_2</span>
+              <span>QRIS (Semua E-Wallet &amp; Bank)</span>
+            </span>
+            <span class="nominal-price tabular-nums">Rp 0</span>
+          </button>
+
+          <button type="button" class="wallet-item" data-wallet="DANA">
             <span class="wallet-left">
               <span class="material-symbols-outlined icon-wallet" aria-hidden="true">account_balance_wallet</span>
               <span>DANA</span>
@@ -160,8 +168,8 @@
         <strong id="sum-id" class="summary-val tabular-nums">-</strong>
       </div>
       <div class="summary-row">
-        <span class="muted-text">E-Wallet</span>
-        <strong id="sum-wallet" class="summary-val">DANA</strong>
+        <span class="muted-text">Metode Bayar</span>
+        <strong id="sum-wallet" class="summary-val">QRIS</strong>
       </div>
       <div class="summary-row summary-total-row">
         <span class="muted-text">Total Final</span>
