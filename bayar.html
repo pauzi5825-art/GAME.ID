@@ -50,15 +50,17 @@
         </div>
       </section>
 
-      <!-- Tujuan Transfer E-Wallet -->
+      <!-- Tujuan Transfer E-Wallet / QRIS -->
       <section class="card" aria-labelledby="dest-heading">
-        <h2 id="dest-heading" class="step-title">Tujuan Transfer E-Wallet</h2>
+        <h2 id="dest-heading" class="step-title">Tujuan Pembayaran</h2>
         <div class="wallet-dest-box">
           <div class="wallet-dest-header">
             <span class="material-symbols-outlined icon-wallet" aria-hidden="true">account_balance_wallet</span>
             <strong id="payment-method-name" class="wallet-title">-</strong>
           </div>
-          <div class="account-copy-row">
+
+          <!-- Baris Nomor Rekening / E-Wallet -->
+          <div id="account-number-row" class="account-copy-row">
             <div>
               <span class="muted-text">Nomor Tujuan / VA</span>
               <p id="dest-account-number" class="dest-number tabular-nums">-</p>
@@ -68,6 +70,12 @@
               <span class="material-symbols-outlined icon-xs" aria-hidden="true">content_copy</span>
               <span>Salin</span>
             </button>
+          </div>
+
+          <!-- Wadah Gambar QRIS (Otomatis Tampil Jika Metode QRIS / Ada qris_url) -->
+          <div id="qris-box" style="display: none; text-align: center; margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(128,128,128,0.25);">
+            <img id="dest-qris-img" src="" alt="Kode QRIS Pembayaran" style="max-width: 220px; width: 100%; border-radius: 12px; background: #fff; padding: 8px; margin: 0 auto 8px; display: block;">
+            <p id="qris-holder-text" class="muted-text" style="margin: 0; font-size: 0.85rem;">Scan QRIS di atas melalui aplikasi e-wallet atau mobile banking</p>
           </div>
         </div>
 
