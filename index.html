@@ -755,7 +755,7 @@
 
     if (!sb) return;
 
-    const supabaseOrigin = (window.GameIDApi && window.GameIDApi.SUPABASE_URL) || 'https://tmugbwnvravjjzkjvfcwtp.supabase.co';
+    const supabaseOrigin = (window.GameIDApi && window.GameIDApi.SUPABASE_URL) || 'https://tmxgbwnvravjjzkjvfcwtp.supabase.co';
     function cleanImgUrl(url) {
       if (!url) return '';
       if (window.GameIDApi && typeof window.GameIDApi.resolveStorageUrl === 'function') {
@@ -767,7 +767,7 @@
       } else if (/^https?:\/\/[^/]+\/supabase\//i.test(s)) {
         s = s.replace(/^https?:\/\/[^/]+\/supabase/i, supabaseOrigin);
       }
-      return s;
+      return s.replace('tmugbwnvravjjzkjvfcwtp.supabase.co', 'tmxgbwnvravjjzkjvfcwtp.supabase.co');
     }
 
     function formatRp(num) {
