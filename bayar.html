@@ -72,10 +72,14 @@
             </button>
           </div>
 
-          <!-- Wadah Gambar QRIS (Otomatis Tampil Jika Metode QRIS / Ada qris_url) -->
+          <!-- Wadah Gambar QRIS + Tombol Download -->
           <div id="qris-box" style="display: none; text-align: center; margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(128,128,128,0.25);">
-            <img id="dest-qris-img" src="" alt="Kode QRIS Pembayaran" style="max-width: 220px; width: 100%; border-radius: 12px; background: #fff; padding: 8px; margin: 0 auto 8px; display: block;">
-            <p id="qris-holder-text" class="muted-text" style="margin: 0; font-size: 0.85rem;">Scan QRIS di atas melalui aplikasi e-wallet atau mobile banking</p>
+            <img id="dest-qris-img" src="" alt="Kode QRIS Pembayaran" crossorigin="anonymous" style="max-width: 220px; width: 100%; border-radius: 12px; background: #fff; padding: 8px; margin: 0 auto 10px; display: block;">
+            <p id="qris-holder-text" class="muted-text" style="margin: 0 0 10px; font-size: 0.85rem;">Scan atau unduh QRIS di atas lalu unggah di aplikasi e-wallet / m-banking</p>
+            <button type="button" id="download-qris-btn" class="copy-btn" style="margin: 0 auto; display: inline-flex; align-items: center; gap: 6px;">
+              <span class="material-symbols-outlined icon-xs" aria-hidden="true">download</span>
+              <span>Unduh Gambar QRIS</span>
+            </button>
           </div>
         </div>
 
