@@ -94,12 +94,13 @@
     });
   }
 
-  // 4. Data Nomor Tujuan E-Wallet
+  // 4. Data Tujuan Pembayaran (Fallback + Dinamis dari Supabase payment_methods)
   const WALLET_DESTINATIONS = {
-    DANA: { number: '0857-0000-0000', holder: 'a.n. GAME.ID (DANA)' },
-    GoPay: { number: '0857-0000-0000', holder: 'a.n. GAME.ID (GoPay)' },
-    OVO: { number: '0857-0000-0000', holder: 'a.n. GAME.ID (OVO)' },
-    ShopeePay: { number: '0857-0000-0000', holder: 'a.n. GAME.ID (ShopeePay)' }
+    dana: { number: '0857-0000-0000', holder: 'a.n. GAME.ID (DANA)', qris_url: '' },
+    gopay: { number: '0857-0000-0000', holder: 'a.n. GAME.ID (GoPay)', qris_url: '' },
+    ovo: { number: '0857-0000-0000', holder: 'a.n. GAME.ID (OVO)', qris_url: '' },
+    shopeepay: { number: '0857-0000-0000', holder: 'a.n. GAME.ID (ShopeePay)', qris_url: '' },
+    qris: { number: '-', holder: 'Scan QRIS GAME.ID', qris_url: '' }
   };
 
   let currentOrder = null;
@@ -143,18 +144,52 @@
     }
   }
 
+  function renderDestinationInfo(methodName) {
+    const key = String(methodName || 'DANA').trim().toLowerCase();
+    const dest = WALLET_DESTINATIONS[key] || {
+      number: '0857-0000-0000',
+      holder: 'a.n. GAME.ID',
+      qris_url: ''
+    };
+
+    const numRow = document.getElementById('account-number-row');
+    const qrisBox = document.getElementById('qris-box');
+    const qrisImg = document.getElementById('dest-qris-img');
+    const qrisHolder = document.getElementById('qris-holder-text');
+
+    document.getElementById('payment-method-name').textContent = methodName || 'DANA';
+    document.getElementById('dest-account-number').textContent = dest.number || '-';
+    document.getElementById('dest-account-holder').textContent = dest.holder || 'a.n. GAME.ID';
+
+    const hasQris = Boolean(dest.qris_url && dest.qris_url.trim() !== '');
+    const isQrisOnly = key === 'qris' || !dest.number || dest.number === '-';
+
+    if (qrisBox && qrisImg) {
+      if (hasQris) {
+        qrisImg.src = dest.qris_url.trim();
+        qrisBox.style.display = 'block';
+        if (qrisHolder && dest.holder) {
+          qrisHolder.textContent = dest.holder + ' — Scan via e-wallet / mobile banking';
+        }
+      } else {
+        qrisBox.style.display = 'none';
+      }
+    }
+
+    if (numRow) {
+      numRow.style.display = isQrisOnly && hasQris ? 'none' : 'flex';
+    }
+  }
+
   function renderOrderDetails(order) {
     currentOrder = order;
     const method = order.payment_method || 'DANA';
-    const dest = WALLET_DESTINATIONS[method] || { number: '0857-0000-0000', holder: 'a.n. GAME.ID' };
     const totalPrice = order.total_price || order.total_amount || 0;
     const itemName = order.item_name || order.product_name || '-';
     const playerId = order.player_id || (order.zone_id ? `${order.target_id} (${order.zone_id})` : (order.target_id || '-'));
 
     document.getElementById('invoice-code-text').textContent = order.invoice_code || '-';
-    document.getElementById('payment-method-name').textContent = method;
-    document.getElementById('dest-account-number').textContent = dest.number;
-    document.getElementById('dest-account-holder').textContent = dest.holder;
+    renderDestinationInfo(method);
     document.getElementById('pay-total-amount').textContent = formatRp(totalPrice);
 
     document.getElementById('detail-game').textContent = order.game_name || '-';
@@ -277,7 +312,6 @@
   function subscribeOrderUpdates(orderId) {
     if (!sb || !orderId) return;
 
-    // A. Jalur Utama: Supabase Realtime (Instan)
     if (!realtimeChannel) {
       realtimeChannel = sb
         .channel('order-status-' + orderId)
@@ -293,7 +327,6 @@
         .subscribe();
     }
 
-    // B. Jalur Cadangan: Auto-polling setiap 4 detik jika status belum final
     if (currentOrder && isFinalOrderStatus(currentOrder.status)) return;
 
     stopAutoPolling();
@@ -323,7 +356,6 @@
           }
         }
       } catch (err) {
-        // Abaikan error jaringan sementara; siklus polling berikutnya akan mencoba lagi
       } finally {
         isPolling = false;
       }
@@ -337,7 +369,38 @@
     }
   });
 
-  // 9. Muat Data Pesanan Berdasarkan ?invoice=...
+  // 9. Muat Konfigurasi Pembayaran & Data Pesanan Berdasarkan ?invoice=...
+  async function loadPaymentDestinations() {
+    // Prioritas 1: Tabel payment_methods (nomor per e-wallet + gambar QRIS)
+    const { data: pmData, error: pmError } = await sb
+      .from('payment_methods')
+      .select('name, account_number, account_name, qris_url, is_active')
+      .eq('is_active', true);
+
+    if (!pmError && Array.isArray(pmData) && pmData.length > 0) {
+      pmData.forEach(function (row) {
+        const k = String(row.name || '').trim().toLowerCase();
+        if (!k) return;
+        WALLET_DESTINATIONS[k] = {
+          number: row.account_number || '-',
+          holder: row.account_name || ('a.n. GAME.ID (' + row.name + ')'),
+          qris_url: row.qris_url || ''
+        };
+      });
+      return;
+    }
+
+    // Prioritas 2 (Fallback): Tabel admin_config lama jika payment_methods kosong
+    const { data: cfgData } = await sb.from('admin_config').select('*').limit(1);
+    if (cfgData && cfgData.length > 0 && cfgData[0].payment_number) {
+      Object.keys(WALLET_DESTINATIONS).forEach(function (key) {
+        if (key !== 'qris') {
+          WALLET_DESTINATIONS[key].number = cfgData[0].payment_number;
+        }
+      });
+    }
+  }
+
   async function initPaymentPage() {
     if (!sb) {
       showToast('Koneksi Supabase belum siap.', true);
@@ -355,12 +418,7 @@
       return;
     }
 
-    const { data: cfgData } = await sb.from('admin_config').select('*').limit(1);
-    if (cfgData && cfgData.length > 0 && cfgData[0].payment_number) {
-      Object.keys(WALLET_DESTINATIONS).forEach(function (key) {
-        WALLET_DESTINATIONS[key].number = cfgData[0].payment_number;
-      });
-    }
+    await loadPaymentDestinations();
 
     const { data: orderData, error } = await sb
       .from('orders')
