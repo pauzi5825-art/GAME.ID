@@ -78,7 +78,16 @@
         badgeClass = 'badge-info';
         badgeLabel = 'Diproses';
         filterKey = 'diproses';
+      } else if (['gagal', 'failed', 'ditolak', 'batal', 'cancelled', 'expired'].includes(statusRaw)) {
+        badgeClass = 'badge-danger';
+        badgeLabel = 'Gagal / Ditolak';
+        filterKey = 'gagal';
       }
+
+      const rawMethod = String(item.payment_method || '-').trim();
+      const methodLabel = rawMethod.toLowerCase() === 'qris' ? 'QRIS' : rawMethod;
+      const invoiceCode = item.invoice_code || '';
+      const detailUrl = invoiceCode ? 'bayar.html?invoice=' + encodeURIComponent(invoiceCode) : '';
 
       const harga = Number(item.total_price || item.total_amount || item.price || 0).toLocaleString('id-ID');
       const tanggal = item.created_at
@@ -91,23 +100,43 @@
           })
         : '-';
 
+      const snRow = item.sn_number
+        ? `<p class="order-sub tabular-nums" style="margin-top:4px;font-weight:600;color:#059669;">SN: ${item.sn_number}</p>`
+        : '';
+
+      const actionHint = detailUrl
+        ? `<span class="order-sub" style="color:#2563EB;font-weight:600;">${filterKey === 'menunggu' && methodLabel === 'QRIS' ? 'Lihat QRIS →' : 'Detail →'}</span>`
+        : '';
+
       return `
-        <article class="order-card" data-status="${filterKey}">
+        <article class="order-card" data-status="${filterKey}" data-href="${detailUrl}" style="${detailUrl ? 'cursor:pointer;' : ''}">
           <div class="order-top">
-            <span class="invoice-id tabular-nums">${item.invoice_code || item.id}</span>
+            <span class="invoice-id tabular-nums">${invoiceCode || item.id}</span>
             <span class="badge-status ${badgeClass}">${badgeLabel}</span>
           </div>
           <div class="order-mid">
             <h2 class="order-title">${item.game_name || 'Top-Up Game'} • ${item.item_name || item.product_name || ''}</h2>
-            <p class="order-sub tabular-nums">ID: ${item.player_id || item.target_id || '-'} • ${item.payment_method || '-'}</p>
+            <p class="order-sub tabular-nums">ID: ${item.player_id || item.target_id || '-'} • ${methodLabel}</p>
+            ${snRow}
           </div>
           <div class="order-bottom">
             <span class="order-sub">${tanggal}</span>
-            <span class="order-price tabular-nums">Rp ${harga}</span>
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${actionHint}
+              <span class="order-price tabular-nums">Rp ${harga}</span>
+            </div>
           </div>
         </article>
       `;
     }).join('');
+
+    orderList.querySelectorAll('.order-card[data-href]').forEach(function (card) {
+      const targetUrl = card.getAttribute('data-href');
+      if (!targetUrl) return;
+      card.addEventListener('click', function () {
+        window.location.href = targetUrl;
+      });
+    });
   }
 
   async function initAccount() {
