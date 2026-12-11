@@ -871,11 +871,22 @@
         if (badgeEl && badgeText) badgeEl.textContent = badgeText;
         if (titleEl && titleText) titleEl.textContent = titleText;
 
+        // Tampilkan gambar banner tematik sebagai banner utuh di atas daftar kartu item (bukan latar belakang transparan)
+        thematicSection.style.backgroundImage = '';
         if (activeThematic && activeThematic.image_url) {
           const tImg = cleanImgUrl(activeThematic.image_url);
-          thematicSection.style.backgroundImage = `linear-gradient(135deg, rgba(11,42,91,0.88) 0%, rgba(37,99,235,0.78) 100%), url('${tImg}')`;
-          thematicSection.style.backgroundSize = 'cover';
-          thematicSection.style.backgroundPosition = 'center';
+          const headerEl = thematicSection.querySelector('.thematic-header');
+          let bannerWrap = thematicSection.querySelector('.thematic-banner-media');
+          if (!bannerWrap) {
+            bannerWrap = document.createElement('a');
+            bannerWrap.className = 'thematic-banner-media';
+            bannerWrap.style.cssText = 'display:block;width:100%;border-radius:12px;overflow:hidden;margin:10px 0 12px;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
+            if (headerEl && headerEl.parentNode) {
+              headerEl.parentNode.insertBefore(bannerWrap, headerEl.nextSibling);
+            }
+          }
+          bannerWrap.href = activeThematic.target_url || '#katalog-topup';
+          bannerWrap.innerHTML = `<img src="${tImg}" alt="${titleText || 'Banner Promo Tematik'}" style="width:100%;max-height:220px;object-fit:cover;display:block;">`;
         }
 
         if (timerEl && endTimeVal) {
