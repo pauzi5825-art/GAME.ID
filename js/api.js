@@ -1,4 +1,4 @@
-const SUPABASE_URL = 'https://tmugbwnvravjjzkjvfcwtp.supabase.co';
+const SUPABASE_URL = 'https://tmxgbwnvravjjzkjvfcwtp.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRteGdidnZyYXZqanpranZjd3RwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjYwODYsImV4cCI6MjExMjI0MjA4Nn0.a75kzAsBlcsKasalnyifF-9ziFT2gEtdMW32LhskfYM';
 
 (function () {
@@ -23,7 +23,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     } else if (/^https?:\/\/[^/]+\/supabase\//i.test(url)) {
       url = url.replace(/^https?:\/\/[^/]+\/supabase/i, SUPABASE_URL);
     }
-    return url;
+    return url.replace('tmugbwnvravjjzkjvfcwtp.supabase.co', 'tmxgbwnvravjjzkjvfcwtp.supabase.co');
   }
 
   function generateInvoiceCode() {
