@@ -62,7 +62,7 @@
   };
   let selectedNominal = '';
   let selectedPrice = 0;
-  let selectedWallet = 'DANA';
+  let selectedWallet = 'QRIS';
 
   function updateDisplayedPrices() {
     const formatted = formatRp(selectedPrice);
@@ -71,6 +71,54 @@
     document.querySelectorAll('.wallet-item .nominal-price').forEach(function (el) {
       el.textContent = formatted;
     });
+  }
+
+  function bindWalletSelectionEvents() {
+    const walletButtons = document.querySelectorAll('.wallet-item');
+    walletButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        walletButtons.forEach(function (b) { b.classList.remove('selected'); });
+        btn.classList.add('selected');
+        selectedWallet = btn.getAttribute('data-wallet');
+      });
+    });
+  }
+
+  function renderPaymentMethods(methods) {
+    const listEl = document.getElementById('wallet-list');
+    if (!listEl || !Array.isArray(methods) || methods.length === 0) {
+      bindWalletSelectionEvents();
+      updateDisplayedPrices();
+      return;
+    }
+
+    listEl.innerHTML = '';
+    methods.forEach(function (m, idx) {
+      const methodName = String(m.name || '').trim();
+      const isQris = methodName.toLowerCase() === 'qris';
+      const labelText = isQris ? 'QRIS (Semua E-Wallet & Bank)' : methodName;
+      const iconName = isQris ? 'qr_code_2' : 'account_balance_wallet';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wallet-item' + (idx === 0 ? ' selected' : '');
+      btn.setAttribute('data-wallet', methodName);
+      btn.innerHTML = `
+        <span class="wallet-left">
+          <span class="material-symbols-outlined icon-wallet" aria-hidden="true">${iconName}</span>
+          <span>${labelText}</span>
+        </span>
+        <span class="nominal-price tabular-nums">${formatRp(selectedPrice)}</span>
+      `;
+      listEl.appendChild(btn);
+
+      if (idx === 0) {
+        selectedWallet = methodName;
+      }
+    });
+
+    bindWalletSelectionEvents();
+    updateDisplayedPrices();
   }
 
   function renderNominals(products) {
@@ -109,7 +157,7 @@
 
       if (available) {
         btn.addEventListener('click', function () {
-          grid.querySelectorAll('.nominal-card').forEach(c => c.classList.remove('selected'));
+          grid.querySelectorAll('.nominal-card').forEach(function (c) { c.classList.remove('selected'); });
           btn.classList.add('selected');
           selectedNominal = item.name;
           selectedPrice = Number(item.price || 0);
@@ -145,13 +193,30 @@
     }
   }
 
-  // 4. Muat Data Game, Produk, dan Profil Akun dari Supabase
+  // 4. Muat Data Game, Produk, Metode Bayar Aktif, dan Profil Akun dari Supabase
   async function initPage() {
+    bindWalletSelectionEvents();
+
     const params = new URLSearchParams(window.location.search);
     const slugParam = params.get('game') || params.get('slug');
     const idParam = params.get('id');
 
     if (sb) {
+      const { data: pmData } = await sb
+        .from('payment_methods')
+        .select('name, is_active')
+        .eq('is_active', true);
+
+      if (Array.isArray(pmData) && pmData.length > 0) {
+        // Urutkan QRIS di posisi paling atas bila aktif
+        pmData.sort(function (a, b) {
+          const aQris = String(a.name || '').toLowerCase() === 'qris' ? -1 : 0;
+          const bQris = String(b.name || '').toLowerCase() === 'qris' ? -1 : 0;
+          return aQris - bQris;
+        });
+        renderPaymentMethods(pmData);
+      }
+
       const { data: authData } = await sb.auth.getUser();
       if (authData && authData.user) {
         currentUser = authData.user;
@@ -192,7 +257,7 @@
     }
 
     if (slugParam) {
-      const readableName = slugParam.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+      const readableName = slugParam.replace(/-/g, ' ').replace(/\b\w/g, function (l) { return l.toUpperCase(); });
       applyGameInfo({ slug: slugParam, name: readableName });
     } else {
       document.getElementById('header-game-title').textContent = 'Pilih Game';
@@ -201,15 +266,7 @@
     renderNominals([]);
   }
 
-  // 5. Event Pilihan E-Wallet & Preview ID Akun
-  document.querySelectorAll('.wallet-item').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      document.querySelectorAll('.wallet-item').forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
-      selectedWallet = btn.getAttribute('data-wallet');
-    });
-  });
-
+  // 5. Preview ID Akun
   const idInput = document.getElementById('game-id-input');
   const zoneInput = document.getElementById('game-zone-input');
   const previewBox = document.getElementById('account-preview');
