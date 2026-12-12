@@ -29,7 +29,7 @@
       <div class="page-intro">
         <div>
           <h1 class="headline-md">Kelola Produk &amp; Banner</h1>
-          <p class="body-sm">Atur banner promo utama, layanan game, dan harga item</p>
+          <p class="body-sm">Atur banner promo utama, kategori &amp; layanan game, dan harga item</p>
         </div>
         <div class="intro-actions">
           <button type="button" id="open-hero-modal-btn" class="btn-theme-outline">
@@ -38,7 +38,7 @@
           </button>
           <button type="button" id="open-game-modal-btn" class="quick-add-btn">
             <span class="material-symbols-outlined icon-sm" aria-hidden="true">add</span>
-            <span>Tambah Game</span>
+            <span>Tambah Layanan</span>
           </button>
         </div>
       </div>
@@ -72,30 +72,30 @@
       </section>
 
       <!-- =========================================================
-           BAGIAN 2: DAFTAR LAYANAN GAME
+           BAGIAN 2: DAFTAR LAYANAN GAME & KATEGORI
            ========================================================= -->
       <section class="section-card" aria-labelledby="games-heading">
         <div class="section-header">
-          <h2 id="games-heading" class="title-md">Daftar Layanan Game</h2>
-          <span id="games-count-label" class="body-sm tabular-nums">0 game</span>
+          <h2 id="games-heading" class="title-md">Daftar Layanan &amp; Kategori</h2>
+          <span id="games-count-label" class="body-sm tabular-nums">0 layanan</span>
         </div>
 
         <div id="game-list" class="game-list">
           <div class="empty-state">
             <span class="material-symbols-outlined empty-icon" aria-hidden="true">sports_esports</span>
-            <p class="body-md">Memuat daftar game...</p>
+            <p class="body-md">Memuat daftar layanan...</p>
           </div>
         </div>
       </section>
 
       <!-- =========================================================
-           BAGIAN 3: DAFTAR NOMINAL / PAKET ITEM PER GAME
+           BAGIAN 3: DAFTAR NOMINAL / PAKET ITEM PER LAYANAN
            ========================================================= -->
       <section class="section-card" aria-labelledby="nominals-heading">
         <div class="section-header">
           <div>
             <h2 id="nominals-heading" class="title-md">Nominal &amp; Harga Item</h2>
-            <p id="selected-game-subtitle" class="body-sm">Pilih salah satu game di atas untuk mengatur nominal</p>
+            <p id="selected-game-subtitle" class="body-sm">Pilih salah satu layanan di atas untuk mengatur nominal</p>
           </div>
           <button type="button" id="open-product-modal-btn" class="btn-theme-outline sm" disabled>
             <span class="material-symbols-outlined icon-sm" aria-hidden="true">add_circle</span>
@@ -106,7 +106,7 @@
         <div id="product-list" class="product-list">
           <div class="empty-state">
             <span class="material-symbols-outlined empty-icon" aria-hidden="true">inventory_2</span>
-            <p class="body-md">Belum ada game dipilih.</p>
+            <p class="body-md">Belum ada layanan dipilih.</p>
           </div>
         </div>
       </section>
@@ -205,16 +205,25 @@
   </div>
 
   <!-- =========================================================
-       MODAL 2: TAMBAH / EDIT GAME
+       MODAL 2: TAMBAH / EDIT LAYANAN & KATEGORI
        ========================================================= -->
   <div id="game-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="game-modal-title">
     <form id="game-form" class="modal-card">
-      <h2 id="game-modal-title" class="title-md">Tambah Layanan Game</h2>
+      <h2 id="game-modal-title" class="title-md">Tambah Layanan</h2>
       <input type="hidden" id="edit-game-id">
 
       <label class="field-group">
-        <span class="field-label">Nama Game *</span>
-        <input type="text" id="game-name-input" class="field-input" placeholder="Contoh: Mobile Legends" required>
+        <span class="field-label">Kategori Layanan *</span>
+        <select id="game-category-input" class="field-input" required>
+          <option value="top-up">Top Up Game</option>
+          <option value="voucher">Gift Card &amp; Voucher</option>
+          <option value="item-joki">Item, Koin &amp; Joki</option>
+        </select>
+      </label>
+
+      <label class="field-group">
+        <span class="field-label">Nama Game / Layanan *</span>
+        <input type="text" id="game-name-input" class="field-input" placeholder="Contoh: Mobile Legends / Steam Wallet" required>
       </label>
 
       <label class="field-group">
@@ -224,7 +233,7 @@
 
       <div class="field-group">
         <div class="label-between">
-          <span class="field-label">Poster / Ikon Game</span>
+          <span class="field-label">Poster / Ikon Layanan</span>
           <div class="source-tabs" role="tablist" aria-label="Sumber gambar poster">
             <button type="button" class="source-tab active" data-poster-mode="upload">Unggah File</button>
             <button type="button" class="source-tab" data-poster-mode="url">Link URL</button>
@@ -263,7 +272,7 @@
 
       <div class="modal-actions">
         <button type="button" id="close-game-modal" class="btn-secondary">Batal</button>
-        <button type="submit" id="save-game-btn" class="btn-primary">Simpan Game</button>
+        <button type="submit" id="save-game-btn" class="btn-primary">Simpan Layanan</button>
       </div>
     </form>
   </div>
