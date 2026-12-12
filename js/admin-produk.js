@@ -8,6 +8,16 @@
   } catch (e) {}
 
   // 2. Helper UI & Proteksi Admin
+  const CATEGORY_LABELS = {
+    'top-up': 'Top Up Game',
+    'voucher': 'Gift Card & Voucher',
+    'item-joki': 'Item, Koin & Joki'
+  };
+
+  function getCategoryLabel(cat) {
+    return CATEGORY_LABELS[cat] || 'Top Up Game';
+  }
+
   function formatRupiah(num) {
     return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
   }
@@ -394,7 +404,7 @@
   });
 
   // =========================================================
-  // 4. BAGIAN POSTER & LAYANAN GAME
+  // 4. BAGIAN POSTER & LAYANAN GAME / KATEGORI
   // =========================================================
   let posterMode = 'upload';
   let selectedPosterFile = null;
@@ -475,11 +485,11 @@
   async function loadGames() {
     const { data, error } = await sb.from('games').select('*').order('name', { ascending: true });
     if (error) {
-      showStatus('error', 'error', 'Gagal memuat daftar game: ' + error.message);
+      showStatus('error', 'error', 'Gagal memuat daftar layanan: ' + error.message);
       return;
     }
     gamesList = data || [];
-    document.getElementById('games-count-label').textContent = gamesList.length + ' game';
+    document.getElementById('games-count-label').textContent = gamesList.length + ' layanan';
 
     if (gamesList.length > 0 && !gamesList.some(g => g.id === selectedGameId)) {
       selectedGameId = gamesList[0].id;
@@ -499,11 +509,11 @@
       listEl.innerHTML = `
         <div class="empty-state">
           <span class="material-symbols-outlined empty-icon" aria-hidden="true">sports_esports</span>
-          <p class="body-md">Belum ada layanan game. Klik "Tambah Game" di atas untuk memulai.</p>
+          <p class="body-md">Belum ada layanan. Klik "Tambah Layanan" di atas untuk memulai.</p>
         </div>
       `;
       addProdBtn.disabled = true;
-      document.getElementById('selected-game-subtitle').textContent = 'Tambahkan game terlebih dahulu';
+      document.getElementById('selected-game-subtitle').textContent = 'Tambahkan layanan terlebih dahulu';
       return;
     }
 
@@ -520,14 +530,14 @@
             <div class="game-thumb">${thumbHtml}</div>
             <div class="game-text">
               <span class="item-title">${g.name}</span>
-              <span class="body-sm">/${g.slug || '-'} • ${g.requires_zone === false ? 'Tanpa Zone' : 'ID + Zone'}</span>
+              <span class="body-sm">${getCategoryLabel(g.category)} • ${g.requires_zone === false ? 'Tanpa Zone' : 'ID + Zone'}</span>
             </div>
           </div>
           <div class="item-actions">
-            <button type="button" class="mini-btn" data-edit-game="${g.id}" title="Edit Game" aria-label="Edit ${g.name}">
+            <button type="button" class="mini-btn" data-edit-game="${g.id}" title="Edit Layanan" aria-label="Edit ${g.name}">
               <span class="material-symbols-outlined icon-sm">edit</span>
             </button>
-            <button type="button" class="mini-btn danger" data-delete-game="${g.id}" title="Hapus Game" aria-label="Hapus ${g.name}">
+            <button type="button" class="mini-btn danger" data-delete-game="${g.id}" title="Hapus Layanan" aria-label="Hapus ${g.name}">
               <span class="material-symbols-outlined icon-sm">delete</span>
             </button>
           </div>
@@ -544,14 +554,14 @@
       prodEl.innerHTML = `
         <div class="empty-state">
           <span class="material-symbols-outlined empty-icon" aria-hidden="true">inventory_2</span>
-          <p class="body-md">Belum ada game dipilih.</p>
+          <p class="body-md">Belum ada layanan dipilih.</p>
         </div>
       `;
       return;
     }
 
     const activeGame = gamesList.find(g => g.id === selectedGameId);
-    subEl.textContent = 'Game terpilih: ' + (activeGame ? activeGame.name : '-');
+    subEl.textContent = 'Layanan terpilih: ' + (activeGame ? activeGame.name + ' (' + getCategoryLabel(activeGame.category) + ')' : '-');
 
     const { data, error } = await sb
       .from('products')
@@ -569,7 +579,7 @@
       prodEl.innerHTML = `
         <div class="empty-state">
           <span class="material-symbols-outlined empty-icon" aria-hidden="true">sell</span>
-          <p class="body-md">Belum ada nominal harga untuk game ini. Klik "+ Nominal" untuk menambah.</p>
+          <p class="body-md">Belum ada nominal harga untuk layanan ini. Klik "+ Nominal" untuk menambah.</p>
         </div>
       `;
       return;
@@ -600,14 +610,23 @@
     }).join('');
   }
 
-  // Modal & Form Simpan Game
+  // Modal & Form Simpan Layanan / Game
   const gameModal = document.getElementById('game-modal');
   const gameForm = document.getElementById('game-form');
+  const categorySelect = document.getElementById('game-category-input');
+
+  categorySelect.addEventListener('change', function () {
+    const zoneCb = document.getElementById('game-zone-checkbox');
+    if (categorySelect.value === 'voucher') {
+      zoneCb.checked = false;
+    }
+  });
 
   document.getElementById('open-game-modal-btn').addEventListener('click', function () {
-    document.getElementById('game-modal-title').textContent = 'Tambah Layanan Game';
+    document.getElementById('game-modal-title').textContent = 'Tambah Layanan';
     document.getElementById('edit-game-id').value = '';
     gameForm.reset();
+    categorySelect.value = 'top-up';
     selectedPosterFile = null;
     existingPosterUrl = '';
     uploadFileLabel.textContent = 'Pilih gambar dari perangkat (JPG/PNG/WEBP)';
@@ -624,6 +643,7 @@
   gameForm.addEventListener('submit', async function (e) {
     e.preventDefault();
     const editId = document.getElementById('edit-game-id').value;
+    const categoryVal = categorySelect.value || 'top-up';
     const nameVal = document.getElementById('game-name-input').value.trim();
     const slugVal = makeSlug(document.getElementById('game-slug-input').value.trim() || nameVal);
     const descVal = document.getElementById('game-desc-input').value.trim();
@@ -633,6 +653,7 @@
     const payload = {
       name: nameVal,
       slug: slugVal,
+      category: categoryVal,
       banner_url: finalBannerUrl,
       description: descVal || 'Pengiriman diproses setelah pembayaran terverifikasi.',
       requires_zone: requiresZone
@@ -643,12 +664,12 @@
       : await sb.from('games').insert([payload]);
 
     if (res.error) {
-      showStatus('error', 'error', 'Gagal menyimpan game: ' + res.error.message);
+      showStatus('error', 'error', 'Gagal menyimpan layanan: ' + res.error.message);
       return;
     }
 
     gameModal.classList.remove('open');
-    showStatus('success', 'check_circle', 'Data layanan game berhasil disimpan.');
+    showStatus('success', 'check_circle', 'Data layanan berhasil disimpan.');
     await loadGames();
   });
 
@@ -661,8 +682,9 @@
       e.stopPropagation();
       const g = gamesList.find(item => String(item.id) === editBtn.getAttribute('data-edit-game'));
       if (!g) return;
-      document.getElementById('game-modal-title').textContent = 'Edit Layanan Game';
+      document.getElementById('game-modal-title').textContent = 'Edit Layanan';
       document.getElementById('edit-game-id').value = g.id;
+      categorySelect.value = g.category || 'top-up';
       document.getElementById('game-name-input').value = g.name || '';
       document.getElementById('game-slug-input').value = g.slug || '';
       document.getElementById('game-banner-input').value = g.banner_url || '';
@@ -681,14 +703,14 @@
     if (delBtn) {
       e.stopPropagation();
       const id = delBtn.getAttribute('data-delete-game');
-      if (!confirm('Hapus game ini beserta seluruh nominal harganya?')) return;
+      if (!confirm('Hapus layanan ini beserta seluruh nominal harganya?')) return;
       await sb.from('products').delete().eq('game_id', id);
       const { error } = await sb.from('games').delete().eq('id', id);
       if (error) {
-        showStatus('error', 'error', 'Gagal menghapus game: ' + error.message);
+        showStatus('error', 'error', 'Gagal menghapus layanan: ' + error.message);
         return;
       }
-      showStatus('success', 'check_circle', 'Game berhasil dihapus.');
+      showStatus('success', 'check_circle', 'Layanan berhasil dihapus.');
       await loadGames();
       return;
     }
