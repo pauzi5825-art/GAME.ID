@@ -190,27 +190,7 @@
         </div>
       </section>
 
-      <!-- 4B. Seksi Promo Tematik (Tanpa konten palsu; otomatis terisi dari Admin/Supabase) -->
-      <section class="thematic-section" aria-labelledby="heading-tematik">
-        <div class="thematic-header">
-          <div style="display: flex; flex-direction: column; gap: 4px;">
-            <span class="badge-primary">Promo Tematik</span>
-            <h2 id="heading-tematik" class="thematic-title">Promo Spesial</h2>
-          </div>
-          <span class="countdown-pill tabular-nums">00:00:00</span>
-        </div>
-
-        <div class="thematic-carousel no-scrollbar">
-          <div class="thematic-card" style="justify-content:center;align-items:center;min-height:220px;width:100%;">
-            <span class="thematic-thumb" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
-              <span class="material-symbols-outlined" style="font-size: 28px;" aria-hidden="true">add_photo_alternate</span>
-              <span style="font-size: 12px; color: var(--on-surface-variant);">Slot Promo Tematik Kosong</span>
-            </span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4C. Grid Ikon Game: Gift Card & Voucher (4x2) -->
+      <!-- 4B. Grid Ikon Game: Gift Card & Voucher (4x2) -->
       <section id="katalog-voucher" class="catalog-section" aria-labelledby="heading-voucher">
         <div class="section-header">
           <div class="section-title-group">
@@ -259,7 +239,7 @@
         </div>
       </section>
 
-      <!-- 4D. Grid Ikon Game: Item, Koin Game & Joki (4x2) -->
+      <!-- 4C. Grid Ikon Game: Item, Koin Game & Joki (4x2) -->
       <section id="katalog-item" class="catalog-section" aria-labelledby="heading-item">
         <div class="section-header">
           <div class="section-title-group">
@@ -398,7 +378,7 @@
 
   </div>
 
-  <!-- Hamburger Left Drawer (Tanpa Penawaran Terlaris & Ulasan Pelanggan palsu) -->
+  <!-- Hamburger Left Drawer -->
   <div id="drawer-backdrop" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="Menu navigasi">
     <aside class="nav-drawer">
       <div class="drawer-header">
@@ -500,9 +480,7 @@
 
     function filterBerandaItems(rawQuery) {
       const keyword = String(rawQuery || '').toLowerCase().trim();
-      const targetCards = document.querySelectorAll(
-        '.poster-slot-item, .thematic-card'
-      );
+      const targetCards = document.querySelectorAll('.poster-slot-item');
 
       targetCards.forEach(function (card) {
         const cardText = (card.textContent || '').toLowerCase();
@@ -510,12 +488,12 @@
         card.style.display = isMatch ? '' : 'none';
       });
 
-      document.querySelectorAll('.catalog-section, .thematic-section').forEach(function (sec) {
+      document.querySelectorAll('.catalog-section').forEach(function (sec) {
         if (!keyword) {
           sec.style.display = '';
           return;
         }
-        const cardsInSec = sec.querySelectorAll('.poster-slot-item, .thematic-card');
+        const cardsInSec = sec.querySelectorAll('.poster-slot-item');
         if (cardsInSec.length === 0) return;
         const hasVisible = Array.from(cardsInSec).some(c => c.style.display !== 'none');
         sec.style.display = hasVisible ? '' : 'none';
@@ -550,10 +528,6 @@
         s = s.replace(/^https?:\/\/[^/]+\/supabase/i, supabaseOrigin);
       }
       return s.replace('tmugbwnvravjjzkjvfcwtp.supabase.co', 'tmxgbwnvravjjzkjvfcwtp.supabase.co');
-    }
-
-    function formatRp(num) {
-      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
 
     // 3. Muat Grid Top Up Game dari Supabase
@@ -628,104 +602,6 @@
             </article>
           `;
         }).join('');
-      }
-    }
-
-    // 5 & 6. Muat Promo Tematik (Selalu membaca data terbaru dari promo_events, banners thematic, & promo_items)
-    const thematicSection = document.querySelector('.thematic-section');
-    if (thematicSection) {
-      const [{ data: promoEvt }, { data: thematicBanners }, { data: pItems }] = await Promise.all([
-        sb.from('promo_events').select('*').eq('id', 1).maybeSingle(),
-        sb.from('banners').select('*').eq('is_active', true).eq('section', 'thematic').order('created_at', { ascending: false }),
-        sb.from('promo_items').select('*').eq('is_active', true).order('created_at', { ascending: false })
-      ]);
-
-      const activeThematic = (thematicBanners && thematicBanners[0]) || null;
-
-      if (promoEvt && promoEvt.is_active === false && !activeThematic && (!pItems || pItems.length === 0)) {
-        thematicSection.style.display = 'none';
-        return;
-      }
-
-      const badgeEl = thematicSection.querySelector('.badge-primary');
-      const titleEl = document.getElementById('heading-tematik');
-      const timerEl = thematicSection.querySelector('.countdown-pill');
-
-      const badgeText = (promoEvt && promoEvt.badge_text) || (activeThematic && activeThematic.theme_label);
-      const titleText = (promoEvt && promoEvt.title) || (activeThematic && activeThematic.title);
-      const descText = (promoEvt && promoEvt.description) || (activeThematic && (activeThematic.description || activeThematic.subtitle)) || '';
-      const endTimeVal = (promoEvt && promoEvt.end_time) || (activeThematic && activeThematic.ends_at);
-      const heroThematicImg = cleanImgUrl((promoEvt && (promoEvt.image_url || promoEvt.banner_url)) || (activeThematic && activeThematic.image_url) || '');
-
-      if (badgeEl && badgeText) badgeEl.textContent = badgeText;
-      if (titleEl && titleText) titleEl.textContent = titleText;
-
-      if (timerEl && endTimeVal) {
-        const targetMs = new Date(endTimeVal).getTime();
-        function tickPromoTimer() {
-          const diff = targetMs - Date.now();
-          if (diff <= 0) {
-            timerEl.textContent = '00:00:00';
-            return;
-          }
-          const totalSec = Math.floor(diff / 1000);
-          const hrs = Math.floor(totalSec / 3600);
-          const mins = Math.floor((totalSec % 3600) / 60);
-          const secs = totalSec % 60;
-          const pad = n => String(n).padStart(2, '0');
-          timerEl.textContent = `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
-        }
-        tickPromoTimer();
-        setInterval(tickPromoTimer, 1000);
-      }
-
-      const thematicCarousel = thematicSection.querySelector('.thematic-carousel');
-      if (thematicCarousel) {
-        if (pItems && pItems.length > 0) {
-          thematicCarousel.innerHTML = pItems.map(function (item, idx) {
-            const fallbackBannerImg = (thematicBanners && thematicBanners[idx] && thematicBanners[idx].image_url) || heroThematicImg;
-            const safeThumb = cleanImgUrl(item.image_url || item.poster_url || item.banner_url || fallbackBannerImg);
-            return `
-              <a href="${item.target_url || '#katalog-topup'}" class="thematic-card" style="position:relative;overflow:hidden;padding:0;min-height:220px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:14px;">
-                ${safeThumb ? `<img src="${safeThumb}" alt="${item.title}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:0;">` : ''}
-                <div style="position:relative;z-index:1;padding:14px;background:linear-gradient(to top, rgba(11,25,54,0.94) 0%, rgba(11,25,54,0.6) 65%, transparent 100%);color:#ffffff;display:flex;flex-direction:column;gap:4px;">
-                  <span style="display:inline-block;width:fit-content;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(37,99,235,0.9);color:#ffffff;">${item.category_label || badgeText || 'Promo'}</span>
-                  <h3 class="card-title-sm" style="color:#ffffff;font-size:15px;font-weight:700;margin:2px 0 0;">${item.title}</h3>
-                  ${(item.description || descText) ? `<p style="font-size:12px;color:#e2e8f0;margin:0;line-height:1.4;">${item.description || descText}</p>` : ''}
-                  ${Number(item.price) > 0 ? `<p class="card-price tabular-nums" style="color:#38bdf8;margin:2px 0 0;">${formatRp(item.price)}</p>` : ''}
-                </div>
-              </a>
-            `;
-          }).join('');
-        } else if ((thematicBanners && thematicBanners.length > 0) || (promoEvt && promoEvt.is_active !== false && (titleText || heroThematicImg))) {
-          const cardsData = (thematicBanners && thematicBanners.length > 0)
-            ? thematicBanners
-            : [{
-                title: titleText,
-                theme_label: badgeText,
-                description: descText,
-                image_url: heroThematicImg,
-                target_url: (promoEvt && promoEvt.target_url) || '#katalog-topup'
-              }];
-
-          thematicCarousel.innerHTML = cardsData.map(function (b) {
-            const safeThumb = cleanImgUrl(b.image_url || heroThematicImg);
-            const cardDesc = b.description || b.subtitle || descText;
-            const cardBadge = b.theme_label || b.badge_text || badgeText || 'Promo Tematik';
-            const cardTitle = b.title || titleText || 'Promo Spesial';
-
-            return `
-              <a href="${b.target_url || '#katalog-topup'}" class="thematic-card" style="position:relative;overflow:hidden;padding:0;min-height:220px;width:100%;max-width:340px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:14px;">
-                ${safeThumb ? `<img src="${safeThumb}" alt="${cardTitle}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:0;">` : ''}
-                <div style="position:relative;z-index:1;padding:14px;background:linear-gradient(to top, rgba(11,25,54,0.94) 0%, rgba(11,25,54,0.6) 65%, transparent 100%);color:#ffffff;display:flex;flex-direction:column;gap:4px;">
-                  <span style="display:inline-block;width:fit-content;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(37,99,235,0.9);color:#ffffff;">${cardBadge}</span>
-                  <h3 class="card-title-sm" style="color:#ffffff;font-size:15px;font-weight:700;margin:2px 0 0;">${cardTitle}</h3>
-                  ${cardDesc ? `<p style="font-size:12px;color:#e2e8f0;margin:0;line-height:1.4;">${cardDesc}</p>` : ''}
-                </div>
-              </a>
-            `;
-          }).join('');
-        }
       }
     }
   })();
