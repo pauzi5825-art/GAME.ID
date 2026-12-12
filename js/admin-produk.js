@@ -20,28 +20,6 @@
       .replace(/^-+|-+$/g, '');
   }
 
-  function formatDateTimeWIB(isoStr) {
-    if (!isoStr) return 'Belum diatur';
-    const d = new Date(isoStr);
-    if (isNaN(d.getTime())) return 'Belum diatur';
-    return d.toLocaleString('id-ID', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    }) + ' WIB';
-  }
-
-  function toLocalInputDateTime(isoStr) {
-    if (!isoStr) return '';
-    const d = new Date(isoStr);
-    if (isNaN(d.getTime())) return '';
-    const pad = n => String(n).padStart(2, '0');
-    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
-      + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-  }
-
   function showStatus(type, icon, msg) {
     const banner = document.getElementById('status-banner');
     const statusIcon = document.getElementById('status-icon');
@@ -135,13 +113,12 @@
   }
 
   // =========================================================
-  // 3. DETEKSI TABEL PROMO DI SUPABASE & PEMISAHAN DATA
+  // 3. BANNER PROMO UTAMA (HERO SLIDER ATAS)
   // =========================================================
   let promoTableName = 'banners';
   let heroBannersList = [];
-  let thematicPromosList = [];
 
-  async function fetchPromoRecords() {
+  async function fetchHeroBanners() {
     for (const candidate of ['banners', 'promos', 'promo_banners']) {
       const { data, error } = await sb
         .from(candidate)
@@ -157,34 +134,22 @@
     return { rows: fallback.data || [], error: fallback.error };
   }
 
-  function isThematicRecord(row) {
-    const sec = String(row.section || row.type || row.promo_type || '').toLowerCase();
-    if (sec === 'thematic' || sec === 'tematik' || sec === 'countdown') return true;
-    if (sec === 'hero' || sec === 'main' || sec === 'utama') return false;
-    // Jika kolom section belum ada di DB, bedakan otomatis dari adanya waktu promo habis (ends_at / expires_at)
-    return Boolean(row.ends_at || row.expires_at || row.end_date);
-  }
-
-  async function loadAllPromos() {
-    const { rows, error } = await fetchPromoRecords();
+  async function loadHeroBanners() {
+    const { rows, error } = await fetchHeroBanners();
     if (error) {
       heroBannersList = [];
-      thematicPromosList = [];
       renderHeroBanners();
-      renderThematicPromos();
       return;
     }
 
-    heroBannersList = rows.filter(r => !isThematicRecord(r));
-    thematicPromosList = rows.filter(r => isThematicRecord(r));
+    heroBannersList = rows.filter(function (r) {
+      const sec = String(r.section || r.type || r.promo_type || '').toLowerCase();
+      return !sec || sec === 'hero' || sec === 'main' || sec === 'utama';
+    });
 
     renderHeroBanners();
-    renderThematicPromos();
   }
 
-  // =========================================================
-  // BAGIAN A: BANNER PROMO UTAMA (HERO SLIDER ATAS)
-  // =========================================================
   function renderHeroBanners() {
     const container = document.getElementById('hero-banner-list');
     if (heroBannersList.length === 0) {
@@ -336,6 +301,24 @@
   document.getElementById('inline-add-hero-btn').addEventListener('click', () => openHeroModal(null));
   document.getElementById('close-hero-modal').addEventListener('click', () => heroModal.classList.remove('open'));
 
+  async function savePromoRecord(editId, primaryPayload, altPayload) {
+    let res = editId
+      ? await sb.from(promoTableName).update(primaryPayload).eq('id', editId)
+      : await sb.from(promoTableName).insert([primaryPayload]);
+
+    if (res.error && /column .* does not exist/i.test(res.error.message)) {
+      res = editId
+        ? await sb.from(promoTableName).update(altPayload).eq('id', editId)
+        : await sb.from(promoTableName).insert([altPayload]);
+    }
+
+    if (res.error) {
+      showStatus('error', 'error', 'Gagal menyimpan ke Supabase: ' + res.error.message);
+      return false;
+    }
+    return true;
+  }
+
   heroForm.addEventListener('submit', async function (e) {
     e.preventDefault();
     const editId = document.getElementById('edit-hero-id').value;
@@ -359,7 +342,6 @@
       cta_text: ctaVal,
       image_url: finalImg,
       target_url: linkVal || null,
-      ends_at: null,
       is_active: isActive
     };
 
@@ -374,255 +356,11 @@
     if (ok) {
       heroModal.classList.remove('open');
       showStatus('success', 'check_circle', 'Banner promo utama berhasil disimpan.');
-      await loadAllPromos();
+      await loadHeroBanners();
     }
   });
 
-  // =========================================================
-  // BAGIAN B: PROMO TEMATIK & WAKTU PROMO HABIS (COUNTDOWN)
-  // =========================================================
-  function renderThematicPromos() {
-    const container = document.getElementById('thematic-list');
-    if (thematicPromosList.length === 0) {
-      container.innerHTML = `
-        <div class="empty-state">
-          <span class="material-symbols-outlined empty-icon" aria-hidden="true">timer</span>
-          <p class="body-md">Belum ada event promo tematik. Klik "Atur Promo Tematik" untuk membuat banner &amp; countdown waktu habis.</p>
-        </div>
-      `;
-      return;
-    }
-
-    const nowMs = Date.now();
-    container.innerHTML = thematicPromosList.map(function (t) {
-      const imgUrl = t.image_url || t.banner_url || '';
-      const badgeText = t.theme_label || t.badge_text || 'Promo Tematik';
-      const endIso = t.ends_at || t.expires_at || t.end_date || null;
-      const isExpired = endIso ? new Date(endIso).getTime() <= nowMs : false;
-      const isActive = t.is_active !== false;
-
-      const coverHtml = imgUrl
-        ? `<img src="${imgUrl}" alt="${t.title || 'Promo Tematik'}">`
-        : `<span class="banner-empty-tag"><span class="material-symbols-outlined icon-sm">wallpaper</span> Latar Biru Default Tema</span>`;
-
-      const expiryText = endIso
-        ? (isExpired ? 'Promo Habis: ' : 'Berakhir: ') + formatDateTimeWIB(endIso)
-        : 'Waktu habis belum diatur';
-
-      return `
-        <article class="banner-item">
-          <div class="banner-cover">
-            ${coverHtml}
-            <span class="theme-chip">${badgeText}</span>
-            <span class="countdown-pill-overlay tabular-nums">${isExpired ? '00:00:00 (Habis)' : formatDateTimeWIB(endIso)}</span>
-          </div>
-          <div class="banner-body">
-            <div class="banner-meta">
-              <span class="item-title">${t.title || 'Promo Tematik'}</span>
-              <span class="body-sm">${t.description || t.subtitle || 'Blok promo tematik dengan hitung mundur di halaman depan.'}</span>
-              <span class="expiry-badge ${isExpired ? 'expired' : ''} tabular-nums">${expiryText}</span>
-            </div>
-            <div class="banner-footer-actions">
-              <span class="stock-badge ${isActive && !isExpired ? 'active' : 'inactive'}">
-                ${!isActive ? 'Nonaktif' : (isExpired ? 'Waktu Habis' : 'Aktif Berjalan')}
-              </span>
-              <div class="item-actions">
-                <button type="button" class="btn-edit-banner-theme" data-edit-thematic="${t.id}">
-                  <span class="material-symbols-outlined icon-sm">edit</span>
-                  <span>Edit Promo</span>
-                </button>
-                <button type="button" class="mini-btn" data-toggle-promo="${t.id}" title="Aktif / Nonaktifkan">
-                  <span class="material-symbols-outlined icon-sm">${isActive ? 'visibility' : 'visibility_off'}</span>
-                </button>
-                <button type="button" class="mini-btn danger" data-delete-promo="${t.id}" title="Hapus Promo Tematik">
-                  <span class="material-symbols-outlined icon-sm">delete</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </article>
-      `;
-    }).join('');
-  }
-
-  let thematicMode = 'upload';
-  let selectedThematicFile = null;
-  let existingThematicUrl = '';
-
-  const thematicModal = document.getElementById('thematic-modal');
-  const thematicForm = document.getElementById('thematic-form');
-  const thematicFileInput = document.getElementById('thematic-banner-file');
-  const thematicUrlInput = document.getElementById('thematic-banner-url-input');
-  const thematicUploadLabel = document.getElementById('thematic-upload-label');
-  const thematicPreviewBox = document.getElementById('thematic-preview-box');
-  const thematicPreviewImg = document.getElementById('thematic-preview-img');
-
-  function setThematicPreview(src) {
-    if (src) {
-      thematicPreviewImg.src = src;
-      thematicPreviewBox.classList.remove('hidden');
-    } else {
-      thematicPreviewImg.src = '';
-      thematicPreviewBox.classList.add('hidden');
-    }
-  }
-
-  function switchThematicMode(mode) {
-    thematicMode = mode;
-    document.querySelectorAll('[data-thematic-mode]').forEach(tab => {
-      tab.classList.toggle('active', tab.getAttribute('data-thematic-mode') === mode);
-    });
-    document.getElementById('thematic-upload-panel').classList.toggle('hidden', mode !== 'upload');
-    document.getElementById('thematic-url-panel').classList.toggle('hidden', mode !== 'url');
-  }
-
-  document.querySelectorAll('[data-thematic-mode]').forEach(tab => {
-    tab.addEventListener('click', () => switchThematicMode(tab.getAttribute('data-thematic-mode')));
-  });
-
-  document.querySelectorAll('[data-theme-val]').forEach(chip => {
-    chip.addEventListener('click', () => {
-      document.getElementById('thematic-badge-input').value = chip.getAttribute('data-theme-val');
-    });
-  });
-
-  document.querySelectorAll('[data-duration-hours]').forEach(chip => {
-    chip.addEventListener('click', () => {
-      const hrs = Number(chip.getAttribute('data-duration-hours'));
-      const target = new Date(Date.now() + hrs * 3600 * 1000);
-      document.getElementById('thematic-expires-input').value = toLocalInputDateTime(target.toISOString());
-    });
-  });
-
-  thematicFileInput.addEventListener('change', function () {
-    const file = thematicFileInput.files && thematicFileInput.files[0];
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      showStatus('error', 'error', 'Ukuran gambar maksimal 5 MB.');
-      thematicFileInput.value = '';
-      return;
-    }
-    selectedThematicFile = file;
-    thematicUploadLabel.textContent = file.name;
-    const reader = new FileReader();
-    reader.onload = ev => setThematicPreview(ev.target.result);
-    reader.readAsDataURL(file);
-  });
-
-  thematicUrlInput.addEventListener('input', function () {
-    selectedThematicFile = null;
-    existingThematicUrl = thematicUrlInput.value.trim();
-    setThematicPreview(existingThematicUrl);
-  });
-
-  document.getElementById('clear-thematic-btn').addEventListener('click', function () {
-    selectedThematicFile = null;
-    existingThematicUrl = '';
-    thematicFileInput.value = '';
-    thematicUrlInput.value = '';
-    thematicUploadLabel.textContent = 'Upload gambar latar promo tematik (Opsional)';
-    setThematicPreview('');
-  });
-
-  function openThematicModal(item) {
-    thematicForm.reset();
-    selectedThematicFile = null;
-    thematicUploadLabel.textContent = 'Upload gambar latar promo tematik (Opsional)';
-    switchThematicMode('upload');
-
-    if (item) {
-      document.getElementById('thematic-modal-title').textContent = 'Edit Promo Tematik & Waktu Habis';
-      document.getElementById('edit-thematic-id').value = item.id;
-      document.getElementById('thematic-title-input').value = item.title || '';
-      document.getElementById('thematic-badge-input').value = item.theme_label || item.badge_text || 'Promo Tematik';
-      document.getElementById('thematic-expires-input').value = toLocalInputDateTime(item.ends_at || item.expires_at || item.end_date);
-      document.getElementById('thematic-desc-input').value = item.description || item.subtitle || '';
-      document.getElementById('thematic-active-checkbox').checked = item.is_active !== false;
-      existingThematicUrl = item.image_url || item.banner_url || '';
-      thematicUrlInput.value = existingThematicUrl;
-      setThematicPreview(existingThematicUrl);
-    } else {
-      document.getElementById('thematic-modal-title').textContent = 'Atur Promo Tematik & Waktu Habis';
-      document.getElementById('edit-thematic-id').value = '';
-      document.getElementById('thematic-badge-input').value = 'Promo Tematik';
-      // Default 24 jam dari sekarang agar siap pakai
-      const defaultEnd = new Date(Date.now() + 24 * 3600 * 1000);
-      document.getElementById('thematic-expires-input').value = toLocalInputDateTime(defaultEnd.toISOString());
-      document.getElementById('thematic-active-checkbox').checked = true;
-      existingThematicUrl = '';
-      setThematicPreview('');
-    }
-    thematicModal.classList.add('open');
-  }
-
-  document.getElementById('open-thematic-modal-btn').addEventListener('click', () => openThematicModal(null));
-  document.getElementById('inline-add-thematic-btn').addEventListener('click', () => openThematicModal(null));
-  document.getElementById('close-thematic-modal').addEventListener('click', () => thematicModal.classList.remove('open'));
-
-  thematicForm.addEventListener('submit', async function (e) {
-    e.preventDefault();
-    const editId = document.getElementById('edit-thematic-id').value;
-    const titleVal = document.getElementById('thematic-title-input').value.trim();
-    const badgeVal = document.getElementById('thematic-badge-input').value.trim() || 'Promo Tematik';
-    const expiresRaw = document.getElementById('thematic-expires-input').value;
-    const descVal = document.getElementById('thematic-desc-input').value.trim();
-    const isActive = document.getElementById('thematic-active-checkbox').checked;
-
-    let finalImg = existingThematicUrl || null;
-    if (thematicMode === 'url') {
-      finalImg = thematicUrlInput.value.trim() || null;
-    } else if (selectedThematicFile) {
-      finalImg = await uploadImageToStorage(selectedThematicFile, 'thematic-' + makeSlug(titleVal), 960);
-    }
-
-    const endsAtIso = expiresRaw ? new Date(expiresRaw).toISOString() : null;
-
-    const payload = {
-      section: 'thematic',
-      title: titleVal,
-      theme_label: badgeVal,
-      description: descVal || null,
-      image_url: finalImg,
-      ends_at: endsAtIso,
-      is_active: isActive
-    };
-
-    const ok = await savePromoRecord(editId, payload, {
-      title: titleVal,
-      badge_text: badgeVal,
-      subtitle: descVal || null,
-      banner_url: finalImg,
-      expires_at: endsAtIso,
-      is_active: isActive
-    });
-
-    if (ok) {
-      thematicModal.classList.remove('open');
-      showStatus('success', 'check_circle', 'Promo tematik & batas waktu berhasil disimpan.');
-      await loadAllPromos();
-    }
-  });
-
-  // Helper simpan ke Supabase dengan fallback nama kolom alternatif
-  async function savePromoRecord(editId, primaryPayload, altPayload) {
-    let res = editId
-      ? await sb.from(promoTableName).update(primaryPayload).eq('id', editId)
-      : await sb.from(promoTableName).insert([primaryPayload]);
-
-    if (res.error && /column .* does not exist/i.test(res.error.message)) {
-      res = editId
-        ? await sb.from(promoTableName).update(altPayload).eq('id', editId)
-        : await sb.from(promoTableName).insert([altPayload]);
-    }
-
-    if (res.error) {
-      showStatus('error', 'error', 'Gagal menyimpan ke Supabase: ' + res.error.message);
-      return false;
-    }
-    return true;
-  }
-
-  // Event delegation untuk aksi kartu Banner Utama & Promo Tematik
+  // Event delegation untuk aksi kartu Banner Utama
   document.querySelector('.main-content').addEventListener('click', async function (e) {
     const editHeroBtn = e.target.closest('[data-edit-hero]');
     if (editHeroBtn) {
@@ -631,35 +369,27 @@
       return;
     }
 
-    const editThematicBtn = e.target.closest('[data-edit-thematic]');
-    if (editThematicBtn) {
-      const item = thematicPromosList.find(x => String(x.id) === editThematicBtn.getAttribute('data-edit-thematic'));
-      if (item) openThematicModal(item);
-      return;
-    }
-
     const toggleBtn = e.target.closest('[data-toggle-promo]');
     if (toggleBtn) {
       const id = toggleBtn.getAttribute('data-toggle-promo');
-      const allItems = [...heroBannersList, ...thematicPromosList];
-      const item = allItems.find(x => String(x.id) === id);
+      const item = heroBannersList.find(x => String(x.id) === id);
       if (!item) return;
       await sb.from(promoTableName).update({ is_active: item.is_active === false }).eq('id', item.id);
-      await loadAllPromos();
+      await loadHeroBanners();
       return;
     }
 
     const delBtn = e.target.closest('[data-delete-promo]');
     if (delBtn) {
       const id = delBtn.getAttribute('data-delete-promo');
-      if (!confirm('Hapus banner / promo ini secara permanen?')) return;
+      if (!confirm('Hapus banner utama ini secara permanen?')) return;
       const { error } = await sb.from(promoTableName).delete().eq('id', id);
       if (error) {
         showStatus('error', 'error', 'Gagal menghapus: ' + error.message);
         return;
       }
-      showStatus('success', 'check_circle', 'Banner / promo berhasil dihapus.');
-      await loadAllPromos();
+      showStatus('success', 'check_circle', 'Banner utama berhasil dihapus.');
+      await loadHeroBanners();
     }
   });
 
@@ -1057,6 +787,6 @@
   (async function init() {
     const adminUser = await guardAdmin();
     if (!adminUser) return;
-    await Promise.all([loadAllPromos(), loadGames()]);
+    await Promise.all([loadHeroBanners(), loadGames()]);
   })();
 })();
