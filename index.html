@@ -863,8 +863,7 @@
         .select('*')
         .eq('is_active', true)
         .eq('section', 'thematic')
-        .order('created_at', { ascending: false })
-        .limit(1);
+        .order('created_at', { ascending: false });
 
       const activeThematic = (thematicBanners && thematicBanners[0]) || null;
 
@@ -882,22 +881,9 @@
         if (badgeEl && badgeText) badgeEl.textContent = badgeText;
         if (titleEl && titleText) titleEl.textContent = titleText;
 
+        const oldBannerWrap = thematicSection.querySelector('.thematic-banner-media');
+        if (oldBannerWrap) oldBannerWrap.remove();
         thematicSection.style.backgroundImage = '';
-        if (activeThematic && activeThematic.image_url) {
-          const tImg = cleanImgUrl(activeThematic.image_url);
-          const headerEl = thematicSection.querySelector('.thematic-header');
-          let bannerWrap = thematicSection.querySelector('.thematic-banner-media');
-          if (!bannerWrap) {
-            bannerWrap = document.createElement('a');
-            bannerWrap.className = 'thematic-banner-media';
-            bannerWrap.style.cssText = 'display:block;width:100%;border-radius:12px;overflow:hidden;margin:10px 0 12px;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
-            if (headerEl && headerEl.parentNode) {
-              headerEl.parentNode.insertBefore(bannerWrap, headerEl.nextSibling);
-            }
-          }
-          bannerWrap.href = activeThematic.target_url || '#katalog-topup';
-          bannerWrap.innerHTML = `<img src="${tImg}" alt="${titleText || 'Banner Promo Tematik'}" style="width:100%;max-height:220px;object-fit:cover;display:block;">`;
-        }
 
         if (timerEl && endTimeVal) {
           const targetMs = new Date(endTimeVal).getTime();
@@ -919,7 +905,7 @@
         }
       }
 
-      // 6. Muat Kartu Item Promo Tematik dari tabel promo_items
+      // 6. Muat Gambar ke Dalam Kotak Putih Kartu Promo Tematik
       const thematicCarousel = thematicSection.querySelector('.thematic-carousel');
       if (thematicCarousel) {
         const { data: pItems } = await sb
@@ -929,15 +915,16 @@
           .order('created_at', { ascending: false });
 
         if (pItems && pItems.length > 0) {
-          thematicCarousel.innerHTML = pItems.map(function (item) {
-            const safeThumb = cleanImgUrl(item.image_url);
+          thematicCarousel.innerHTML = pItems.map(function (item, idx) {
+            const fallbackBannerImg = thematicBanners && thematicBanners[idx] ? thematicBanners[idx].image_url : '';
+            const safeThumb = cleanImgUrl(item.image_url || fallbackBannerImg);
             const thumbContent = safeThumb
               ? `<img src="${safeThumb}" alt="${item.title}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`
               : `<span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span>`;
 
             return `
               <a href="${item.target_url || '#katalog-topup'}" class="thematic-card">
-                <span class="thematic-thumb" style="overflow:hidden;">${thumbContent}</span>
+                <span class="thematic-thumb" style="overflow:hidden;padding:0;">${thumbContent}</span>
                 <span class="card-cat">${item.category_label || 'Top Up'}</span>
                 <h3 class="card-title-sm">${item.title}</h3>
                 <p class="card-price tabular-nums">${formatRp(item.price)}</p>
@@ -951,6 +938,16 @@
               </a>
             `;
           }).join('');
+        } else if (thematicBanners && thematicBanners.length > 0) {
+          const existingThumbs = thematicCarousel.querySelectorAll('.thematic-thumb');
+          thematicBanners.forEach(function (b, idx) {
+            const safeThumb = cleanImgUrl(b.image_url);
+            if (existingThumbs[idx] && safeThumb) {
+              existingThumbs[idx].style.overflow = 'hidden';
+              existingThumbs[idx].style.padding = '0';
+              existingThumbs[idx].innerHTML = `<img src="${safeThumb}" alt="${b.title || 'Promo Tematik'}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`;
+            }
+          });
         }
       }
     }
