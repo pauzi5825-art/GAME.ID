@@ -33,7 +33,7 @@
 
       <form class="search-form" role="search">
         <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">search</span>
-        <input id="marketplace-search" class="search-input" type="search" aria-label="Cari game, voucher, atau item" placeholder="Cari game, voucher, item, atau koin...">
+        <input id="marketplace-search" class="search-input" type="search" aria-label="Cari game, voucher, atau item" placeholder="Cari game, voucher, item, koin, atau joki...">
       </form>
     </header>
 
@@ -73,7 +73,7 @@
         </div>
       </section>
 
-      <!-- 3. Bilah Kategori Utama -->
+      <!-- 3. Bilah Navigasi 5 Kategori -->
       <section class="category-strip-wrap" aria-label="Kategori layanan utama">
         <div class="category-strip no-scrollbar">
           <a href="#katalog-topup" class="category-item">
@@ -95,26 +95,26 @@
             <span class="category-icon-box">
               <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">inventory_2</span>
             </span>
-            <span class="category-label">Item &amp; Skin</span>
+            <span class="category-label">Item</span>
           </a>
 
-          <a href="#katalog-item" class="category-item">
+          <a href="#katalog-koin" class="category-item">
             <span class="category-icon-box">
               <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">monetization_on</span>
             </span>
-            <span class="category-label">Koin &amp; Joki</span>
+            <span class="category-label">Koin</span>
           </a>
 
-          <a href="status.html" class="category-item">
+          <a href="#katalog-joki" class="category-item">
             <span class="category-icon-box">
-              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">receipt_long</span>
+              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">military_tech</span>
             </span>
-            <span class="category-label">Cek Pesanan</span>
+            <span class="category-label">Joki</span>
           </a>
         </div>
       </section>
 
-      <!-- 4A. Grid Ikon Game: Top Up Game -->
+      <!-- 4A. Rak 1: Top Up Game -->
       <section id="katalog-topup" class="catalog-section" aria-labelledby="heading-topup">
         <div class="section-header">
           <div class="section-title-group">
@@ -128,14 +128,14 @@
         </div>
 
         <div id="grid-topup" class="grid-4">
-          <a href="game.html?slug=mobile-legends" class="poster-slot-item">
-            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
+          <div class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
             <span class="poster-slot-label">Memuat...</span>
-          </a>
+          </div>
         </div>
       </section>
 
-      <!-- 4B. Grid Ikon: Gift Card & Voucher -->
+      <!-- 4B. Rak 2: Gift Card & Voucher -->
       <section id="katalog-voucher" class="catalog-section" aria-labelledby="heading-voucher">
         <div class="section-header">
           <div class="section-title-group">
@@ -149,19 +149,19 @@
         </div>
 
         <div id="grid-voucher" class="grid-4">
-          <a href="#katalog-voucher" class="poster-slot-item">
-            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
-            <span class="poster-slot-label">Belum ada voucher</span>
-          </a>
+          <div class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
+            <span class="poster-slot-label">Memuat...</span>
+          </div>
         </div>
       </section>
 
-      <!-- 4C. Grid Ikon: Item, Koin & Joki -->
+      <!-- 4C. Rak 3: Item -->
       <section id="katalog-item" class="catalog-section" aria-labelledby="heading-item">
         <div class="section-header">
           <div class="section-title-group">
-            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">category</span>
-            <h2 id="heading-item" class="section-title">Item, Koin &amp; Joki</h2>
+            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">inventory_2</span>
+            <h2 id="heading-item" class="section-title">Item</h2>
           </div>
           <a href="#katalog-item" class="see-all-link">
             <span>Lihat Semua</span>
@@ -170,10 +170,52 @@
         </div>
 
         <div id="grid-item" class="grid-4">
-          <a href="#katalog-item" class="poster-slot-item">
-            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">add_photo_alternate</span></span>
-            <span class="poster-slot-label">Belum ada item</span>
+          <div class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
+            <span class="poster-slot-label">Memuat...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4D. Rak 4: Koin -->
+      <section id="katalog-koin" class="catalog-section" aria-labelledby="heading-koin">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">monetization_on</span>
+            <h2 id="heading-koin" class="section-title">Koin</h2>
+          </div>
+          <a href="#katalog-koin" class="see-all-link">
+            <span>Lihat Semua</span>
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
           </a>
+        </div>
+
+        <div id="grid-koin" class="grid-4">
+          <div class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
+            <span class="poster-slot-label">Memuat...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4E. Rak 5: Joki -->
+      <section id="katalog-joki" class="catalog-section" aria-labelledby="heading-joki">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">military_tech</span>
+            <h2 id="heading-joki" class="section-title">Joki</h2>
+          </div>
+          <a href="#katalog-joki" class="see-all-link">
+            <span>Lihat Semua</span>
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <div id="grid-joki" class="grid-4">
+          <div class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
+            <span class="poster-slot-label">Memuat...</span>
+          </div>
         </div>
       </section>
 
@@ -291,8 +333,16 @@
           <span>Gift Card &amp; Voucher</span>
         </a>
         <a href="#katalog-item" class="drawer-link">
-          <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">category</span>
-          <span>Item, Koin &amp; Joki</span>
+          <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">inventory_2</span>
+          <span>Item</span>
+        </a>
+        <a href="#katalog-koin" class="drawer-link">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">monetization_on</span>
+          <span>Koin</span>
+        </a>
+        <a href="#katalog-joki" class="drawer-link">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">military_tech</span>
+          <span>Joki</span>
         </a>
         <a href="status.html" class="drawer-link">
           <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">receipt_long</span>
@@ -343,7 +393,6 @@
   (async function initBerandaDynamic() {
     const sb = window.GameIDApi && window.GameIDApi.client;
 
-    // 1. Cek Status Login Akun di Header & Menu Samping
     if (sb) {
       try {
         const { data: sessionData } = await sb.auth.getSession();
@@ -363,7 +412,6 @@
       } catch (err) {}
     }
 
-    // 2. Aktifkan Kolom Pencarian Game, Voucher & Item di Beranda
     const searchForm = document.querySelector('.search-form');
     const searchInput = document.getElementById('marketplace-search');
 
@@ -433,9 +481,8 @@
       `;
     }
 
-    // 3. Muat Layanan & Produk lalu Kelompokkan Berdasarkan Kategori Produk
     const [{ data: games }, { data: products }] = await Promise.all([
-      sb.from('games').select('id, name, slug, banner_url').order('name', { ascending: true }),
+      sb.from('games').select('id, name, slug, category, banner_url').order('name', { ascending: true }),
       sb.from('products').select('id, game_id, name, category, price, is_active').eq('is_active', true).order('price', { ascending: true })
     ]);
 
@@ -443,80 +490,70 @@
     const allProducts = products || [];
     const gameMap = new Map(allGames.map(g => [String(g.id), g]));
 
-    // A. Bagian Top Up Game: game yang punya item 'top-up' atau game yang belum punya item apa pun
-    const topupGameIds = new Set(
-      allProducts.filter(p => !p.category || p.category === 'top-up').map(p => String(p.game_id))
-    );
-    const gamesWithAnyProduct = new Set(allProducts.map(p => String(p.game_id)));
+    function renderCategoryShelf(catKey, gridElementId, fallbackIcon, emptyMessage) {
+      const gridEl = document.getElementById(gridElementId);
+      if (!gridEl) return;
 
-    const topupGames = allGames.filter(g => {
-      const gid = String(g.id);
-      return topupGameIds.has(gid) || !gamesWithAnyProduct.has(gid);
-    });
+      const cards = [];
+      const gamesWithDedicatedItems = new Set();
 
-    const gridTopup = document.getElementById('grid-topup');
-    if (gridTopup) {
-      gridTopup.innerHTML = topupGames.length > 0
-        ? topupGames.map(g => renderSlotCard(
-            'game.html?slug=' + encodeURIComponent(g.slug),
-            g.name,
-            g.banner_url,
-            'sports_esports'
-          )).join('')
-        : `<p style="grid-column:1/-1;font-size:13px;color:var(--on-surface-variant);">Belum ada layanan top up aktif.</p>`;
-    }
+      // Untuk kategori item, koin, dan joki: tampilkan item spesifik jika ada di dalam game kategori lain
+      if (catKey === 'item' || catKey === 'koin' || catKey === 'joki') {
+        allProducts.filter(p => p.category === catKey).forEach(p => {
+          const g = gameMap.get(String(p.game_id)) || {};
+          if (g.category === catKey) return; // Akan ditampilkan sebagai kartu layanan utama di bawah
+          gamesWithDedicatedItems.add(String(p.game_id));
+          const slug = g.slug || '';
+          const href = slug
+            ? `game.html?slug=${encodeURIComponent(slug)}&cat=${encodeURIComponent(catKey)}&product=${encodeURIComponent(p.id)}`
+            : `#katalog-${catKey}`;
+          cards.push(renderSlotCard(href, p.name, g.banner_url, fallbackIcon));
+        });
+      }
 
-    // B. Bagian Gift Card & Voucher: produk berkategori 'voucher' (dikelompokkan per layanan atau tampilkan itemnya)
-    const voucherProducts = allProducts.filter(p => p.category === 'voucher');
-    const gridVoucher = document.getElementById('grid-voucher');
-    if (gridVoucher) {
-      if (voucherProducts.length > 0) {
-        const seenVoucherGames = new Set();
-        const voucherCards = [];
-        voucherProducts.forEach(p => {
+      // Tampilkan semua layanan utama yang memiliki kategori ini
+      allGames.filter(g => (g.category || 'top-up') === catKey).forEach(g => {
+        cards.push(renderSlotCard(
+          `game.html?slug=${encodeURIComponent(g.slug)}&cat=${encodeURIComponent(catKey)}`,
+          g.name,
+          g.banner_url,
+          fallbackIcon
+        ));
+      });
+
+      // Untuk voucher: juga sertakan layanan yang punya produk berkategori voucher
+      if (catKey === 'voucher') {
+        const addedIds = new Set(allGames.filter(g => g.category === 'voucher').map(g => String(g.id)));
+        allProducts.filter(p => p.category === 'voucher').forEach(p => {
           const g = gameMap.get(String(p.game_id));
-          if (!g) return;
-          // Jika nama layanan berbeda dari nama item (misal layanan "Steam Wallet", item "IDR 60.000"), kelompokkan per layanan; jika tidak, tampilkan nama item
-          const key = String(g.id);
-          if (!seenVoucherGames.has(key)) {
-            seenVoucherGames.add(key);
-            voucherCards.push(renderSlotCard(
-              'game.html?slug=' + encodeURIComponent(g.slug) + '&cat=voucher',
+          if (g && !addedIds.has(String(g.id))) {
+            addedIds.add(String(g.id));
+            cards.push(renderSlotCard(
+              `game.html?slug=${encodeURIComponent(g.slug)}&cat=voucher`,
               g.name,
               g.banner_url,
-              'redeem'
+              fallbackIcon
             ));
           }
         });
-        gridVoucher.innerHTML = voucherCards.join('');
-      } else {
-        gridVoucher.innerHTML = `<p style="grid-column:1/-1;font-size:13px;color:var(--on-surface-variant);">Belum ada Gift Card &amp; Voucher tersedia.</p>`;
       }
+
+      gridEl.innerHTML = cards.length > 0
+        ? cards.join('')
+        : `<p style="grid-column:1/-1;font-size:13px;color:var(--on-surface-variant);">${emptyMessage}</p>`;
     }
 
-    // C. Bagian Item, Koin & Joki: tampilkan langsung item berkategori 'item-joki' (misal: Skin MLBB, Joki Rank)
-    const itemProducts = allProducts.filter(p => p.category === 'item-joki');
-    const gridItem = document.getElementById('grid-item');
-    if (gridItem) {
-      if (itemProducts.length > 0) {
-        gridItem.innerHTML = itemProducts.map(p => {
-          const g = gameMap.get(String(p.game_id)) || {};
-          const slug = g.slug || '';
-          const href = slug
-            ? `game.html?slug=${encodeURIComponent(slug)}&cat=item-joki&product=${encodeURIComponent(p.id)}`
-            : '#katalog-item';
-          return renderSlotCard(href, p.name, g.banner_url, 'inventory_2');
-        }).join('');
-      } else {
-        gridItem.innerHTML = `<p style="grid-column:1/-1;font-size:13px;color:var(--on-surface-variant);">Belum ada Item, Koin &amp; Joki tersedia.</p>`;
-      }
-    }
+    renderCategoryShelf('top-up', 'grid-topup', 'sports_esports', 'Belum ada layanan Top Up Game aktif.');
+    renderCategoryShelf('voucher', 'grid-voucher', 'redeem', 'Belum ada Gift Card &amp; Voucher tersedia.');
+    renderCategoryShelf('item', 'grid-item', 'inventory_2', 'Belum ada Item tersedia.');
+    renderCategoryShelf('koin', 'grid-koin', 'monetization_on', 'Belum ada Koin tersedia.');
+    renderCategoryShelf('joki', 'grid-joki', 'military_tech', 'Belum ada layanan Joki tersedia.');
 
     if (searchInput && searchInput.value.trim()) {
       filterBerandaItems(searchInput.value);
     }
 
-    // 4. Muat Banner Utama Beranda (Hero Carousel) dari tabel banners
+    // Banner Utama Beranda
     const heroCarousel = document.querySelector('.hero-carousel');
     if (heroCarousel) {
       const { data: banners } = await sb
