@@ -1,17 +1,15 @@
 (function () {
   const sb = window.GameIDApi && (window.GameIDApi.client || window.GameIDApi.supabase);
 
-  // 1. Pastikan tema selalu terang
   document.documentElement.removeAttribute('data-theme');
-  try {
-    localStorage.removeItem('gameid_theme');
-  } catch (e) {}
+  try { localStorage.removeItem('gameid_theme'); } catch (e) {}
 
-  // 2. Helper UI & Proteksi Admin
   const CATEGORY_LABELS = {
     'top-up': 'Top Up Game',
     'voucher': 'Gift Card & Voucher',
-    'item-joki': 'Item, Koin & Joki'
+    'item': 'Item',
+    'koin': 'Koin',
+    'joki': 'Joki'
   };
 
   function getCategoryLabel(cat) {
@@ -123,7 +121,7 @@
   }
 
   // =========================================================
-  // 3. BANNER PROMO UTAMA (HERO SLIDER ATAS)
+  // BANNER PROMO UTAMA
   // =========================================================
   let promoTableName = 'banners';
   let heroBannersList = [];
@@ -214,7 +212,6 @@
     }).join('');
   }
 
-  // Modal & Upload Handler untuk Banner Utama
   let heroMode = 'upload';
   let selectedHeroFile = null;
   let existingHeroUrl = '';
@@ -370,7 +367,6 @@
     }
   });
 
-  // Event delegation untuk aksi kartu Banner Utama
   document.querySelector('.main-content').addEventListener('click', async function (e) {
     const editHeroBtn = e.target.closest('[data-edit-hero]');
     if (editHeroBtn) {
@@ -404,7 +400,7 @@
   });
 
   // =========================================================
-  // 4. BAGIAN POSTER & LAYANAN GAME / KATEGORI
+  // LAYANAN & 5 KATEGORI
   // =========================================================
   let posterMode = 'upload';
   let selectedPosterFile = null;
@@ -481,6 +477,17 @@
   let gamesList = [];
   let selectedGameId = null;
   let productsList = [];
+  let activeCategoryFilter = 'all';
+
+  document.querySelectorAll('[data-filter-cat]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeCategoryFilter = btn.getAttribute('data-filter-cat') || 'all';
+      document.querySelectorAll('[data-filter-cat]').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      renderGames();
+    });
+  });
 
   async function loadGames() {
     const { data, error } = await sb.from('games').select('*').order('name', { ascending: true });
@@ -491,7 +498,7 @@
     gamesList = data || [];
     document.getElementById('games-count-label').textContent = gamesList.length + ' layanan';
 
-    if (gamesList.length > 0 && !gamesList.some(g => g.id === selectedGameId)) {
+    if (gamesList.length > 0 && !gamesList.some(g => String(g.id) === String(selectedGameId))) {
       selectedGameId = gamesList[0].id;
     } else if (gamesList.length === 0) {
       selectedGameId = null;
@@ -505,21 +512,24 @@
     const listEl = document.getElementById('game-list');
     const addProdBtn = document.getElementById('open-product-modal-btn');
 
-    if (gamesList.length === 0) {
+    const filteredGames = activeCategoryFilter === 'all'
+      ? gamesList
+      : gamesList.filter(g => (g.category || 'top-up') === activeCategoryFilter);
+
+    if (filteredGames.length === 0) {
       listEl.innerHTML = `
         <div class="empty-state">
           <span class="material-symbols-outlined empty-icon" aria-hidden="true">sports_esports</span>
-          <p class="body-md">Belum ada layanan. Klik "Tambah Layanan" di atas untuk memulai.</p>
+          <p class="body-md">Belum ada layanan pada kategori ini. Klik "Tambah Layanan" untuk membuat baru.</p>
         </div>
       `;
-      addProdBtn.disabled = true;
-      document.getElementById('selected-game-subtitle').textContent = 'Tambahkan layanan terlebih dahulu';
+      addProdBtn.disabled = gamesList.length === 0;
       return;
     }
 
     addProdBtn.disabled = false;
-    listEl.innerHTML = gamesList.map(function (g) {
-      const isSelected = g.id === selectedGameId;
+    listEl.innerHTML = filteredGames.map(function (g) {
+      const isSelected = String(g.id) === String(selectedGameId);
       const thumbHtml = g.banner_url
         ? `<img src="${g.banner_url}" alt="${g.name}">`
         : '<span class="material-symbols-outlined">sports_esports</span>';
@@ -530,11 +540,11 @@
             <div class="game-thumb">${thumbHtml}</div>
             <div class="game-text">
               <span class="item-title">${g.name}</span>
-              <span class="body-sm">${getCategoryLabel(g.category)} • ${g.requires_zone === false ? 'Tanpa Zone' : 'ID + Zone'}</span>
+              <span class="body-sm"><strong>${getCategoryLabel(g.category)}</strong> • ${g.requires_zone === false ? 'Tanpa Zone' : 'ID + Zone'}</span>
             </div>
           </div>
           <div class="item-actions">
-            <button type="button" class="mini-btn" data-edit-game="${g.id}" title="Edit Layanan" aria-label="Edit ${g.name}">
+            <button type="button" class="mini-btn" data-edit-game="${g.id}" title="Edit Layanan & Kategori" aria-label="Edit ${g.name}">
               <span class="material-symbols-outlined icon-sm">edit</span>
             </button>
             <button type="button" class="mini-btn danger" data-delete-game="${g.id}" title="Hapus Layanan" aria-label="Hapus ${g.name}">
@@ -560,8 +570,8 @@
       return;
     }
 
-    const activeGame = gamesList.find(g => g.id === selectedGameId);
-    subEl.textContent = 'Layanan terpilih: ' + (activeGame ? activeGame.name + ' (' + getCategoryLabel(activeGame.category) + ')' : '-');
+    const activeGame = gamesList.find(g => String(g.id) === String(selectedGameId));
+    subEl.textContent = 'Layanan: ' + (activeGame ? activeGame.name + ' [' + getCategoryLabel(activeGame.category) + ']' : '-');
 
     const { data, error } = await sb
       .from('products')
@@ -570,7 +580,7 @@
       .order('price', { ascending: true });
 
     if (error) {
-      showStatus('error', 'error', 'Gagal memuat nominal: ' + error.message);
+      showStatus('error', 'error', 'Gagal memuat item/nominal: ' + error.message);
       return;
     }
 
@@ -579,7 +589,7 @@
       prodEl.innerHTML = `
         <div class="empty-state">
           <span class="material-symbols-outlined empty-icon" aria-hidden="true">sell</span>
-          <p class="body-md">Belum ada nominal harga untuk layanan ini. Klik "+ Nominal" untuk menambah.</p>
+          <p class="body-md">Belum ada item/nominal harga untuk layanan ini. Klik "Tambah Item" untuk menambah.</p>
         </div>
       `;
       return;
@@ -591,6 +601,7 @@
         <div class="product-item">
           <div class="product-meta">
             <span class="item-title">${p.name}</span>
+            <span class="body-sm">${getCategoryLabel(p.category)}</span>
             <span class="product-price tabular-nums">${formatRupiah(p.price)}</span>
             <span class="stock-badge ${active ? 'active' : 'inactive'}">${active ? 'Tersedia' : 'Kosong / Nonaktif'}</span>
           </div>
@@ -598,10 +609,10 @@
             <button type="button" class="mini-btn" data-toggle-prod="${p.id}" title="Ubah Status Stok">
               <span class="material-symbols-outlined icon-sm">${active ? 'visibility' : 'visibility_off'}</span>
             </button>
-            <button type="button" class="mini-btn" data-edit-prod="${p.id}" title="Edit Nominal">
+            <button type="button" class="mini-btn" data-edit-prod="${p.id}" title="Edit Item & Kategori">
               <span class="material-symbols-outlined icon-sm">edit</span>
             </button>
-            <button type="button" class="mini-btn danger" data-delete-prod="${p.id}" title="Hapus Nominal">
+            <button type="button" class="mini-btn danger" data-delete-prod="${p.id}" title="Hapus Item">
               <span class="material-symbols-outlined icon-sm">delete</span>
             </button>
           </div>
@@ -610,14 +621,14 @@
     }).join('');
   }
 
-  // Modal & Form Simpan Layanan / Game
+  // Modal & Form Simpan Layanan
   const gameModal = document.getElementById('game-modal');
   const gameForm = document.getElementById('game-form');
-  const categorySelect = document.getElementById('game-category-input');
+  const gameCategoryInput = document.getElementById('game-category-input');
 
-  categorySelect.addEventListener('change', function () {
+  gameCategoryInput.addEventListener('change', function () {
     const zoneCb = document.getElementById('game-zone-checkbox');
-    if (categorySelect.value === 'voucher') {
+    if (gameCategoryInput.value === 'voucher') {
       zoneCb.checked = false;
     }
   });
@@ -626,13 +637,13 @@
     document.getElementById('game-modal-title').textContent = 'Tambah Layanan';
     document.getElementById('edit-game-id').value = '';
     gameForm.reset();
-    categorySelect.value = 'top-up';
+    gameCategoryInput.value = activeCategoryFilter !== 'all' ? activeCategoryFilter : 'top-up';
     selectedPosterFile = null;
     existingPosterUrl = '';
     uploadFileLabel.textContent = 'Pilih gambar dari perangkat (JPG/PNG/WEBP)';
     setPosterPreview('');
     switchPosterMode('upload');
-    document.getElementById('game-zone-checkbox').checked = true;
+    document.getElementById('game-zone-checkbox').checked = gameCategoryInput.value !== 'voucher';
     gameModal.classList.add('open');
   });
 
@@ -643,7 +654,7 @@
   gameForm.addEventListener('submit', async function (e) {
     e.preventDefault();
     const editId = document.getElementById('edit-game-id').value;
-    const categoryVal = categorySelect.value || 'top-up';
+    const categoryVal = gameCategoryInput.value || 'top-up';
     const nameVal = document.getElementById('game-name-input').value.trim();
     const slugVal = makeSlug(document.getElementById('game-slug-input').value.trim() || nameVal);
     const descVal = document.getElementById('game-desc-input').value.trim();
@@ -668,8 +679,19 @@
       return;
     }
 
+    if (editId) {
+      const oldGame = gamesList.find(item => String(item.id) === String(editId));
+      const oldCat = (oldGame && oldGame.category) || 'top-up';
+      if (oldCat !== categoryVal) {
+        await sb.from('products')
+          .update({ category: categoryVal })
+          .eq('game_id', editId)
+          .eq('category', oldCat);
+      }
+    }
+
     gameModal.classList.remove('open');
-    showStatus('success', 'check_circle', 'Data layanan berhasil disimpan.');
+    showStatus('success', 'check_circle', 'Layanan & kategori berhasil disimpan.');
     await loadGames();
   });
 
@@ -682,9 +704,9 @@
       e.stopPropagation();
       const g = gamesList.find(item => String(item.id) === editBtn.getAttribute('data-edit-game'));
       if (!g) return;
-      document.getElementById('game-modal-title').textContent = 'Edit Layanan';
+      document.getElementById('game-modal-title').textContent = 'Edit Layanan & Kategori';
       document.getElementById('edit-game-id').value = g.id;
-      categorySelect.value = g.category || 'top-up';
+      gameCategoryInput.value = g.category || 'top-up';
       document.getElementById('game-name-input').value = g.name || '';
       document.getElementById('game-slug-input').value = g.slug || '';
       document.getElementById('game-banner-input').value = g.banner_url || '';
@@ -703,7 +725,7 @@
     if (delBtn) {
       e.stopPropagation();
       const id = delBtn.getAttribute('data-delete-game');
-      if (!confirm('Hapus layanan ini beserta seluruh nominal harganya?')) return;
+      if (!confirm('Hapus layanan ini beserta seluruh item/nominal harganya?')) return;
       await sb.from('products').delete().eq('game_id', id);
       const { error } = await sb.from('games').delete().eq('id', id);
       if (error) {
@@ -716,23 +738,26 @@
     }
 
     if (card) {
-      selectedGameId = Number(card.getAttribute('data-select-game')) || card.getAttribute('data-select-game');
+      selectedGameId = card.getAttribute('data-select-game');
       renderGames();
       await loadProductsForSelectedGame();
     }
   });
 
   // =========================================================
-  // 5. MODAL & FORM SIMPAN NOMINAL PRODUK
+  // MODAL & FORM SIMPAN ITEM / NOMINAL
   // =========================================================
   const productModal = document.getElementById('product-modal');
   const productForm = document.getElementById('product-form');
+  const productCategoryInput = document.getElementById('product-category-input');
 
   document.getElementById('open-product-modal-btn').addEventListener('click', function () {
     if (!selectedGameId) return;
-    document.getElementById('product-modal-title').textContent = 'Tambah Nominal Item';
+    const activeGame = gamesList.find(g => String(g.id) === String(selectedGameId));
+    document.getElementById('product-modal-title').textContent = 'Tambah Item / Nominal';
     document.getElementById('edit-product-id').value = '';
     productForm.reset();
+    productCategoryInput.value = (activeGame && activeGame.category) || 'top-up';
     document.getElementById('product-active-checkbox').checked = true;
     productModal.classList.add('open');
   });
@@ -748,6 +773,7 @@
     const editId = document.getElementById('edit-product-id').value;
     const payload = {
       game_id: selectedGameId,
+      category: productCategoryInput.value || 'top-up',
       name: document.getElementById('product-name-input').value.trim(),
       price: Number(document.getElementById('product-price-input').value),
       is_active: document.getElementById('product-active-checkbox').checked
@@ -758,12 +784,12 @@
       : await sb.from('products').insert([payload]);
 
     if (res.error) {
-      showStatus('error', 'error', 'Gagal menyimpan nominal: ' + res.error.message);
+      showStatus('error', 'error', 'Gagal menyimpan item: ' + res.error.message);
       return;
     }
 
     productModal.classList.remove('open');
-    showStatus('success', 'check_circle', 'Nominal item berhasil disimpan.');
+    showStatus('success', 'check_circle', 'Item / nominal berhasil disimpan.');
     await loadProductsForSelectedGame();
   });
 
@@ -783,8 +809,9 @@
     if (editBtn) {
       const p = productsList.find(item => String(item.id) === editBtn.getAttribute('data-edit-prod'));
       if (!p) return;
-      document.getElementById('product-modal-title').textContent = 'Edit Nominal Item';
+      document.getElementById('product-modal-title').textContent = 'Edit Item / Nominal';
       document.getElementById('edit-product-id').value = p.id;
+      productCategoryInput.value = p.category || 'top-up';
       document.getElementById('product-name-input').value = p.name || '';
       document.getElementById('product-price-input').value = p.price || 0;
       document.getElementById('product-active-checkbox').checked = p.is_active !== false;
@@ -794,18 +821,17 @@
 
     if (delBtn) {
       const id = delBtn.getAttribute('data-delete-prod');
-      if (!confirm('Hapus nominal item ini?')) return;
+      if (!confirm('Hapus item / nominal ini?')) return;
       const { error } = await sb.from('products').delete().eq('id', id);
       if (error) {
-        showStatus('error', 'error', 'Gagal menghapus nominal: ' + error.message);
+        showStatus('error', 'error', 'Gagal menghapus item: ' + error.message);
         return;
       }
-      showStatus('success', 'check_circle', 'Nominal berhasil dihapus.');
+      showStatus('success', 'check_circle', 'Item berhasil dihapus.');
       await loadProductsForSelectedGame();
     }
   });
 
-  // Inisialisasi
   (async function init() {
     const adminUser = await guardAdmin();
     if (!adminUser) return;
