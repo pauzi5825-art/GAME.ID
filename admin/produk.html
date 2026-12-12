@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Kelola Produk &amp; Promo — GAME.ID</title>
+  <title>Kelola Produk &amp; Banner — GAME.ID</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link rel="stylesheet" href="../css/admin-produk.css">
@@ -28,17 +28,13 @@
     <main class="main-content">
       <div class="page-intro">
         <div>
-          <h1 class="headline-md">Kelola Produk &amp; Promo</h1>
-          <p class="body-sm">Atur banner promo utama, event promo tematik, layanan game, dan harga item</p>
+          <h1 class="headline-md">Kelola Produk &amp; Banner</h1>
+          <p class="body-sm">Atur banner promo utama, layanan game, dan harga item</p>
         </div>
         <div class="intro-actions">
           <button type="button" id="open-hero-modal-btn" class="btn-theme-outline">
             <span class="material-symbols-outlined icon-sm" aria-hidden="true">panorama</span>
             <span>Banner Utama</span>
-          </button>
-          <button type="button" id="open-thematic-modal-btn" class="btn-theme-outline">
-            <span class="material-symbols-outlined icon-sm" aria-hidden="true">timer</span>
-            <span>Promo Tematik</span>
           </button>
           <button type="button" id="open-game-modal-btn" class="quick-add-btn">
             <span class="material-symbols-outlined icon-sm" aria-hidden="true">add</span>
@@ -76,30 +72,7 @@
       </section>
 
       <!-- =========================================================
-           BAGIAN 2: PROMO TEMATIK & WAKTU PROMO HABIS (COUNTDOWN)
-           ========================================================= -->
-      <section class="section-card" aria-labelledby="thematic-heading">
-        <div class="section-header">
-          <div>
-            <h2 id="thematic-heading" class="title-md">Promo Tematik &amp; Waktu Promo Habis</h2>
-            <p class="body-sm">Atur event tematik (misal: Bundling Arena &amp; RPG), banner latar, dan hitung mundur berakhir</p>
-          </div>
-          <button type="button" id="inline-add-thematic-btn" class="btn-theme-primary sm">
-            <span class="material-symbols-outlined icon-sm" aria-hidden="true">event_available</span>
-            <span>Atur Promo Tematik</span>
-          </button>
-        </div>
-
-        <div id="thematic-list" class="banner-list">
-          <div class="empty-state">
-            <span class="material-symbols-outlined empty-icon" aria-hidden="true">timer</span>
-            <p class="body-md">Memuat data promo tematik...</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           BAGIAN 3: DAFTAR LAYANAN GAME
+           BAGIAN 2: DAFTAR LAYANAN GAME
            ========================================================= -->
       <section class="section-card" aria-labelledby="games-heading">
         <div class="section-header">
@@ -116,7 +89,7 @@
       </section>
 
       <!-- =========================================================
-           BAGIAN 4: DAFTAR NOMINAL / PAKET ITEM PER GAME
+           BAGIAN 3: DAFTAR NOMINAL / PAKET ITEM PER GAME
            ========================================================= -->
       <section class="section-card" aria-labelledby="nominals-heading">
         <div class="section-header">
@@ -232,94 +205,7 @@
   </div>
 
   <!-- =========================================================
-       MODAL 2: EDIT PROMO TEMATIK & WAKTU PROMO HABIS
-       ========================================================= -->
-  <div id="thematic-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="thematic-modal-title">
-    <form id="thematic-form" class="modal-card">
-      <h2 id="thematic-modal-title" class="title-md">Atur Promo Tematik &amp; Waktu Habis</h2>
-      <input type="hidden" id="edit-thematic-id">
-
-      <div class="field-group">
-        <div class="label-between">
-          <span class="field-label">Banner Latar Promo Tematik</span>
-          <div class="source-tabs" role="tablist">
-            <button type="button" class="source-tab active" data-thematic-mode="upload">Upload File</button>
-            <button type="button" class="source-tab" data-thematic-mode="url">Link URL</button>
-          </div>
-        </div>
-
-        <div id="thematic-upload-panel" class="upload-box">
-          <input type="file" id="thematic-banner-file" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
-          <label for="thematic-banner-file" class="upload-trigger">
-            <span class="material-symbols-outlined icon-md" aria-hidden="true">wallpaper</span>
-            <span id="thematic-upload-label">Upload gambar latar promo tematik (Opsional)</span>
-          </label>
-        </div>
-
-        <div id="thematic-url-panel" class="url-panel hidden">
-          <input type="url" id="thematic-banner-url-input" class="field-input" placeholder="https://contoh.com/bg-tematik.jpg">
-        </div>
-
-        <div id="thematic-preview-box" class="banner-preview-box hidden">
-          <img id="thematic-preview-img" src="" alt="Pratinjau latar promo tematik">
-          <button type="button" id="clear-thematic-btn" class="clear-poster-btn" title="Hapus gambar">
-            <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
-          </button>
-        </div>
-      </div>
-
-      <label class="field-group">
-        <span class="field-label">Judul Event Promo Tematik *</span>
-        <input type="text" id="thematic-title-input" class="field-input" placeholder="Contoh: Bundling Arena & RPG" required>
-      </label>
-
-      <div class="field-group">
-        <span class="field-label">Label Lencana Tema</span>
-        <div class="preset-chips">
-          <button type="button" class="preset-chip" data-theme-val="Promo Tematik">Promo Tematik</button>
-          <button type="button" class="preset-chip" data-theme-val="Flash Sale">Flash Sale</button>
-          <button type="button" class="preset-chip" data-theme-val="Event Weekend">Event Weekend</button>
-          <button type="button" class="preset-chip" data-theme-val="Special Bundling">Special Bundling</button>
-        </div>
-        <input type="text" id="thematic-badge-input" class="field-input" placeholder="Promo Tematik">
-      </div>
-
-      <!-- Pengaturan Waktu Promo Habis -->
-      <div class="field-row-2">
-        <label class="field-group">
-          <span class="field-label">Waktu Promo Habis (Countdown) *</span>
-          <input type="datetime-local" id="thematic-expires-input" class="field-input tabular-nums" required>
-        </label>
-
-        <div class="field-group">
-          <span class="field-label">Set Durasi Cepat</span>
-          <div class="preset-chips">
-            <button type="button" class="preset-chip" data-duration-hours="6">+6 Jam</button>
-            <button type="button" class="preset-chip" data-duration-hours="24">+24 Jam</button>
-            <button type="button" class="preset-chip" data-duration-hours="72">+3 Hari</button>
-          </div>
-        </div>
-      </div>
-
-      <label class="field-group">
-        <span class="field-label">Deskripsi Singkat Event (Opsional)</span>
-        <input type="text" id="thematic-desc-input" class="field-input" placeholder="Paket hemat terbatas sebelum waktu promo habis.">
-      </label>
-
-      <label class="checkbox-row">
-        <input type="checkbox" id="thematic-active-checkbox" checked>
-        <span>Tampilkan blok Promo Tematik di halaman depan</span>
-      </label>
-
-      <div class="modal-actions">
-        <button type="button" id="close-thematic-modal" class="btn-secondary">Batal</button>
-        <button type="submit" id="save-thematic-btn" class="btn-primary">Simpan Promo Tematik</button>
-      </div>
-    </form>
-  </div>
-
-  <!-- =========================================================
-       MODAL 3: TAMBAH / EDIT GAME
+       MODAL 2: TAMBAH / EDIT GAME
        ========================================================= -->
   <div id="game-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="game-modal-title">
     <form id="game-form" class="modal-card">
@@ -383,7 +269,7 @@
   </div>
 
   <!-- =========================================================
-       MODAL 4: TAMBAH / EDIT NOMINAL PRODUK
+       MODAL 3: TAMBAH / EDIT NOMINAL PRODUK
        ========================================================= -->
   <div id="product-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
     <form id="product-form" class="modal-card">
