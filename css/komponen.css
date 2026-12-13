@@ -121,8 +121,10 @@
   background-color: var(--secondary);
 }
 
-.hero-carousel:has(.hero-card:nth-child(2)) .hero-card {
-  min-width: 90%;
+@media (max-width: 767px) {
+  .hero-carousel:has(.hero-card:nth-child(2)) .hero-card {
+    min-width: 90%;
+  }
 }
 
 .hero-bg-img {
@@ -841,8 +843,15 @@
 
   .hero-card {
     min-width: calc(50% - (var(--gutter-lg) / 2));
-    aspect-ratio: 16 / 8;
-    max-height: 250px;
+    width: calc(50% - (var(--gutter-lg) / 2));
+    aspect-ratio: 16 / 7;
+    max-height: 260px;
+  }
+
+  .hero-carousel:has(.hero-card:only-child) .hero-card {
+    min-width: 100%;
+    width: 100%;
+    max-height: 300px;
   }
 
   .hero-overlay {
