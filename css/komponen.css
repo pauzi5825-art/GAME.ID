@@ -111,13 +111,36 @@
 
 .hero-card {
   position: relative;
-  min-width: 90%;
-  aspect-ratio: 16 / 9;
+  min-width: 100%;
+  aspect-ratio: 16 / 7;
+  max-height: 175px;
   flex-shrink: 0;
   scroll-snap-align: center;
   border-radius: var(--radius-md);
   overflow: hidden;
   background-color: var(--secondary);
+}
+
+.hero-carousel:has(.hero-card:nth-child(2)) .hero-card {
+  min-width: 90%;
+}
+
+.hero-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  display: block;
+}
+
+.hero-gradient-mask {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(11, 42, 91, 0.1) 30%, rgba(11, 42, 91, 0.9) 100%);
+  z-index: 1;
+  pointer-events: none;
 }
 
 .hero-placeholder {
@@ -144,12 +167,23 @@
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(11, 42, 91, 0.95), rgba(11, 42, 91, 0.45), transparent);
+  z-index: 2;
+  background: linear-gradient(to top, rgba(11, 42, 91, 0.92), rgba(11, 42, 91, 0.35), transparent);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: var(--gutter-lg);
-  gap: var(--gutter-xs);
+  padding: 12px 14px;
+  gap: 4px;
+}
+
+.hero-overlay-right {
+  background: none;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.hero-overlay-right .badge-primary {
+  align-self: flex-end;
 }
 
 .badge-primary {
@@ -159,22 +193,23 @@
   border-radius: var(--radius-full);
   background-color: var(--primary);
   color: var(--on-primary);
-  padding: 4px 10px;
-  font-size: 11px;
+  padding: 3px 9px;
+  font-size: 10px;
   font-weight: 500;
   line-height: 14px;
 }
 
 .hero-title {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 700;
-  line-height: 28px;
+  line-height: 22px;
   letter-spacing: -0.2px;
   color: var(--on-secondary);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
 }
 
 .hero-cta-wrap {
-  padding-top: var(--gutter-xs);
+  padding-top: 2px;
 }
 
 .hero-cta {
@@ -184,10 +219,10 @@
   border-radius: var(--radius-md);
   background-color: var(--surface);
   color: var(--secondary);
-  padding: var(--gutter-sm) var(--gutter-md);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
   transition: background-color var(--transition-fast);
 }
 .hero-cta:hover {
@@ -236,7 +271,8 @@
 .category-strip {
   display: flex;
   align-items: flex-start;
-  gap: var(--gutter-md);
+  justify-content: space-between;
+  gap: var(--gutter-sm);
   overflow-x: auto;
   padding-bottom: var(--gutter-xs);
 }
@@ -247,7 +283,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--gutter-xs);
-  min-width: 64px;
+  min-width: 58px;
   flex-shrink: 0;
 }
 
@@ -806,11 +842,27 @@
   .hero-card {
     min-width: calc(50% - (var(--gutter-lg) / 2));
     aspect-ratio: 16 / 8;
+    max-height: 250px;
+  }
+
+  .hero-overlay {
+    padding: var(--gutter-lg);
+    gap: var(--gutter-xs);
+  }
+
+  .badge-primary {
+    padding: 4px 10px;
+    font-size: 11px;
   }
 
   .hero-title {
-    font-size: 24px;
-    line-height: 32px;
+    font-size: 22px;
+    line-height: 30px;
+  }
+
+  .hero-cta {
+    padding: var(--gutter-sm) var(--gutter-md);
+    font-size: 12px;
   }
 
   .trust-bar {
