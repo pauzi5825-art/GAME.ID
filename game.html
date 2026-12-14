@@ -75,49 +75,11 @@
         </div>
       </section>
 
-      <!-- 3. Pilih Pembayaran (E-Wallet & QRIS) -->
+      <!-- 3. Pilih Pembayaran (Dimuat Dinamis dari Supabase payment_methods) -->
       <section class="card" aria-labelledby="step3-title">
         <h2 id="step3-title" class="step-title">3. Pilih Pembayaran</h2>
         <div class="wallet-list" id="wallet-list">
-          <button type="button" class="wallet-item selected" data-wallet="QRIS">
-            <span class="wallet-left">
-              <span class="material-symbols-outlined icon-wallet" aria-hidden="true">qr_code_2</span>
-              <span>QRIS (Semua E-Wallet &amp; Bank)</span>
-            </span>
-            <span class="nominal-price tabular-nums">Rp 0</span>
-          </button>
-
-          <button type="button" class="wallet-item" data-wallet="DANA">
-            <span class="wallet-left">
-              <span class="material-symbols-outlined icon-wallet" aria-hidden="true">account_balance_wallet</span>
-              <span>DANA</span>
-            </span>
-            <span class="nominal-price tabular-nums">Rp 0</span>
-          </button>
-
-          <button type="button" class="wallet-item" data-wallet="GoPay">
-            <span class="wallet-left">
-              <span class="material-symbols-outlined icon-wallet" aria-hidden="true">account_balance_wallet</span>
-              <span>GoPay</span>
-            </span>
-            <span class="nominal-price tabular-nums">Rp 0</span>
-          </button>
-
-          <button type="button" class="wallet-item" data-wallet="OVO">
-            <span class="wallet-left">
-              <span class="material-symbols-outlined icon-wallet" aria-hidden="true">account_balance_wallet</span>
-              <span>OVO</span>
-            </span>
-            <span class="nominal-price tabular-nums">Rp 0</span>
-          </button>
-
-          <button type="button" class="wallet-item" data-wallet="ShopeePay">
-            <span class="wallet-left">
-              <span class="material-symbols-outlined icon-wallet" aria-hidden="true">account_balance_wallet</span>
-              <span>ShopeePay</span>
-            </span>
-            <span class="nominal-price tabular-nums">Rp 0</span>
-          </button>
+          <p class="muted-text">Memuat metode pembayaran...</p>
         </div>
       </section>
 
