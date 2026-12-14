@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tentang Kami — GAME.ID</title>
+  <meta name="description" content="Tentang GAME.ID — Platform top up game, voucher digital, item, koin, dan layanan joki terpercaya di Indonesia dengan pembayaran QRIS dan e-wallet.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0" rel="stylesheet">
+  <link rel="stylesheet" href="css/dasar.css">
+  <link rel="stylesheet" href="css/komponen.css">
+  <style>
+    .about-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-page, #f5f7fb);
+      color: var(--text-main, #0f172a);
+    }
+
+    .about-main {
+      flex: 1;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .about-hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 28px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .about-hero h1 {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 0 0 10px;
+    }
+
+    .about-hero p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.88);
+      margin: 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+    }
+
+    .stat-value {
+      display: block;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary, #1d4ed8);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted, #64748b);
+      font-weight: 500;
+    }
+
+    .info-card {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: 18px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .info-card h2 {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-card h2 .material-symbols-outlined {
+      color: var(--primary, #1d4ed8);
+      font-size: 21px;
+    }
+
+    .info-card p {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text-muted, #475569);
+      margin: 0;
+    }
+
+    .pillar-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .pillar-item {
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pillar-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .pillar-head .material-symbols-outlined {
+      color: var(--primary, #1d4ed8);
+      font-size: 20px;
+    }
+
+    .pillar-item p {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .step-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(29, 78, 216, 0.04);
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--primary, #1d4ed8);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-text strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .step-text span {
+      font-size: 13px;
+      color: var(--text-muted, #64748b);
+      line-height: 1.45;
+      display: block;
+    }
+
+    .cta-box {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: 18px;
+      padding: 20px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .cta-box h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .cta-box p {
+      font-size: 13px;
+      color: var(--text-muted, #64748b);
+      margin: 0;
+    }
+
+    .cta-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cta-btn-primary,
+    .cta-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .cta-btn-primary {
+      background: var(--primary, #1d4ed8);
+      color: #ffffff;
+    }
+
+    .cta-btn-secondary {
+      background: transparent;
+      color: var(--text-main, #0f172a);
+      border: 1px solid var(--border-color, #cbd5e1);
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .pillar-list {
+        grid-template-columns: 1fr;
+      }
+      .about-hero h1 {
+        font-size: 21px;
+      }
+    }
+
+    [data-theme="dark"] .about-shell {
+      background: #0b1120;
+      color: #f1f5f9;
+    }
+
+    [data-theme="dark"] .stat-box,
+    [data-theme="dark"] .info-card,
+    [data-theme="dark"] .cta-box {
+      background: #111827;
+      border-color: #1f2937;
+    }
+
+    [data-theme="dark"] .pillar-item {
+      border-color: #1f2937;
+    }
+
+    [data-theme="dark"] .info-card p,
+    [data-theme="dark"] .stat-label,
+    [data-theme="dark"] .step-text span,
+    [data-theme="dark"] .cta-box p {
+      color: #94a3b8;
+    }
+
+    [data-theme="dark"] .step-row {
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    [data-theme="dark"] .cta-btn-secondary {
+      color: #f1f5f9;
+      border-color: #334155;
+    }
+  </style>
+</head>
+<body>
+  <div class="about-shell">
+    <!-- Header -->
+    <header class="top-header">
+      <div class="header-row">
+        <div class="header-left" style="display:flex;align-items:center;gap:10px;">
+          <a href="index.html" class="icon-btn" aria-label="Kembali ke Beranda">
+            <span class="material-symbols-outlined">arrow_back</span>
+          </a>
+          <a href="index.html" class="brand-link" aria-label="GAME.ID">
+            <img src="asset/logo.png" alt="GAME.ID" class="brand-logo">
+          </a>
+        </div>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Ganti Tema">
+          <span id="theme-icon" class="material-symbols-outlined">dark_mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="about-main">
+      <!-- Hero -->
+      <section class="about-hero">
+        <div class="about-badge">
+          <span class="material-symbols-outlined" style="font-size:16px;">verified</span>
+          <span>Marketplace Top Up & Produk Digital Indonesia</span>
+        </div>
+        <h1>Top Up Game Cepat, Aman, dan Tanpa Ribet di GAME.ID</h1>
+        <p>
+          GAME.ID hadir sebagai solusi pengisian voucher game, diamond, koin, item in-game, hingga layanan joki rank dengan harga bersahabat, pembayaran QRIS otomatis nominal, dan pelacakan status pesanan secara real-time.
+        </p>
+      </section>
+
+      <!-- Statistik Ringkas -->
+      <section class="stats-grid" aria-label="Keunggulan Layanan">
+        <div class="stat-box">
+          <span class="stat-value">4.9 / 5.0</span>
+          <span class="stat-label">Kepuasan Pelanggan</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value">QRIS & E-Wallet</span>
+          <span class="stat-label">Nominal Otomatis</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value">Real-Time</span>
+          <span class="stat-label">Pantau Status & SN</span>
+        </div>
+      </section>
+
+      <!-- Profil Singkat -->
+      <section class="info-card">
+        <h2>
+          <span class="material-symbols-outlined">storefront</span>
+          <span>Siapa Kami?</span>
+        </h2>
+        <p>
+          <strong>GAME.ID</strong> adalah platform layanan kebutuhan gamer di Indonesia yang dirancang ringan, responsif di perangkat mobile maupun desktop, dan transparan di setiap transaksi. Kami melayani berbagai judul populer seperti Mobile Legends, Free Fire, Genshin Impact, Magic Chess, serta beragam kartu hadiah dan voucher digital resmi.
+        </p>
+        <p>
+          Setiap transaksi diproses melalui sistem pencatatan invoice terstruktur sehingga pembeli dapat memantau status verifikasi pembayaran hingga bukti nomor seri (SN) pengiriman langsung dari halaman pesanan maupun riwayat akun.
+        </p>
+      </section>
+
+      <!-- Layanan Utama -->
+      <section class="info-card">
+        <h2>
+          <span class="material-symbols-outlined">category</span>
+          <span>Layanan yang Kami Sediakan</span>
+        </h2>
+        <div class="pillar-list">
+          <div class="pillar-item">
+            <div class="pillar-head">
+              <span class="material-symbols-outlined">stadia_controller</span>
+              <span>Top Up Game</span>
+            </div>
+            <p>Pengisian diamond, UC, genesis crystal, dan mata uang dalam game langsung ke User ID tanpa perlu login akun.</p>
+          </div>
+
+          <div class="pillar-item">
+            <div class="pillar-head">
+              <span class="material-symbols-outlined">confirmation_number</span>
+              <span>Gift Card & Voucher</span>
+            </div>
+            <p>Kode voucher resmi untuk penukaran saldo game, Google Play, maupun platform hiburan digital.</p>
+          </div>
+
+          <div class="pillar-item">
+            <div class="pillar-head">
+              <span class="material-symbols-outlined">inventory_2</span>
+              <span>Item & Koin</span>
+            </div>
+            <p>Beragam paket membership, starlight, twilight pass, dan item khusus dengan harga kompetitif.</p>
+          </div>
+
+          <div class="pillar-item">
+            <div class="pillar-head">
+              <span class="material-symbols-outlined">military_tech</span>
+              <span>Layanan Joki</span>
+            </div>
+            <p>Bantuan peningkatan tier dan peringkat oleh pemain berpengalaman dengan privasi akun yang terjaga.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cara Kerja Transaksi -->
+      <section class="info-card">
+        <h2>
+          <span class="material-symbols-outlined">bolt</span>
+          <span>Alur Pemesanan di GAME.ID</span>
+        </h2>
+        <div class="step-flow">
+          <div class="step-row">
+            <span class="step-num">1</span>
+            <div class="step-text">
+              <strong>Pilih Game & Nominal Produk</strong>
+              <span>Tentukan layanan game yang diinginkan, masukkan User ID / Zone ID dengan benar, dan pilih paket nominal.</span>
+            </div>
+          </div>
+          <div class="step-row">
+            <span class="step-num">2</span>
+            <div class="step-text">
+              <strong>Bayar Praktis via QRIS atau E-Wallet</strong>
+              <span>Scan kode QRIS resmi GAME.ID dengan nominal yang otomatis terisi sesuai tagihan invoice.</span>
+            </div>
+          </div>
+          <div class="step-row">
+            <span class="step-num">3</span>
+            <div class="step-text">
+              <strong>Pesanan Diproses & Bukti SN Terbit</strong>
+              <span>Setelah pembayaran terverifikasi, pesanan langsung diproses dan status berubah menjadi Berhasil lengkap dengan kode SN.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ajakan Bertindak -->
+      <section class="cta-box">
+        <div>
+          <h3>Siap Top Up Sekarang?</h3>
+          <p>Jelajahi katalog game atau cek riwayat transaksi Anda kapan saja.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="index.html" class="cta-btn-primary">
+            <span class="material-symbols-outlined" style="font-size:18px;">sports_esports</span>
+            <span>Mulai Top Up</span>
+          </a>
+          <a href="akun.html" class="cta-btn-secondary">
+            <span class="material-symbols-outlined" style="font-size:18px;">receipt_long</span>
+            <span>Riwayat Pesanan</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+
+      function applyTheme(mode) {
+        if (mode === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          if (themeIcon) themeIcon.textContent = 'light_mode';
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+          if (themeIcon) themeIcon.textContent = 'dark_mode';
+        }
+        try {
+          localStorage.setItem('gameid_theme', mode);
+        } catch (e) {}
+      }
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          applyTheme(isDark ? 'light' : 'dark');
+        });
+      }
+
+      try {
+        if (localStorage.getItem('gameid_theme') === 'dark') applyTheme('dark');
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
