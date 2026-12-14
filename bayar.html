@@ -54,8 +54,9 @@
       <section class="card" aria-labelledby="dest-heading">
         <h2 id="dest-heading" class="step-title">Tujuan Pembayaran</h2>
         <div class="wallet-dest-box">
-          <div class="wallet-dest-header">
-            <span class="material-symbols-outlined icon-wallet" aria-hidden="true">account_balance_wallet</span>
+          <div class="wallet-dest-header" style="display:flex;align-items:center;gap:10px;">
+            <img id="payment-method-logo" src="" alt="" style="display:none;width:32px;height:32px;object-fit:contain;border-radius:6px;background:#fff;padding:3px;">
+            <span id="payment-method-fallback-icon" class="material-symbols-outlined icon-wallet" aria-hidden="true">account_balance_wallet</span>
             <strong id="payment-method-name" class="wallet-title">-</strong>
           </div>
 
