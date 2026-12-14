@@ -184,7 +184,7 @@
           <div class="form-group">
             <label for="new-password">Kata Sandi Baru</label>
             <div class="input-box">
-              <input type="password" id="new-password" placeholder="Minimal 6 karakter" minlength="6" required>
+              <input type="password" id="new-password" placeholder="Minimal 8 karakter" minlength="8" required>
               <button type="button" class="toggle-pw-btn" data-target="new-password" aria-label="Lihat sandi">
                 <span class="material-symbols-outlined">visibility</span>
               </button>
@@ -194,7 +194,7 @@
           <div class="form-group">
             <label for="confirm-new-password">Ulangi Kata Sandi Baru</label>
             <div class="input-box">
-              <input type="password" id="confirm-new-password" placeholder="Ketik ulang kata sandi baru" minlength="6" required>
+              <input type="password" id="confirm-new-password" placeholder="Ketik ulang kata sandi baru" minlength="8" required>
               <button type="button" class="toggle-pw-btn" data-target="confirm-new-password" aria-label="Lihat sandi">
                 <span class="material-symbols-outlined">visibility</span>
               </button>
@@ -257,8 +257,10 @@
       }
 
       function switchToNewPasswordMode() {
+        requestForm.style.display = 'none';
         requestForm.hidden = true;
         newPwForm.hidden = false;
+        newPwForm.style.display = 'flex';
         cardIcon.textContent = 'verified_user';
         cardTitle.textContent = 'Buat Kata Sandi Baru';
         cardDesc.textContent = 'Tautan pemulihan terverifikasi. Silakan masukkan kata sandi baru untuk akun GAME.ID Anda.';
@@ -284,13 +286,13 @@
           }
         });
 
-        // Cek juga jika URL mengandung hash/query recovery saat halaman dimuat
         (async function checkRecoveryUrl() {
           const hash = window.location.hash || '';
           const search = window.location.search || '';
           if (hash.includes('type=recovery') || search.includes('code=') || search.includes('type=recovery')) {
             const { data } = await sb.auth.getSession();
             if (data && data.session) {
+              alertBox.hidden = true;
               switchToNewPasswordMode();
             }
           }
@@ -312,7 +314,8 @@
         btn.disabled = true;
         btn.textContent = 'Mengirim Tautan...';
 
-        const redirectUrl = window.location.origin + '/lupa.html';
+        // Menggunakan URL penuh halaman ini (termasuk subfolder /GAME.ID/ jika di GitHub Pages)
+        const redirectUrl = window.location.href.split('?')[0].split('#')[0];
         const { error } = await sb.auth.resetPasswordForEmail(email, {
           redirectTo: redirectUrl
         });
@@ -338,6 +341,11 @@
         const btn = document.getElementById('btn-update-password');
 
         alertBox.hidden = true;
+
+        if (newPassword.length < 8) {
+          showAlert('Kata sandi baru minimal 8 karakter.', true);
+          return;
+        }
 
         if (newPassword !== confirmPassword) {
           showAlert('Konfirmasi kata sandi baru tidak cocok.', true);
