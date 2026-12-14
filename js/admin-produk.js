@@ -12,8 +12,19 @@
     'joki': 'Joki'
   };
 
+  const PAYMENT_TYPE_LABELS = {
+    'qris': 'QRIS',
+    'ewallet': 'E-Wallet',
+    'bank': 'Transfer Bank',
+    'retail': 'Gerai Retail'
+  };
+
   function getCategoryLabel(cat) {
     return CATEGORY_LABELS[cat] || 'Top Up Game';
+  }
+
+  function getPaymentTypeLabel(type) {
+    return PAYMENT_TYPE_LABELS[type] || 'E-Wallet';
   }
 
   function formatRupiah(num) {
@@ -93,7 +104,7 @@
           const canvas = document.createElement('canvas');
           canvas.width = w; canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/webp', 0.84));
+          resolve(canvas.toDataURL('image/webp', 0.86));
         };
         img.onerror = reject;
         img.src = e.target.result;
@@ -107,7 +118,7 @@
     const ext = (file.name.split('.').pop() || 'webp').toLowerCase();
     const filePath = prefix + '-' + Date.now() + '.' + ext;
 
-    for (const bucketName of ['promo-banners', 'banners', 'game-posters']) {
+    for (const bucketName of ['payment-assets', 'promo-banners', 'banners', 'game-posters']) {
       const { error: uploadErr } = await sb.storage
         .from(bucketName)
         .upload(filePath, file, { upsert: true });
@@ -367,7 +378,330 @@
     }
   });
 
+  // =========================================================
+  // METODE PEMBAYARAN & LOGO E-WALLET
+  // =========================================================
+  let paymentMethodsList = [];
+  let payLogoMode = 'upload';
+  let selectedPayLogoFile = null;
+  let existingPayLogoUrl = '';
+
+  let qrisImgMode = 'upload';
+  let selectedQrisImgFile = null;
+  let existingQrisImgUrl = '';
+
+  const paymentModal = document.getElementById('payment-modal');
+  const paymentForm = document.getElementById('payment-form');
+  const paymentTypeInput = document.getElementById('payment-type-input');
+  const qrisFieldWrap = document.getElementById('qris-image-field-wrap');
+
+  const payLogoFileInput = document.getElementById('payment-logo-file');
+  const payLogoUrlInput = document.getElementById('payment-logo-url-input');
+  const payLogoUploadLabel = document.getElementById('paylogo-upload-label');
+  const payLogoPreviewBox = document.getElementById('paylogo-preview-box');
+  const payLogoPreviewImg = document.getElementById('paylogo-preview-img');
+
+  const qrisImgFileInput = document.getElementById('payment-qris-file');
+  const qrisImgUrlInput = document.getElementById('payment-qris-url-input');
+  const qrisImgUploadLabel = document.getElementById('qrisimg-upload-label');
+  const qrisImgPreviewBox = document.getElementById('qrisimg-preview-box');
+  const qrisImgPreviewImg = document.getElementById('qrisimg-preview-img');
+
+  function toggleQrisSection() {
+    const isQris = paymentTypeInput.value === 'qris';
+    qrisFieldWrap.classList.toggle('hidden', !isQris);
+  }
+
+  paymentTypeInput.addEventListener('change', toggleQrisSection);
+
+  function setPayLogoPreview(src) {
+    if (src) {
+      payLogoPreviewImg.src = src;
+      payLogoPreviewBox.classList.remove('hidden');
+    } else {
+      payLogoPreviewImg.src = '';
+      payLogoPreviewBox.classList.add('hidden');
+    }
+  }
+
+  function switchPayLogoMode(mode) {
+    payLogoMode = mode;
+    document.querySelectorAll('[data-paylogo-mode]').forEach(tab => {
+      tab.classList.toggle('active', tab.getAttribute('data-paylogo-mode') === mode);
+    });
+    document.getElementById('paylogo-upload-panel').classList.toggle('hidden', mode !== 'upload');
+    document.getElementById('paylogo-url-panel').classList.toggle('hidden', mode !== 'url');
+  }
+
+  document.querySelectorAll('[data-paylogo-mode]').forEach(tab => {
+    tab.addEventListener('click', () => switchPayLogoMode(tab.getAttribute('data-paylogo-mode')));
+  });
+
+  payLogoFileInput.addEventListener('change', function () {
+    const file = payLogoFileInput.files && payLogoFileInput.files[0];
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) {
+      showStatus('error', 'error', 'Ukuran logo maksimal 3 MB.');
+      payLogoFileInput.value = '';
+      return;
+    }
+    selectedPayLogoFile = file;
+    payLogoUploadLabel.textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = ev => setPayLogoPreview(ev.target.result);
+    reader.readAsDataURL(file);
+  });
+
+  payLogoUrlInput.addEventListener('input', function () {
+    selectedPayLogoFile = null;
+    existingPayLogoUrl = payLogoUrlInput.value.trim();
+    setPayLogoPreview(existingPayLogoUrl);
+  });
+
+  document.getElementById('clear-paylogo-btn').addEventListener('click', function () {
+    selectedPayLogoFile = null;
+    existingPayLogoUrl = '';
+    payLogoFileInput.value = '';
+    payLogoUrlInput.value = '';
+    payLogoUploadLabel.textContent = 'Pilih logo e-wallet/bank (PNG / WEBP / SVG)';
+    setPayLogoPreview('');
+  });
+
+  function setQrisImgPreview(src) {
+    if (src) {
+      qrisImgPreviewImg.src = src;
+      qrisImgPreviewBox.classList.remove('hidden');
+    } else {
+      qrisImgPreviewImg.src = '';
+      qrisImgPreviewBox.classList.add('hidden');
+    }
+  }
+
+  function switchQrisImgMode(mode) {
+    qrisImgMode = mode;
+    document.querySelectorAll('[data-qrisimg-mode]').forEach(tab => {
+      tab.classList.toggle('active', tab.getAttribute('data-qrisimg-mode') === mode);
+    });
+    document.getElementById('qrisimg-upload-panel').classList.toggle('hidden', mode !== 'upload');
+    document.getElementById('qrisimg-url-panel').classList.toggle('hidden', mode !== 'url');
+  }
+
+  document.querySelectorAll('[data-qrisimg-mode]').forEach(tab => {
+    tab.addEventListener('click', () => switchQrisImgMode(tab.getAttribute('data-qrisimg-mode')));
+  });
+
+  qrisImgFileInput.addEventListener('change', function () {
+    const file = qrisImgFileInput.files && qrisImgFileInput.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showStatus('error', 'error', 'Ukuran gambar QRIS maksimal 5 MB.');
+      qrisImgFileInput.value = '';
+      return;
+    }
+    selectedQrisImgFile = file;
+    qrisImgUploadLabel.textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = ev => setQrisImgPreview(ev.target.result);
+    reader.readAsDataURL(file);
+  });
+
+  qrisImgUrlInput.addEventListener('input', function () {
+    selectedQrisImgFile = null;
+    existingQrisImgUrl = qrisImgUrlInput.value.trim();
+    setQrisImgPreview(existingQrisImgUrl);
+  });
+
+  document.getElementById('clear-qrisimg-btn').addEventListener('click', function () {
+    selectedQrisImgFile = null;
+    existingQrisImgUrl = '';
+    qrisImgFileInput.value = '';
+    qrisImgUrlInput.value = '';
+    qrisImgUploadLabel.textContent = 'Upload gambar QRIS statis (JPG / PNG / WEBP)';
+    setQrisImgPreview('');
+  });
+
+  function openPaymentModal(item) {
+    paymentForm.reset();
+    selectedPayLogoFile = null;
+    selectedQrisImgFile = null;
+    payLogoUploadLabel.textContent = 'Pilih logo e-wallet/bank (PNG / WEBP / SVG)';
+    qrisImgUploadLabel.textContent = 'Upload gambar QRIS statis (JPG / PNG / WEBP)';
+    switchPayLogoMode('upload');
+    switchQrisImgMode('upload');
+
+    if (item) {
+      document.getElementById('payment-modal-title').textContent = 'Edit Metode Pembayaran';
+      document.getElementById('edit-payment-id').value = item.id;
+      document.getElementById('payment-name-input').value = item.name || '';
+      paymentTypeInput.value = item.type || 'ewallet';
+      document.getElementById('payment-number-input').value = item.account_number || '';
+      document.getElementById('payment-holder-input').value = item.account_name || '';
+      document.getElementById('payment-fee-input').value = item.admin_fee || 0;
+      document.getElementById('payment-order-input').value = item.sort_order || 1;
+      document.getElementById('payment-active-checkbox').checked = item.is_active !== false;
+
+      existingPayLogoUrl = item.logo_url || '';
+      payLogoUrlInput.value = existingPayLogoUrl;
+      setPayLogoPreview(existingPayLogoUrl);
+
+      existingQrisImgUrl = item.qris_image_url || '';
+      qrisImgUrlInput.value = existingQrisImgUrl;
+      setQrisImgPreview(existingQrisImgUrl);
+    } else {
+      document.getElementById('payment-modal-title').textContent = 'Tambah Metode Pembayaran';
+      document.getElementById('edit-payment-id').value = '';
+      paymentTypeInput.value = 'ewallet';
+      document.getElementById('payment-fee-input').value = 0;
+      document.getElementById('payment-order-input').value = paymentMethodsList.length + 1;
+      document.getElementById('payment-active-checkbox').checked = true;
+
+      existingPayLogoUrl = '';
+      existingQrisImgUrl = '';
+      setPayLogoPreview('');
+      setQrisImgPreview('');
+    }
+
+    toggleQrisSection();
+    paymentModal.classList.add('open');
+  }
+
+  document.getElementById('open-payment-modal-btn').addEventListener('click', () => openPaymentModal(null));
+  document.getElementById('inline-add-payment-btn').addEventListener('click', () => openPaymentModal(null));
+  document.getElementById('close-payment-modal').addEventListener('click', () => paymentModal.classList.remove('open'));
+
+  async function loadPaymentMethods() {
+    const listEl = document.getElementById('payment-method-list');
+    if (!listEl) return;
+
+    const { data, error } = await sb
+      .from('payment_methods')
+      .select('*')
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      listEl.innerHTML = `
+        <div class="empty-state">
+          <span class="material-symbols-outlined empty-icon" aria-hidden="true">warning</span>
+          <p class="body-md">Tabel payment_methods belum siap: ${error.message}</p>
+        </div>
+      `;
+      return;
+    }
+
+    paymentMethodsList = data || [];
+    renderPaymentMethods();
+  }
+
+  function renderPaymentMethods() {
+    const listEl = document.getElementById('payment-method-list');
+    if (paymentMethodsList.length === 0) {
+      listEl.innerHTML = `
+        <div class="empty-state">
+          <span class="material-symbols-outlined empty-icon" aria-hidden="true">account_balance_wallet</span>
+          <p class="body-md">Belum ada metode pembayaran. Klik "Tambah Metode" untuk menambahkan QRIS atau E-Wallet.</p>
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = paymentMethodsList.map(function (pm) {
+      const isActive = pm.is_active !== false;
+      const logoHtml = pm.logo_url
+        ? `<img src="${pm.logo_url}" alt="${pm.name}" style="width:36px;height:36px;object-fit:contain;border-radius:8px;background:#fff;padding:3px;border:1px solid var(--outline);">`
+        : `<span class="material-symbols-outlined" style="font-size:22px;color:var(--primary);">${pm.type === 'qris' ? 'qr_code_2' : 'account_balance_wallet'}</span>`;
+
+      const detailText = pm.type === 'qris'
+        ? (pm.qris_image_url ? 'QRIS Siap Scan' : 'QRIS (Belum ada gambar QR)')
+        : `${pm.account_number || 'Tanpa nomor'}${pm.account_name ? ' • a.n. ' + pm.account_name : ''}`;
+
+      const feeText = Number(pm.admin_fee || 0) > 0 ? ` • Admin +${formatRupiah(pm.admin_fee)}` : '';
+
+      return `
+        <div class="product-item">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              ${logoHtml}
+            </div>
+            <div class="product-meta">
+              <span class="item-title">${pm.name}</span>
+              <span class="body-sm"><strong>${getPaymentTypeLabel(pm.type)}</strong> • ${detailText}${feeText}</span>
+              <span class="stock-badge ${isActive ? 'active' : 'inactive'}">${isActive ? 'Aktif' : 'Nonaktif'}</span>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="mini-btn" data-toggle-pay="${pm.id}" title="Aktif / Nonaktifkan">
+              <span class="material-symbols-outlined icon-sm">${isActive ? 'visibility' : 'visibility_off'}</span>
+            </button>
+            <button type="button" class="mini-btn" data-edit-pay="${pm.id}" title="Edit Metode & Logo">
+              <span class="material-symbols-outlined icon-sm">edit</span>
+            </button>
+            <button type="button" class="mini-btn danger" data-delete-pay="${pm.id}" title="Hapus Metode">
+              <span class="material-symbols-outlined icon-sm">delete</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  paymentForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const editId = document.getElementById('edit-payment-id').value;
+    const nameVal = document.getElementById('payment-name-input').value.trim();
+    const typeVal = paymentTypeInput.value || 'ewallet';
+    const numberVal = document.getElementById('payment-number-input').value.trim();
+    const holderVal = document.getElementById('payment-holder-input').value.trim();
+    const feeVal = Number(document.getElementById('payment-fee-input').value || 0);
+    const orderVal = Number(document.getElementById('payment-order-input').value || 1);
+    const isActive = document.getElementById('payment-active-checkbox').checked;
+
+    let finalLogoUrl = existingPayLogoUrl || null;
+    if (payLogoMode === 'url') {
+      finalLogoUrl = payLogoUrlInput.value.trim() || null;
+    } else if (selectedPayLogoFile) {
+      finalLogoUrl = await uploadImageToStorage(selectedPayLogoFile, 'paylogo-' + makeSlug(nameVal), 320);
+    }
+
+    let finalQrisUrl = null;
+    if (typeVal === 'qris') {
+      finalQrisUrl = existingQrisImgUrl || null;
+      if (qrisImgMode === 'url') {
+        finalQrisUrl = qrisImgUrlInput.value.trim() || null;
+      } else if (selectedQrisImgFile) {
+        finalQrisUrl = await uploadImageToStorage(selectedQrisImgFile, 'qris-' + makeSlug(nameVal), 800);
+      }
+    }
+
+    const payload = {
+      name: nameVal,
+      type: typeVal,
+      account_number: numberVal || null,
+      account_name: holderVal || null,
+      logo_url: finalLogoUrl,
+      qris_image_url: finalQrisUrl,
+      admin_fee: feeVal,
+      sort_order: orderVal,
+      is_active: isActive
+    };
+
+    const res = editId
+      ? await sb.from('payment_methods').update(payload).eq('id', editId)
+      : await sb.from('payment_methods').insert([payload]);
+
+    if (res.error) {
+      showStatus('error', 'error', 'Gagal menyimpan metode pembayaran: ' + res.error.message);
+      return;
+    }
+
+    paymentModal.classList.remove('open');
+    showStatus('success', 'check_circle', 'Metode pembayaran & logo berhasil disimpan.');
+    await loadPaymentMethods();
+  });
+
+  // Event Delegasi Global di Main Content (Banner & Pembayaran)
   document.querySelector('.main-content').addEventListener('click', async function (e) {
+    // Aksi Banner Utama
     const editHeroBtn = e.target.closest('[data-edit-hero]');
     if (editHeroBtn) {
       const item = heroBannersList.find(x => String(x.id) === editHeroBtn.getAttribute('data-edit-hero'));
@@ -396,6 +730,38 @@
       }
       showStatus('success', 'check_circle', 'Banner utama berhasil dihapus.');
       await loadHeroBanners();
+      return;
+    }
+
+    // Aksi Metode Pembayaran
+    const editPayBtn = e.target.closest('[data-edit-pay]');
+    if (editPayBtn) {
+      const pm = paymentMethodsList.find(x => String(x.id) === editPayBtn.getAttribute('data-edit-pay'));
+      if (pm) openPaymentModal(pm);
+      return;
+    }
+
+    const togglePayBtn = e.target.closest('[data-toggle-pay]');
+    if (togglePayBtn) {
+      const id = togglePayBtn.getAttribute('data-toggle-pay');
+      const pm = paymentMethodsList.find(x => String(x.id) === id);
+      if (!pm) return;
+      await sb.from('payment_methods').update({ is_active: pm.is_active === false }).eq('id', pm.id);
+      await loadPaymentMethods();
+      return;
+    }
+
+    const delPayBtn = e.target.closest('[data-delete-pay]');
+    if (delPayBtn) {
+      const id = delPayBtn.getAttribute('data-delete-pay');
+      if (!confirm('Hapus metode pembayaran ini secara permanen?')) return;
+      const { error } = await sb.from('payment_methods').delete().eq('id', id);
+      if (error) {
+        showStatus('error', 'error', 'Gagal menghapus metode: ' + error.message);
+        return;
+      }
+      showStatus('success', 'check_circle', 'Metode pembayaran berhasil dihapus.');
+      await loadPaymentMethods();
     }
   });
 
@@ -835,6 +1201,6 @@
   (async function init() {
     const adminUser = await guardAdmin();
     if (!adminUser) return;
-    await Promise.all([loadHeroBanners(), loadGames()]);
+    await Promise.all([loadHeroBanners(), loadPaymentMethods(), loadGames()]);
   })();
 })();
