@@ -96,11 +96,11 @@
 
   // 4. Data Tujuan Pembayaran (Fallback + Dinamis dari Supabase payment_methods)
   const WALLET_DESTINATIONS = {
-    dana: { number: '0857-0000-0000', holder: 'a.n. GAME.ID (DANA)', qris_url: '' },
-    gopay: { number: '0857-0000-0000', holder: 'a.n. GAME.ID (GoPay)', qris_url: '' },
-    ovo: { number: '0857-0000-0000', holder: 'a.n. GAME.ID (OVO)', qris_url: '' },
-    shopeepay: { number: '0857-0000-0000', holder: 'a.n. GAME.ID (ShopeePay)', qris_url: '' },
-    qris: { number: '-', holder: 'Scan QRIS GAME.ID', qris_url: '' }
+    dana: { type: 'ewallet', number: '0857-0000-0000', holder: 'a.n. GAME.ID (DANA)', logo_url: '', qris_url: '' },
+    gopay: { type: 'ewallet', number: '0857-0000-0000', holder: 'a.n. GAME.ID (GoPay)', logo_url: '', qris_url: '' },
+    ovo: { type: 'ewallet', number: '0857-0000-0000', holder: 'a.n. GAME.ID (OVO)', logo_url: '', qris_url: '' },
+    shopeepay: { type: 'ewallet', number: '0857-0000-0000', holder: 'a.n. GAME.ID (ShopeePay)', logo_url: '', qris_url: '' },
+    qris: { type: 'qris', number: '-', holder: 'Scan QRIS GAME.ID', logo_url: '', qris_url: '' }
   };
 
   let currentOrder = null;
@@ -147,8 +147,10 @@
   function renderDestinationInfo(methodName) {
     const key = String(methodName || 'DANA').trim().toLowerCase();
     const dest = WALLET_DESTINATIONS[key] || {
+      type: key.includes('qris') ? 'qris' : 'ewallet',
       number: '0857-0000-0000',
       holder: 'a.n. GAME.ID',
+      logo_url: '',
       qris_url: ''
     };
 
@@ -156,13 +158,29 @@
     const qrisBox = document.getElementById('qris-box');
     const qrisImg = document.getElementById('dest-qris-img');
     const qrisHolder = document.getElementById('qris-holder-text');
+    const logoImg = document.getElementById('payment-method-logo');
+    const fallbackIcon = document.getElementById('payment-method-fallback-icon');
 
     document.getElementById('payment-method-name').textContent = methodName || 'DANA';
     document.getElementById('dest-account-number').textContent = dest.number || '-';
     document.getElementById('dest-account-holder').textContent = dest.holder || 'a.n. GAME.ID';
 
+    // Tampilkan logo metode pembayaran bila tersedia
+    if (logoImg && fallbackIcon) {
+      if (dest.logo_url && dest.logo_url.trim() !== '') {
+        logoImg.src = dest.logo_url.trim();
+        logoImg.alt = methodName || 'Logo Pembayaran';
+        logoImg.style.display = 'block';
+        fallbackIcon.style.display = 'none';
+      } else {
+        logoImg.style.display = 'none';
+        fallbackIcon.style.display = 'inline-flex';
+        fallbackIcon.textContent = (dest.type === 'qris' || key.includes('qris')) ? 'qr_code_2' : 'account_balance_wallet';
+      }
+    }
+
     const hasQris = Boolean(dest.qris_url && dest.qris_url.trim() !== '');
-    const isQrisOnly = key === 'qris' || !dest.number || dest.number === '-';
+    const isQrisOnly = dest.type === 'qris' || key.includes('qris') || !dest.number || dest.number === '-';
 
     if (qrisBox && qrisImg) {
       if (hasQris) {
@@ -212,7 +230,7 @@
     if (['berhasil', 'paid', 'success', 'done', 'completed'].includes(s)) {
       stopAutoPolling();
       const snInfo = order.sn_number ? ` (Kode SN: ${order.sn_number})` : '';
-      openStatusPopup('success', 'Pembayaran terverifikasi dan item telah berhasil dikirim ke akun game Anda.' + snInfo);
+      openStatusPopup('success', 'Pembayaran terverifikasi dan item telah berhasil dikirim ke akun Anda.' + snInfo);
     } else if (['gagal', 'failed', 'ditolak', 'batal', 'cancelled', 'expired'].includes(s)) {
       stopAutoPolling();
       const noteInfo = order.admin_note ? ` Alasan: ${order.admin_note}` : '';
@@ -251,7 +269,7 @@
   document.getElementById('copy-number-btn').addEventListener('click', function () {
     const num = document.getElementById('dest-account-number').textContent.replace(/-/g, '');
     navigator.clipboard.writeText(num).then(function () {
-      showToast('Nomor e-wallet berhasil disalin.', false);
+      showToast('Nomor tujuan berhasil disalin.', false);
     });
   });
 
@@ -410,17 +428,23 @@
   async function loadPaymentDestinations() {
     const { data: pmData, error: pmError } = await sb
       .from('payment_methods')
-      .select('name, account_number, account_name, qris_url, is_active')
+      .select('*')
       .eq('is_active', true);
 
     if (!pmError && Array.isArray(pmData) && pmData.length > 0) {
       pmData.forEach(function (row) {
         const k = String(row.name || '').trim().toLowerCase();
         if (!k) return;
+        const holderText = row.account_name
+          ? (row.account_name.toLowerCase().startsWith('a.n.') ? row.account_name : 'a.n. ' + row.account_name)
+          : ('a.n. GAME.ID (' + row.name + ')');
+
         WALLET_DESTINATIONS[k] = {
+          type: String(row.type || (k.includes('qris') ? 'qris' : 'ewallet')).toLowerCase(),
           number: row.account_number || '-',
-          holder: row.account_name || ('a.n. GAME.ID (' + row.name + ')'),
-          qris_url: row.qris_url || ''
+          holder: holderText,
+          logo_url: row.logo_url || '',
+          qris_url: row.qris_image_url || row.qris_url || ''
         };
       });
       return;
