@@ -75,6 +75,7 @@
 
           <!-- Wadah Gambar QRIS + Tombol Download -->
           <div id="qris-box" style="display: none; text-align: center; margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(128,128,128,0.25);">
+            <div id="dynamic-qris-render" style="display: none; width: 220px; height: 220px; background: #fff; padding: 10px; border-radius: 12px; margin: 0 auto 10px; box-sizing: border-box;"></div>
             <img id="dest-qris-img" src="" alt="Kode QRIS Pembayaran" crossorigin="anonymous" style="max-width: 220px; width: 100%; border-radius: 12px; background: #fff; padding: 8px; margin: 0 auto 10px; display: block;">
             <p id="qris-holder-text" class="muted-text" style="margin: 0 0 10px; font-size: 0.85rem;">Scan atau unduh QRIS di atas lalu unggah di aplikasi e-wallet / m-banking</p>
             <button type="button" id="download-qris-btn" class="copy-btn" style="margin: 0 auto; display: inline-flex; align-items: center; gap: 6px;">
@@ -167,6 +168,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="js/api.js"></script>
   <script src="js/bayar.js"></script>
 </body>

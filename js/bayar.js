@@ -32,7 +32,7 @@
     if (localStorage.getItem('gameid_theme') === 'dark') applyTheme('dark');
   } catch (e) {}
 
-  // 2. Helper Format & Notifikasi
+  // 2. Helper Format, Notifikasi & Generator QRIS Dinamis EMVCo
   function formatRp(num) {
     return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
   }
@@ -50,6 +50,36 @@
     setTimeout(function () {
       banner.classList.remove('show');
     }, 3200);
+  }
+
+  function computeQrisCrc16(str) {
+    let crc = 0xFFFF;
+    for (let c = 0; c < str.length; c++) {
+      crc ^= str.charCodeAt(c) << 8;
+      for (let i = 0; i < 8; i++) {
+        if (crc & 0x8000) {
+          crc = (crc << 1) ^ 0x1021;
+        } else {
+          crc = crc << 1;
+        }
+      }
+    }
+    return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+  }
+
+  function buildDynamicQrisPayload(staticPayload, amountRupiah) {
+    const clean = String(staticPayload || '').trim();
+    const amountStr = String(Math.round(Number(amountRupiah) || 0));
+    if (!clean.startsWith('000201') || amountStr === '0') return clean;
+
+    let withoutCrc = clean.slice(0, -4).replace('010211', '010212');
+    const tag54 = '54' + String(amountStr.length).padStart(2, '0') + amountStr;
+
+    const parts = withoutCrc.split('5802ID');
+    if (parts.length !== 2) return clean;
+
+    const nextPayload = parts[0] + tag54 + '5802ID' + parts[1];
+    return nextPayload + computeQrisCrc16(nextPayload);
   }
 
   // 3. Kontrol Pop-Up Status (processing | success | failed)
@@ -96,17 +126,18 @@
 
   // 4. Data Tujuan Pembayaran (Fallback + Dinamis dari Supabase payment_methods)
   const WALLET_DESTINATIONS = {
-    dana: { type: 'ewallet', number: '0857-0000-0000', holder: 'a.n. GAME.ID (DANA)', logo_url: '', qris_url: '' },
-    gopay: { type: 'ewallet', number: '0857-0000-0000', holder: 'a.n. GAME.ID (GoPay)', logo_url: '', qris_url: '' },
-    ovo: { type: 'ewallet', number: '0857-0000-0000', holder: 'a.n. GAME.ID (OVO)', logo_url: '', qris_url: '' },
-    shopeepay: { type: 'ewallet', number: '0857-0000-0000', holder: 'a.n. GAME.ID (ShopeePay)', logo_url: '', qris_url: '' },
-    qris: { type: 'qris', number: '-', holder: 'Scan QRIS GAME.ID', logo_url: '', qris_url: '' }
+    dana: { type: 'ewallet', number: '0857-0000-0000', holder: 'a.n. GAME.ID (DANA)', logo_url: '', qris_url: '', qris_payload: '' },
+    gopay: { type: 'ewallet', number: '0857-0000-0000', holder: 'a.n. GAME.ID (GoPay)', logo_url: '', qris_url: '', qris_payload: '' },
+    ovo: { type: 'ewallet', number: '0857-0000-0000', holder: 'a.n. GAME.ID (OVO)', logo_url: '', qris_url: '', qris_payload: '' },
+    shopeepay: { type: 'ewallet', number: '0857-0000-0000', holder: 'a.n. GAME.ID (ShopeePay)', logo_url: '', qris_url: '', qris_payload: '' },
+    qris: { type: 'qris', number: '-', holder: 'a.n. GAME.ID, Konter', logo_url: '', qris_url: '', qris_payload: '' }
   };
 
   let currentOrder = null;
   let realtimeChannel = null;
   let pollTimer = null;
   let isPolling = false;
+  let dynamicQrisDataUrl = '';
 
   function isFinalOrderStatus(rawStatus) {
     const s = String(rawStatus || '').toLowerCase();
@@ -144,18 +175,52 @@
     }
   }
 
-  function renderDestinationInfo(methodName) {
+  function renderDynamicQrCode(containerEl, payloadText) {
+    containerEl.innerHTML = '';
+    dynamicQrisDataUrl = '';
+
+    if (typeof window.QRCode !== 'function') return false;
+
+    new window.QRCode(containerEl, {
+      text: payloadText,
+      width: 200,
+      height: 200,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: window.QRCode.CorrectLevel.M
+    });
+
+    // Buat Data URL PNG dengan padding putih bersih untuk tombol Unduh Gambar QRIS
+    const rawCanvas = containerEl.querySelector('canvas');
+    if (rawCanvas) {
+      const exportCanvas = document.createElement('canvas');
+      const pad = 24;
+      exportCanvas.width = rawCanvas.width + pad * 2;
+      exportCanvas.height = rawCanvas.height + pad * 2;
+      const ctx = exportCanvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+      ctx.drawImage(rawCanvas, pad, pad);
+      dynamicQrisDataUrl = exportCanvas.toDataURL('image/png');
+    }
+
+    return true;
+  }
+
+  function renderDestinationInfo(methodName, totalAmount) {
     const key = String(methodName || 'DANA').trim().toLowerCase();
     const dest = WALLET_DESTINATIONS[key] || {
       type: key.includes('qris') ? 'qris' : 'ewallet',
       number: '0857-0000-0000',
       holder: 'a.n. GAME.ID',
       logo_url: '',
-      qris_url: ''
+      qris_url: '',
+      qris_payload: ''
     };
 
     const numRow = document.getElementById('account-number-row');
     const qrisBox = document.getElementById('qris-box');
+    const dynamicBox = document.getElementById('dynamic-qris-render');
     const qrisImg = document.getElementById('dest-qris-img');
     const qrisHolder = document.getElementById('qris-holder-text');
     const logoImg = document.getElementById('payment-method-logo');
@@ -179,12 +244,33 @@
       }
     }
 
-    const hasQris = Boolean(dest.qris_url && dest.qris_url.trim() !== '');
-    const isQrisOnly = dest.type === 'qris' || key.includes('qris') || !dest.number || dest.number === '-';
+    const rawPayload = String(dest.qris_payload || '').trim()
+      || (String(dest.number || '').trim().startsWith('000201') ? String(dest.number).trim() : '');
+    const hasStaticImg = Boolean(dest.qris_url && dest.qris_url.trim() !== '');
+    const isQrisOnly = dest.type === 'qris' || key.includes('qris') || Boolean(rawPayload) || !dest.number || dest.number === '-';
 
-    if (qrisBox && qrisImg) {
-      if (hasQris) {
+    if (qrisBox) {
+      if (rawPayload) {
+        const dynamicPayload = buildDynamicQrisPayload(rawPayload, totalAmount);
+        const rendered = dynamicBox ? renderDynamicQrCode(dynamicBox, dynamicPayload) : false;
+
+        if (rendered) {
+          dynamicBox.style.display = 'block';
+          if (qrisImg) qrisImg.style.display = 'none';
+          qrisBox.style.display = 'block';
+          if (qrisHolder) {
+            qrisHolder.textContent = (dest.holder || 'GAME.ID') + ' — Nominal ' + formatRp(totalAmount) + ' otomatis terisi saat di-scan';
+          }
+        } else if (hasStaticImg && qrisImg) {
+          if (dynamicBox) dynamicBox.style.display = 'none';
+          qrisImg.src = dest.qris_url.trim();
+          qrisImg.style.display = 'block';
+          qrisBox.style.display = 'block';
+        }
+      } else if (hasStaticImg && qrisImg) {
+        if (dynamicBox) dynamicBox.style.display = 'none';
         qrisImg.src = dest.qris_url.trim();
+        qrisImg.style.display = 'block';
         qrisBox.style.display = 'block';
         if (qrisHolder && dest.holder) {
           qrisHolder.textContent = dest.holder + ' — Scan atau unduh QRIS di bawah';
@@ -195,7 +281,7 @@
     }
 
     if (numRow) {
-      numRow.style.display = isQrisOnly && hasQris ? 'none' : 'flex';
+      numRow.style.display = isQrisOnly && (Boolean(rawPayload) || hasStaticImg) ? 'none' : 'flex';
     }
   }
 
@@ -207,7 +293,7 @@
     const playerId = order.player_id || (order.zone_id ? `${order.target_id} (${order.zone_id})` : (order.target_id || '-'));
 
     document.getElementById('invoice-code-text').textContent = order.invoice_code || '-';
-    renderDestinationInfo(method);
+    renderDestinationInfo(method, totalPrice);
     document.getElementById('pay-total-amount').textContent = formatRp(totalPrice);
 
     document.getElementById('detail-game').textContent = order.game_name || '-';
@@ -284,15 +370,26 @@
   const downloadQrisBtn = document.getElementById('download-qris-btn');
   if (downloadQrisBtn) {
     downloadQrisBtn.addEventListener('click', async function () {
+      const invoiceSuffix = currentOrder && currentOrder.invoice_code ? '-' + currentOrder.invoice_code : '';
+      const fileName = 'QRIS-GAMEID' + invoiceSuffix + '.png';
+
+      if (dynamicQrisDataUrl) {
+        const link = document.createElement('a');
+        link.href = dynamicQrisDataUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Gambar QRIS (nominal otomatis) berhasil diunduh.', false);
+        return;
+      }
+
       const qrisImg = document.getElementById('dest-qris-img');
       const imgUrl = qrisImg && qrisImg.src ? qrisImg.src : '';
       if (!imgUrl) {
         showToast('Gambar QRIS belum tersedia untuk diunduh.', true);
         return;
       }
-
-      const invoiceSuffix = currentOrder && currentOrder.invoice_code ? '-' + currentOrder.invoice_code : '';
-      const fileName = 'QRIS-GAMEID' + invoiceSuffix + '.png';
 
       try {
         const res = await fetch(imgUrl, { mode: 'cors' });
@@ -439,12 +536,16 @@
           ? (row.account_name.toLowerCase().startsWith('a.n.') ? row.account_name : 'a.n. ' + row.account_name)
           : ('a.n. GAME.ID (' + row.name + ')');
 
+        const rawAccNum = String(row.account_number || '').trim();
+        const isPayload = rawAccNum.startsWith('000201');
+
         WALLET_DESTINATIONS[k] = {
           type: String(row.type || (k.includes('qris') ? 'qris' : 'ewallet')).toLowerCase(),
-          number: row.account_number || '-',
+          number: isPayload ? '-' : (rawAccNum || '-'),
           holder: holderText,
           logo_url: row.logo_url || '',
-          qris_url: row.qris_image_url || row.qris_url || ''
+          qris_url: row.qris_image_url || row.qris_url || '',
+          qris_payload: isPayload ? rawAccNum : (row.qris_payload || '')
         };
       });
       return;
