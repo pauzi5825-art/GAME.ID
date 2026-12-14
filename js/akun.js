@@ -159,17 +159,6 @@
 
     renderUserProfile(currentUser, prof);
     await loadOrders(currentUser.id);
-
-    // Tampilkan tombol menuju Panel Admin khusus jika user berstatus admin
-    if ((currentUser.user_metadata && currentUser.user_metadata.role === 'admin') || (prof && prof.role === 'admin')) {
-      const adminLink = document.createElement('a');
-      adminLink.href = 'admin/login.html';
-      adminLink.textContent = 'Buka Panel Admin';
-      adminLink.className = 'btn-admin-shortcut';
-      adminLink.style.cssText = 'display:block;margin-top:12px;padding:12px;text-align:center;background:#2563EB;color:#fff;border-radius:10px;font-weight:600;text-decoration:none;';
-      const container = document.querySelector('.profile-card') || document.querySelector('main') || document.body;
-      container.appendChild(adminLink);
-    }
   }
 
   // 4. Logout Supabase
