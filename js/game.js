@@ -56,6 +56,7 @@
     id: null,
     slug: '',
     name: '',
+    category: 'top-up',
     description: 'Pengiriman diproses setelah pembayaran terverifikasi.',
     banner_url: '',
     requires_zone: true
@@ -63,13 +64,24 @@
   let selectedNominal = '';
   let selectedPrice = 0;
   let selectedWallet = 'QRIS';
+  let selectedAdminFee = 0;
+
+  function getGrandTotal() {
+    if (selectedPrice <= 0) return 0;
+    return Number(selectedPrice) + Number(selectedAdminFee || 0);
+  }
 
   function updateDisplayedPrices() {
-    const formatted = formatRp(selectedPrice);
     const totalEl = document.getElementById('total-price');
-    if (totalEl) totalEl.textContent = formatted;
-    document.querySelectorAll('.wallet-item .nominal-price').forEach(function (el) {
-      el.textContent = formatted;
+    if (totalEl) totalEl.textContent = formatRp(getGrandTotal());
+
+    document.querySelectorAll('.wallet-item').forEach(function (btn) {
+      const fee = Number(btn.getAttribute('data-fee') || 0);
+      const priceEl = btn.querySelector('.nominal-price');
+      if (priceEl) {
+        const itemTotal = selectedPrice > 0 ? selectedPrice + fee : 0;
+        priceEl.textContent = formatRp(itemTotal);
+      }
     });
   }
 
@@ -79,15 +91,21 @@
       btn.addEventListener('click', function () {
         walletButtons.forEach(function (b) { b.classList.remove('selected'); });
         btn.classList.add('selected');
-        selectedWallet = btn.getAttribute('data-wallet');
+        selectedWallet = btn.getAttribute('data-wallet') || 'QRIS';
+        selectedAdminFee = Number(btn.getAttribute('data-fee') || 0);
+        updateDisplayedPrices();
       });
     });
   }
 
   function renderPaymentMethods(methods) {
     const listEl = document.getElementById('wallet-list');
-    if (!listEl || !Array.isArray(methods) || methods.length === 0) {
-      bindWalletSelectionEvents();
+    if (!listEl) return;
+
+    if (!Array.isArray(methods) || methods.length === 0) {
+      listEl.innerHTML = '<p class="muted-text">Belum ada metode pembayaran aktif. Silakan hubungi admin.</p>';
+      selectedWallet = '';
+      selectedAdminFee = 0;
       updateDisplayedPrices();
       return;
     }
@@ -95,25 +113,38 @@
     listEl.innerHTML = '';
     methods.forEach(function (m, idx) {
       const methodName = String(m.name || '').trim();
-      const isQris = methodName.toLowerCase() === 'qris';
-      const labelText = isQris ? 'QRIS (Semua E-Wallet & Bank)' : methodName;
-      const iconName = isQris ? 'qr_code_2' : 'account_balance_wallet';
+      const methodType = String(m.type || '').toLowerCase();
+      const isQris = methodType === 'qris' || methodName.toLowerCase() === 'qris';
+      const labelText = isQris && !methodName.includes('(') ? methodName + ' (Semua E-Wallet & Bank)' : methodName;
+      const fee = Number(m.admin_fee || 0);
+      const logoUrl = (m.logo_url || '').trim();
+
+      const iconHtml = logoUrl
+        ? `<img src="${logoUrl}" alt="${methodName}" style="width:28px;height:28px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;flex-shrink:0;">`
+        : `<span class="material-symbols-outlined icon-wallet" aria-hidden="true">${isQris ? 'qr_code_2' : 'account_balance_wallet'}</span>`;
+
+      const feeBadge = fee > 0 ? `<small style="display:block;font-size:11px;opacity:0.75;">+Biaya admin ${formatRp(fee)}</small>` : '';
 
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'wallet-item' + (idx === 0 ? ' selected' : '');
       btn.setAttribute('data-wallet', methodName);
+      btn.setAttribute('data-fee', String(fee));
       btn.innerHTML = `
         <span class="wallet-left">
-          <span class="material-symbols-outlined icon-wallet" aria-hidden="true">${iconName}</span>
-          <span>${labelText}</span>
+          ${iconHtml}
+          <span>
+            <span>${labelText}</span>
+            ${feeBadge}
+          </span>
         </span>
-        <span class="nominal-price tabular-nums">${formatRp(selectedPrice)}</span>
+        <span class="nominal-price tabular-nums">${formatRp(selectedPrice > 0 ? selectedPrice + fee : 0)}</span>
       `;
       listEl.appendChild(btn);
 
       if (idx === 0) {
         selectedWallet = methodName;
+        selectedAdminFee = fee;
       }
     });
 
@@ -131,7 +162,7 @@
     selectedPrice = 0;
 
     if (list.length === 0) {
-      grid.innerHTML = '<p class="muted-text">Belum ada nominal top-up untuk game ini.</p>';
+      grid.innerHTML = '<p class="muted-text">Belum ada nominal top-up untuk layanan ini.</p>';
       updateDisplayedPrices();
       return;
     }
@@ -171,8 +202,10 @@
     updateDisplayedPrices();
   }
 
-  function applyGameInfo(game) {
+  function applyGameInfo(game, catFilter) {
     activeGame = Object.assign(activeGame, game);
+    const effectiveCat = catFilter || activeGame.category || 'top-up';
+
     document.title = activeGame.name + ' — GAME.ID';
     document.getElementById('header-game-title').textContent = activeGame.name;
     document.getElementById('game-name-title').textContent = activeGame.name;
@@ -187,7 +220,23 @@
 
     const idGrid = document.getElementById('id-input-grid');
     const zoneGroup = document.getElementById('zone-field-group');
-    if (activeGame.requires_zone === false && idGrid && zoneGroup) {
+    const userIdLabel = document.getElementById('user-id-label');
+    const userIdInput = document.getElementById('game-id-input');
+    const zoneIdLabel = document.getElementById('zone-id-label');
+    const zoneIdInput = document.getElementById('game-zone-input');
+
+    if (effectiveCat === 'voucher') {
+      if (userIdLabel) userIdLabel.textContent = 'Email / No. WhatsApp Penerima';
+      if (userIdInput) userIdInput.placeholder = 'Contoh: 081234567890 atau nama@email.com';
+      if (zoneGroup) zoneGroup.style.display = 'none';
+      if (idGrid) idGrid.classList.add('single-col');
+    } else if (effectiveCat === 'joki') {
+      if (userIdLabel) userIdLabel.textContent = 'ID Akun / Email Login';
+      if (userIdInput) userIdInput.placeholder = 'Masukkan ID atau email login akun';
+      if (zoneGroup) zoneGroup.style.display = 'flex';
+      if (zoneIdLabel) zoneIdLabel.textContent = 'Catatan / Request Hero & Rank';
+      if (zoneIdInput) zoneIdInput.placeholder = 'Contoh: Login Moonton, Req Mage/MM';
+    } else if (activeGame.requires_zone === false && idGrid && zoneGroup) {
       zoneGroup.style.display = 'none';
       idGrid.classList.add('single-col');
     }
@@ -195,27 +244,20 @@
 
   // 4. Muat Data Game, Produk, Metode Bayar Aktif, dan Profil Akun dari Supabase
   async function initPage() {
-    bindWalletSelectionEvents();
-
     const params = new URLSearchParams(window.location.search);
     const slugParam = params.get('game') || params.get('slug');
     const idParam = params.get('id');
+    const catParam = params.get('cat');
 
     if (sb) {
       const { data: pmData } = await sb
         .from('payment_methods')
-        .select('name, is_active')
-        .eq('is_active', true);
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: true });
 
-      if (Array.isArray(pmData) && pmData.length > 0) {
-        // Urutkan QRIS di posisi paling atas bila aktif
-        pmData.sort(function (a, b) {
-          const aQris = String(a.name || '').toLowerCase() === 'qris' ? -1 : 0;
-          const bQris = String(b.name || '').toLowerCase() === 'qris' ? -1 : 0;
-          return aQris - bQris;
-        });
-        renderPaymentMethods(pmData);
-      }
+      renderPaymentMethods(pmData || []);
 
       const { data: authData } = await sb.auth.getUser();
       if (authData && authData.user) {
@@ -243,14 +285,19 @@
 
       const { data: gamesData } = await gameQuery;
       if (gamesData && gamesData.length > 0) {
-        applyGameInfo(gamesData[0]);
+        applyGameInfo(gamesData[0], catParam);
 
-        const { data: prodData } = await sb
+        let prodQuery = sb
           .from('products')
           .select('*')
           .eq('game_id', gamesData[0].id)
           .order('price', { ascending: true });
 
+        if (catParam) {
+          prodQuery = prodQuery.eq('category', catParam);
+        }
+
+        const { data: prodData } = await prodQuery;
         renderNominals(prodData);
         return;
       }
@@ -258,10 +305,10 @@
 
     if (slugParam) {
       const readableName = slugParam.replace(/-/g, ' ').replace(/\b\w/g, function (l) { return l.toUpperCase(); });
-      applyGameInfo({ slug: slugParam, name: readableName });
+      applyGameInfo({ slug: slugParam, name: readableName }, catParam);
     } else {
-      document.getElementById('header-game-title').textContent = 'Pilih Game';
-      document.getElementById('game-name-title').textContent = 'Game belum tersedia';
+      document.getElementById('header-game-title').textContent = 'Pilih Layanan';
+      document.getElementById('game-name-title').textContent = 'Layanan belum tersedia';
     }
     renderNominals([]);
   }
@@ -276,7 +323,7 @@
     const val = idInput.value.trim();
     if (val.length >= 4) {
       previewBox.classList.add('show');
-      previewText.textContent = 'ID terdeteksi: ' + val + (zoneInput.value.trim() ? ' (' + zoneInput.value.trim() + ')' : '');
+      previewText.textContent = 'Tujuan terdeteksi: ' + val + (zoneInput.value.trim() ? ' (' + zoneInput.value.trim() + ')' : '');
     } else {
       previewBox.classList.remove('show');
     }
@@ -297,21 +344,29 @@
       const zoneVal = zoneInput.value.trim();
 
       if (!idVal) {
-        showError('Masukkan User ID akun game terlebih dahulu.');
+        showError('Masukkan ID / tujuan pengiriman terlebih dahulu.');
         idInput.focus();
         return;
       }
 
       if (!selectedNominal || selectedPrice <= 0) {
-        showError('Pilih salah satu nominal top-up yang tersedia.');
+        showError('Pilih salah satu nominal / item yang tersedia.');
         return;
       }
 
+      if (!selectedWallet) {
+        showError('Pilih metode pembayaran terlebih dahulu.');
+        return;
+      }
+
+      const finalTotal = getGrandTotal();
       document.getElementById('sum-game').textContent = activeGame.name;
       document.getElementById('sum-nominal').textContent = selectedNominal;
       document.getElementById('sum-id').textContent = zoneVal ? idVal + ' (' + zoneVal + ')' : idVal;
-      document.getElementById('sum-wallet').textContent = selectedWallet;
-      document.getElementById('sum-total').textContent = formatRp(selectedPrice);
+      document.getElementById('sum-wallet').textContent = selectedAdminFee > 0
+        ? `${selectedWallet} (+Admin ${formatRp(selectedAdminFee)})`
+        : selectedWallet;
+      document.getElementById('sum-total').textContent = formatRp(finalTotal);
       backdrop.classList.add('open');
     });
   }
@@ -338,6 +393,7 @@
       const zoneVal = zoneInput.value.trim();
       const fullPlayerId = zoneVal ? idVal + ' (' + zoneVal + ')' : idVal;
       const invoiceCode = 'INV-' + Date.now().toString().slice(-8);
+      const finalTotal = getGrandTotal();
 
       proceedPay.disabled = true;
       proceedPay.textContent = 'Memproses...';
@@ -354,8 +410,8 @@
         zone_id: zoneVal || null,
         whatsapp: userWhatsapp || null,
         payment_method: selectedWallet,
-        total_price: selectedPrice,
-        total_amount: selectedPrice,
+        total_price: finalTotal,
+        total_amount: finalTotal,
         status: 'pending'
       };
 
