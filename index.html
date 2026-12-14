@@ -241,7 +241,7 @@
       <!-- 6. Footer Informasi -->
       <footer class="site-footer">
         <nav aria-label="Tautan informasi" class="footer-links">
-          <a href="tentang-kami.html">Tentang Kami</a>
+          <a href="tentang-kami.html" class="footer-link-item">
             <span>Tentang Kami</span>
             <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
           </a>
@@ -452,7 +452,7 @@
 
     if (!sb) return;
 
-    const supabaseOrigin = (window.GameIDApi && window.GameIDApi.SUPABASE_URL) || 'https://tmxgbwnvravjjzkjvfcwtp.supabase.co';
+    const supabaseOrigin = (window.GameIDApi && window.GameIDApi.SUPABASE_URL) || 'https://tmxgbvvravjjzkjvcwtp.supabase.co';
     function cleanImgUrl(url) {
       if (!url) return '';
       let s = String(url).trim();
@@ -464,7 +464,7 @@
       } else if (/^https?:\/\/[^/]+\/supabase\//i.test(s)) {
         s = s.replace(/^https?:\/\/[^/]+\/supabase/i, supabaseOrigin);
       }
-      return s.replace('tmugbwnvravjjzkjvfcwtp.supabase.co', 'tmxgbwnvravjjzkjvfcwtp.supabase.co');
+      return s.replace('tmugbwnvravjjzkjvfcwtp.supabase.co', 'tmxgbvvravjjzkjvcwtp.supabase.co');
     }
 
     function renderSlotCard(href, title, rawImgUrl, fallbackIcon) {
