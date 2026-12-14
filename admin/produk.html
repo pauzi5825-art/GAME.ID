@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Kelola Produk &amp; Banner — GAME.ID</title>
+  <title>Kelola Produk, Banner &amp; Pembayaran — GAME.ID</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link rel="stylesheet" href="../css/admin-produk.css">
@@ -28,13 +28,17 @@
     <main class="main-content">
       <div class="page-intro">
         <div>
-          <h1 class="headline-md">Kelola Produk &amp; Banner</h1>
-          <p class="body-sm">Atur banner promo, 5 kategori layanan, dan nominal item</p>
+          <h1 class="headline-md">Kelola Produk, Banner &amp; Pembayaran</h1>
+          <p class="body-sm">Atur banner promo, 5 kategori layanan, nominal item, dan kanal pembayaran</p>
         </div>
         <div class="intro-actions">
           <button type="button" id="open-hero-modal-btn" class="btn-theme-outline">
             <span class="material-symbols-outlined icon-sm" aria-hidden="true">panorama</span>
             <span>Banner Utama</span>
+          </button>
+          <button type="button" id="open-payment-modal-btn" class="btn-theme-outline">
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">account_balance_wallet</span>
+            <span>Pembayaran</span>
           </button>
           <button type="button" id="open-game-modal-btn" class="quick-add-btn">
             <span class="material-symbols-outlined icon-sm" aria-hidden="true">add</span>
@@ -69,7 +73,28 @@
         </div>
       </section>
 
-      <!-- BAGIAN 2: DAFTAR LAYANAN + FILTER 5 KATEGORI -->
+      <!-- BAGIAN 2: METODE PEMBAYARAN & LOGO E-WALLET -->
+      <section class="section-card" aria-labelledby="payments-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="payments-heading" class="title-md">Metode Pembayaran &amp; Logo E-Wallet</h2>
+            <p class="body-sm">Kelola QRIS, DANA, GoPay, OVO, ShopeePay, transfer bank, beserta logo</p>
+          </div>
+          <button type="button" id="inline-add-payment-btn" class="btn-theme-primary sm">
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">add_card</span>
+            <span>Tambah Metode</span>
+          </button>
+        </div>
+
+        <div id="payment-method-list" class="product-list">
+          <div class="empty-state">
+            <span class="material-symbols-outlined empty-icon" aria-hidden="true">account_balance_wallet</span>
+            <p class="body-md">Memuat daftar metode pembayaran...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAGIAN 3: DAFTAR LAYANAN + FILTER 5 KATEGORI -->
       <section class="section-card" aria-labelledby="games-heading">
         <div class="section-header">
           <div>
@@ -96,7 +121,7 @@
         </div>
       </section>
 
-      <!-- BAGIAN 3: DAFTAR NOMINAL / ITEM PER LAYANAN -->
+      <!-- BAGIAN 4: DAFTAR NOMINAL / ITEM PER LAYANAN -->
       <section class="section-card" aria-labelledby="nominals-heading">
         <div class="section-header">
           <div>
@@ -208,7 +233,126 @@
     </form>
   </div>
 
-  <!-- MODAL 2: TAMBAH / EDIT LAYANAN -->
+  <!-- MODAL 2: TAMBAH / EDIT METODE PEMBAYARAN & LOGO E-WALLET -->
+  <div id="payment-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title">
+    <form id="payment-form" class="modal-card">
+      <h2 id="payment-modal-title" class="title-md">Tambah Metode Pembayaran</h2>
+      <input type="hidden" id="edit-payment-id">
+
+      <div class="field-row-2">
+        <label class="field-group">
+          <span class="field-label">Nama Metode / E-Wallet *</span>
+          <input type="text" id="payment-name-input" class="field-input" placeholder="Contoh: DANA / QRIS / BCA" required>
+        </label>
+
+        <label class="field-group">
+          <span class="field-label">Jenis Kanal *</span>
+          <select id="payment-type-input" class="field-input" required>
+            <option value="qris">QRIS (Scan Kode QR)</option>
+            <option value="ewallet" selected>E-Wallet (DANA, GoPay, OVO, dll.)</option>
+            <option value="bank">Transfer Bank</option>
+            <option value="retail">Gerai Retail (Alfamart/Indomaret)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="field-row-2">
+        <label class="field-group">
+          <span class="field-label">Nomor E-Wallet / Rekening</span>
+          <input type="text" id="payment-number-input" class="field-input" placeholder="081234567890 (kosongkan jika QRIS)">
+        </label>
+
+        <label class="field-group">
+          <span class="field-label">Atas Nama Penerima</span>
+          <input type="text" id="payment-holder-input" class="field-input" placeholder="Contoh: GAME.ID OFFICIAL">
+        </label>
+      </div>
+
+      <div class="field-row-2">
+        <label class="field-group">
+          <span class="field-label">Biaya Admin Tambahan (Rp)</span>
+          <input type="number" id="payment-fee-input" class="field-input tabular-nums" placeholder="0" min="0" value="0">
+        </label>
+
+        <label class="field-group">
+          <span class="field-label">Urutan Tampil</span>
+          <input type="number" id="payment-order-input" class="field-input tabular-nums" placeholder="1" min="0" value="1">
+        </label>
+      </div>
+
+      <!-- Unggah Logo E-Wallet / Bank -->
+      <div class="field-group">
+        <div class="label-between">
+          <span class="field-label">Logo E-Wallet / Bank</span>
+          <div class="source-tabs" role="tablist">
+            <button type="button" class="source-tab active" data-paylogo-mode="upload">Upload File</button>
+            <button type="button" class="source-tab" data-paylogo-mode="url">Link URL</button>
+          </div>
+        </div>
+
+        <div id="paylogo-upload-panel" class="upload-box">
+          <input type="file" id="payment-logo-file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="visually-hidden">
+          <label for="payment-logo-file" class="upload-trigger">
+            <span class="material-symbols-outlined icon-md" aria-hidden="true">upload_file</span>
+            <span id="paylogo-upload-label">Pilih logo e-wallet/bank (PNG / WEBP / SVG)</span>
+          </label>
+        </div>
+
+        <div id="paylogo-url-panel" class="url-panel hidden">
+          <input type="url" id="payment-logo-url-input" class="field-input" placeholder="https://contoh.com/logo-dana.png">
+        </div>
+
+        <div id="paylogo-preview-box" class="poster-preview-box hidden">
+          <img id="paylogo-preview-img" src="" alt="Pratinjau logo metode pembayaran" style="object-fit:contain;background:#fff;padding:6px;">
+          <button type="button" id="clear-paylogo-btn" class="clear-poster-btn" title="Hapus logo">
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Unggah Gambar Kode QRIS (Muncul saat Jenis Kanal = QRIS) -->
+      <div id="qris-image-field-wrap" class="field-group hidden">
+        <div class="label-between">
+          <span class="field-label">Gambar Kode QRIS (Payfazz / Merchant)</span>
+          <div class="source-tabs" role="tablist">
+            <button type="button" class="source-tab active" data-qrisimg-mode="upload">Upload File</button>
+            <button type="button" class="source-tab" data-qrisimg-mode="url">Link URL</button>
+          </div>
+        </div>
+
+        <div id="qrisimg-upload-panel" class="upload-box">
+          <input type="file" id="payment-qris-file" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+          <label for="payment-qris-file" class="upload-trigger">
+            <span class="material-symbols-outlined icon-md" aria-hidden="true">qr_code_2</span>
+            <span id="qrisimg-upload-label">Upload gambar QRIS statis (JPG / PNG / WEBP)</span>
+          </label>
+        </div>
+
+        <div id="qrisimg-url-panel" class="url-panel hidden">
+          <input type="url" id="payment-qris-url-input" class="field-input" placeholder="https://contoh.com/qris-gameid.png">
+        </div>
+
+        <div id="qrisimg-preview-box" class="poster-preview-box hidden">
+          <img id="qrisimg-preview-img" src="" alt="Pratinjau kode QRIS" style="object-fit:contain;background:#fff;padding:6px;">
+          <button type="button" id="clear-qrisimg-btn" class="clear-poster-btn" title="Hapus gambar QRIS">
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="payment-active-checkbox" checked>
+        <span>Aktifkan metode pembayaran ini untuk pembeli</span>
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" id="close-payment-modal" class="btn-secondary">Batal</button>
+        <button type="submit" id="save-payment-btn" class="btn-primary">Simpan Metode</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL 3: TAMBAH / EDIT LAYANAN -->
   <div id="game-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="game-modal-title">
     <form id="game-form" class="modal-card">
       <h2 id="game-modal-title" class="title-md">Tambah Layanan</h2>
@@ -281,7 +425,7 @@
     </form>
   </div>
 
-  <!-- MODAL 3: TAMBAH / EDIT ITEM / NOMINAL -->
+  <!-- MODAL 4: TAMBAH / EDIT ITEM / NOMINAL -->
   <div id="product-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
     <form id="product-form" class="modal-card">
       <h2 id="product-modal-title" class="title-md">Tambah Item / Nominal</h2>
