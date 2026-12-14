@@ -181,28 +181,104 @@
 
     if (typeof window.QRCode !== 'function') return false;
 
-    new window.QRCode(containerEl, {
+    // 1. Buat QR mentah di elemen sementara
+    const tempDiv = document.createElement('div');
+    new window.QRCode(tempDiv, {
       text: payloadText,
-      width: 200,
-      height: 200,
+      width: 260,
+      height: 260,
       colorDark: '#000000',
       colorLight: '#ffffff',
       correctLevel: window.QRCode.CorrectLevel.M
     });
 
-    // Buat Data URL PNG dengan padding putih bersih untuk tombol Unduh Gambar QRIS
-    const rawCanvas = containerEl.querySelector('canvas');
-    if (rawCanvas) {
-      const exportCanvas = document.createElement('canvas');
-      const pad = 24;
-      exportCanvas.width = rawCanvas.width + pad * 2;
-      exportCanvas.height = rawCanvas.height + pad * 2;
-      const ctx = exportCanvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-      ctx.drawImage(rawCanvas, pad, pad);
-      dynamicQrisDataUrl = exportCanvas.toDataURL('image/png');
-    }
+    const rawCanvas = tempDiv.querySelector('canvas');
+    if (!rawCanvas) return false;
+
+    // 2. Gambar Kartu Resmi QRIS GAME.ID di HTML5 Canvas
+    const cardCanvas = document.createElement('canvas');
+    cardCanvas.width = 420;
+    cardCanvas.height = 540;
+    const ctx = cardCanvas.getContext('2d');
+
+    // Latar putih & border kartu
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, 420, 540);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, 416, 536);
+
+    // Aksen segitiga merah khas poster QRIS nasional
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.moveTo(0, 175);
+    ctx.lineTo(52, 245);
+    ctx.lineTo(0, 315);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(420, 390);
+    ctx.lineTo(295, 540);
+    ctx.lineTo(420, 540);
+    ctx.closePath();
+    ctx.fill();
+
+    // Header QRIS & GPN
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('QRIS', 28, 52);
+
+    ctx.font = '11px sans-serif';
+    ctx.fillStyle = '#475569';
+    ctx.fillText('QR Code Standar', 102, 40);
+    ctx.fillText('Pembayaran Nasional', 102, 54);
+
+    ctx.fillStyle = '#1d4ed8';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('GPN', 392, 50);
+
+    // Identitas Merchant & NMID
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('GAME.ID, Konter', 210, 102);
+
+    ctx.fillStyle = '#334155';
+    ctx.font = '14px sans-serif';
+    ctx.fillText('NMID : ID1026661282685', 210, 126);
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('A01', 210, 148);
+
+    // Tempel Matriks QR Dinamis di Tengah
+    ctx.drawImage(rawCanvas, 80, 165, 260, 260);
+
+    // Footer Standar QRIS
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('SATU QRIS UNTUK SEMUA', 210, 452);
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('Cek aplikasi penyelenggara di: www.aspi-qris.id', 210, 474);
+    ctx.fillText('Dicetak oleh: 93600915 (DANA Bisnis)', 210, 496);
+
+    // Ubah ukuran wadah tampilan di halaman bayar.html agar proporsional
+    containerEl.style.width = '240px';
+    containerEl.style.height = 'auto';
+    containerEl.style.padding = '0';
+    containerEl.style.overflow = 'hidden';
+
+    dynamicQrisDataUrl = cardCanvas.toDataURL('image/png');
+    const previewImg = document.createElement('img');
+    previewImg.src = dynamicQrisDataUrl;
+    previewImg.alt = 'Kartu QRIS GAME.ID, Konter';
+    previewImg.style.width = '100%';
+    previewImg.style.display = 'block';
+    previewImg.style.borderRadius = '12px';
+    containerEl.appendChild(previewImg);
 
     return true;
   }
