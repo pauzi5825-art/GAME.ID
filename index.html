@@ -54,7 +54,7 @@
               <span class="badge-primary">Promo Top Up</span>
               <h1 class="hero-title">Bonus Diamond Hingga 15%</h1>
               <div class="hero-cta-wrap">
-                <a href="#katalog-topup" class="hero-cta">
+                <a href="#katalog-populer" class="hero-cta">
                   <span>Top Up Sekarang</span>
                   <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
                 </a>
@@ -73,9 +73,17 @@
         </div>
       </section>
 
-      <!-- 3. Bilah Navigasi 5 Kategori -->
+      <!-- 3. Bilah Navigasi Kategori -->
       <section class="category-strip-wrap" aria-label="Kategori layanan utama">
         <div class="category-strip no-scrollbar">
+          <a href="#katalog-populer" class="category-item">
+            <span class="category-badge-hot">Top</span>
+            <span class="category-icon-box">
+              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">local_fire_department</span>
+            </span>
+            <span class="category-label">Populer</span>
+          </a>
+
           <a href="#katalog-topup" class="category-item">
             <span class="category-icon-box">
               <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">diamond</span>
@@ -114,7 +122,28 @@
         </div>
       </section>
 
-      <!-- 4A. Rak 1: Top Up Game -->
+      <!-- 4A. Rak Populer -->
+      <section id="katalog-populer" class="catalog-section" aria-labelledby="heading-populer">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">local_fire_department</span>
+            <h2 id="heading-populer" class="section-title">Populer</h2>
+          </div>
+          <a href="#katalog-populer" class="see-all-link">
+            <span>Lihat Semua</span>
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <div id="grid-populer" class="grid-4">
+          <div class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
+            <span class="poster-slot-label">Memuat...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4B. Rak 1: Top Up Game -->
       <section id="katalog-topup" class="catalog-section" aria-labelledby="heading-topup">
         <div class="section-header">
           <div class="section-title-group">
@@ -135,7 +164,7 @@
         </div>
       </section>
 
-      <!-- 4B. Rak 2: Gift Card & Voucher -->
+      <!-- 4C. Rak 2: Gift Card & Voucher -->
       <section id="katalog-voucher" class="catalog-section" aria-labelledby="heading-voucher">
         <div class="section-header">
           <div class="section-title-group">
@@ -156,7 +185,7 @@
         </div>
       </section>
 
-      <!-- 4C. Rak 3: Item -->
+      <!-- 4D. Rak 3: Item -->
       <section id="katalog-item" class="catalog-section" aria-labelledby="heading-item">
         <div class="section-header">
           <div class="section-title-group">
@@ -177,7 +206,7 @@
         </div>
       </section>
 
-      <!-- 4D. Rak 4: Koin -->
+      <!-- 4E. Rak 4: Koin -->
       <section id="katalog-koin" class="catalog-section" aria-labelledby="heading-koin">
         <div class="section-header">
           <div class="section-title-group">
@@ -198,7 +227,7 @@
         </div>
       </section>
 
-      <!-- 4E. Rak 5: Joki -->
+      <!-- 4F. Rak 5: Joki -->
       <section id="katalog-joki" class="catalog-section" aria-labelledby="heading-joki">
         <div class="section-header">
           <div class="section-title-group">
@@ -292,7 +321,7 @@
           <span class="material-symbols-outlined icon-filled" style="font-size: 22px;" aria-hidden="true">home</span>
           <span>Beranda</span>
         </a>
-        <a href="#katalog-topup" class="bottom-nav-item">
+        <a href="#katalog-populer" class="bottom-nav-item">
           <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">favorite</span>
           <span>Favorit</span>
         </a>
@@ -323,6 +352,10 @@
         <a href="index.html" class="drawer-link">
           <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">home</span>
           <span>Beranda</span>
+        </a>
+        <a href="#katalog-populer" class="drawer-link">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">local_fire_department</span>
+          <span>Populer</span>
         </a>
         <a href="#katalog-topup" class="drawer-link">
           <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">sports_esports</span>
@@ -481,14 +514,35 @@
       `;
     }
 
-    const [{ data: games }, { data: products }] = await Promise.all([
-      sb.from('games').select('id, name, slug, category, banner_url').order('name', { ascending: true }),
-      sb.from('products').select('id, game_id, name, category, price, is_active').eq('is_active', true).order('price', { ascending: true })
-    ]);
+    let gamesRes = await sb.from('games').select('id, name, slug, category, banner_url, is_popular').order('name', { ascending: true });
+    if (gamesRes.error) {
+      gamesRes = await sb.from('games').select('id, name, slug, category, banner_url').order('name', { ascending: true });
+    }
+    const productsRes = await sb.from('products').select('id, game_id, name, category, price, is_active').eq('is_active', true).order('price', { ascending: true });
 
-    const allGames = games || [];
-    const allProducts = products || [];
+    const allGames = gamesRes.data || [];
+    const allProducts = productsRes.data || [];
     const gameMap = new Map(allGames.map(g => [String(g.id), g]));
+
+    // Render Rak Populer
+    const populerGridEl = document.getElementById('grid-populer');
+    const populerSecEl = document.getElementById('katalog-populer');
+    if (populerGridEl) {
+      const popularGames = allGames.filter(g => g.is_popular === true || g.category === 'populer');
+      if (popularGames.length > 0) {
+        populerGridEl.innerHTML = popularGames.map(g => {
+          const targetCat = (g.category && g.category !== 'populer') ? g.category : 'top-up';
+          return renderSlotCard(
+            `game.html?slug=${encodeURIComponent(g.slug)}&cat=${encodeURIComponent(targetCat)}`,
+            g.name,
+            g.banner_url,
+            'local_fire_department'
+          );
+        }).join('');
+      } else {
+        populerGridEl.innerHTML = `<p style="grid-column:1/-1;font-size:13px;color:var(--on-surface-variant);">Belum ada game populer yang ditandai.</p>`;
+      }
+    }
 
     function renderCategoryShelf(catKey, gridElementId, fallbackIcon, emptyMessage) {
       const gridEl = document.getElementById(gridElementId);
@@ -508,7 +562,13 @@
         });
       }
 
-      allGames.filter(g => (g.category || 'top-up') === catKey).forEach(g => {
+      allGames.filter(g => {
+        const gCat = g.category || 'top-up';
+        if (catKey === 'top-up') {
+          return gCat === 'top-up' || gCat === 'populer';
+        }
+        return gCat === catKey;
+      }).forEach(g => {
         cards.push(renderSlotCard(
           `game.html?slug=${encodeURIComponent(g.slug)}&cat=${encodeURIComponent(catKey)}`,
           g.name,
