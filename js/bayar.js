@@ -4,35 +4,12 @@
       ? window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim())
       : null);
 
-  // 1. Pengaturan Tema (Terang / Gelap)
-  const themeBtn = document.getElementById('theme-toggle');
-  const themeIcon = document.getElementById('theme-icon');
-
-  function applyTheme(mode) {
-    if (mode === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      if (themeIcon) themeIcon.textContent = 'light_mode';
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-      if (themeIcon) themeIcon.textContent = 'dark_mode';
-    }
-    try {
-      localStorage.setItem('gameid_theme', mode);
-    } catch (e) {}
-  }
-
-  if (themeBtn) {
-    themeBtn.addEventListener('click', function () {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      applyTheme(isDark ? 'light' : 'dark');
-    });
-  }
-
+  document.documentElement.removeAttribute('data-theme');
   try {
-    if (localStorage.getItem('gameid_theme') === 'dark') applyTheme('dark');
+    localStorage.removeItem('gameid_theme');
   } catch (e) {}
 
-  // 2. Helper Format, Notifikasi & Generator QRIS Dinamis EMVCo
+  // 1. Helper Format, Notifikasi & Generator QRIS Dinamis EMVCo
   function formatRp(num) {
     return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
   }
@@ -82,7 +59,7 @@
     return nextPayload + computeQrisCrc16(nextPayload);
   }
 
-  // 3. Kontrol Pop-Up Status (processing | success | failed)
+  // 2. Kontrol Pop-Up Status (processing | success | failed)
   const popupBackdrop = document.getElementById('payment-popup');
   const animProcessing = document.getElementById('anim-processing');
   const animSuccess = document.getElementById('anim-success');
@@ -124,7 +101,7 @@
     });
   }
 
-  // 4. Data Tujuan Pembayaran (Fallback + Dinamis dari Supabase payment_methods)
+  // 3. Data Tujuan Pembayaran (Fallback + Dinamis dari Supabase payment_methods)
   const WALLET_DESTINATIONS = {
     dana: { type: 'ewallet', number: '0857-0000-0000', holder: 'a.n. GAME.ID (DANA)', logo_url: '', qris_url: '', qris_payload: '' },
     gopay: { type: 'ewallet', number: '0857-0000-0000', holder: 'a.n. GAME.ID (GoPay)', logo_url: '', qris_url: '', qris_payload: '' },
@@ -181,7 +158,6 @@
 
     if (typeof window.QRCode !== 'function') return false;
 
-    // 1. Buat QR mentah di elemen sementara
     const tempDiv = document.createElement('div');
     new window.QRCode(tempDiv, {
       text: payloadText,
@@ -195,20 +171,17 @@
     const rawCanvas = tempDiv.querySelector('canvas');
     if (!rawCanvas) return false;
 
-    // 2. Gambar Kartu Resmi QRIS GAME.ID di HTML5 Canvas
     const cardCanvas = document.createElement('canvas');
     cardCanvas.width = 420;
     cardCanvas.height = 540;
     const ctx = cardCanvas.getContext('2d');
 
-    // Latar putih & border kartu
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, 420, 540);
     ctx.strokeStyle = '#e2e8f0';
     ctx.lineWidth = 4;
     ctx.strokeRect(2, 2, 416, 536);
 
-    // Aksen segitiga merah khas poster QRIS nasional
     ctx.fillStyle = '#dc2626';
     ctx.beginPath();
     ctx.moveTo(0, 175);
@@ -224,7 +197,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Header QRIS & GPN
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 28px sans-serif';
     ctx.textAlign = 'left';
@@ -240,7 +212,6 @@
     ctx.textAlign = 'right';
     ctx.fillText('GPN', 392, 50);
 
-    // Identitas Merchant & NMID
     ctx.textAlign = 'center';
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 22px sans-serif';
@@ -252,10 +223,8 @@
     ctx.font = 'bold 14px sans-serif';
     ctx.fillText('A01', 210, 148);
 
-    // Tempel Matriks QR Dinamis di Tengah
     ctx.drawImage(rawCanvas, 80, 165, 260, 260);
 
-    // Footer Standar QRIS
     ctx.fillStyle = '#1e293b';
     ctx.font = 'bold 14px sans-serif';
     ctx.fillText('SATU QRIS UNTUK SEMUA', 210, 452);
@@ -265,7 +234,6 @@
     ctx.fillText('Cek aplikasi penyelenggara di: www.aspi-qris.id', 210, 474);
     ctx.fillText('Dicetak oleh: 93600915 (DANA Bisnis)', 210, 496);
 
-    // Ubah ukuran wadah tampilan di halaman bayar.html agar proporsional
     containerEl.style.width = '240px';
     containerEl.style.height = 'auto';
     containerEl.style.padding = '0';
@@ -306,7 +274,6 @@
     document.getElementById('dest-account-number').textContent = dest.number || '-';
     document.getElementById('dest-account-holder').textContent = dest.holder || 'a.n. GAME.ID';
 
-    // Tampilkan logo metode pembayaran bila tersedia
     if (logoImg && fallbackIcon) {
       if (dest.logo_url && dest.logo_url.trim() !== '') {
         logoImg.src = dest.logo_url.trim();
@@ -387,7 +354,6 @@
 
     applyStatusBadge(order.status);
 
-    // Tampilkan pop-up sesuai status terkini di database
     const s = (order.status || '').toLowerCase();
     if (['berhasil', 'paid', 'success', 'done', 'completed'].includes(s)) {
       stopAutoPolling();
@@ -402,7 +368,7 @@
     }
   }
 
-  // 5. Hitung Mundur 30 Menit dari Waktu Pembuatan Pesanan
+  // 4. Hitung Mundur 30 Menit dari Waktu Pembuatan Pesanan
   function startCountdown(createdAtIso) {
     const countdownEl = document.getElementById('countdown-text');
     const createdMs = createdAtIso ? new Date(createdAtIso).getTime() : Date.now();
@@ -427,7 +393,7 @@
     }, 1000);
   }
 
-  // 6. Tombol Salin Nomor, Nominal & Unduh Gambar QRIS
+  // 5. Tombol Salin Nomor, Nominal & Unduh Gambar QRIS
   document.getElementById('copy-number-btn').addEventListener('click', function () {
     const num = document.getElementById('dest-account-number').textContent.replace(/-/g, '');
     navigator.clipboard.writeText(num).then(function () {
@@ -491,7 +457,7 @@
     });
   }
 
-  // 7. Aksi Tombol "Saya Sudah Bayar" & "Cek Status Pesanan"
+  // 6. Aksi Tombol "Saya Sudah Bayar" & "Cek Status Pesanan"
   document.getElementById('btn-confirm-paid').addEventListener('click', async function () {
     if (!sb || !currentOrder) return;
 
@@ -536,7 +502,7 @@
     }, 700);
   });
 
-  // 8. Pantau Perubahan Status Admin Secara Real-Time + Auto-Polling Cadangan
+  // 7. Pantau Perubahan Status Admin Secara Real-Time + Auto-Polling Cadangan
   function subscribeOrderUpdates(orderId) {
     if (!sb || !orderId) return;
 
@@ -597,7 +563,7 @@
     }
   });
 
-  // 9. Muat Konfigurasi Pembayaran & Data Pesanan Berdasarkan ?invoice=...
+  // 8. Muat Konfigurasi Pembayaran & Data Pesanan Berdasarkan ?invoice=...
   async function loadPaymentDestinations() {
     const { data: pmData, error: pmError } = await sb
       .from('payment_methods')

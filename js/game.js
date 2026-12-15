@@ -4,35 +4,12 @@
       ? window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim())
       : null);
 
-  // 1. Pengaturan Tema (Terang / Gelap)
-  const themeBtn = document.getElementById('theme-toggle');
-  const themeIcon = document.getElementById('theme-icon');
-
-  function applyTheme(mode) {
-    if (mode === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      if (themeIcon) themeIcon.textContent = 'light_mode';
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-      if (themeIcon) themeIcon.textContent = 'dark_mode';
-    }
-    try {
-      localStorage.setItem('gameid_theme', mode);
-    } catch (e) {}
-  }
-
-  if (themeBtn) {
-    themeBtn.addEventListener('click', function () {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      applyTheme(isDark ? 'light' : 'dark');
-    });
-  }
-
+  document.documentElement.removeAttribute('data-theme');
   try {
-    if (localStorage.getItem('gameid_theme') === 'dark') applyTheme('dark');
+    localStorage.removeItem('gameid_theme');
   } catch (e) {}
 
-  // 2. Helper UI & Format Rupiah
+  // 1. Helper UI & Format Rupiah
   function formatRp(num) {
     return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
   }
@@ -49,7 +26,7 @@
     }, 4000);
   }
 
-  // 3. State Pilihan Checkout
+  // 2. State Pilihan Checkout
   let currentUser = null;
   let userWhatsapp = '';
   let activeGame = {
@@ -242,7 +219,7 @@
     }
   }
 
-  // 4. Muat Data Game, Produk, Metode Bayar Aktif, dan Profil Akun dari Supabase
+  // 3. Muat Data Game, Produk, Metode Bayar Aktif, dan Profil Akun dari Supabase
   async function initPage() {
     const params = new URLSearchParams(window.location.search);
     const slugParam = params.get('game') || params.get('slug');
@@ -313,7 +290,7 @@
     renderNominals([]);
   }
 
-  // 5. Preview ID Akun
+  // 4. Preview ID Akun
   const idInput = document.getElementById('game-id-input');
   const zoneInput = document.getElementById('game-zone-input');
   const previewBox = document.getElementById('account-preview');
@@ -332,7 +309,7 @@
   if (idInput) idInput.addEventListener('input', updateIdPreview);
   if (zoneInput) zoneInput.addEventListener('input', updateIdPreview);
 
-  // 6. Modal Konfirmasi & Simpan Transaksi ke Supabase
+  // 5. Modal Konfirmasi & Simpan Transaksi ke Supabase
   const backdrop = document.getElementById('confirm-backdrop');
   const payBtn = document.getElementById('pay-btn');
   const cancelConfirm = document.getElementById('cancel-confirm');
