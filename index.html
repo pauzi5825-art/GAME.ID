@@ -445,24 +445,84 @@
       } catch (err) {}
     }
 
+    // Batas ikon awal per perangkat: 16 (2 baris x 8) di laptop/desktop, 8 (2 baris x 4) di HP
+    function getInitialLimit() {
+      return window.matchMedia('(min-width: 768px)').matches ? 16 : 8;
+    }
+
+    const expandedSections = new Set();
+
+    function applySectionLimit(sec) {
+      if (!sec) return;
+      const cards = Array.from(sec.querySelectorAll('.poster-slot-item'));
+      const seeAllBtn = sec.querySelector('.see-all-link');
+      const limit = getInitialLimit();
+      const isExpanded = expandedSections.has(sec.id);
+
+      cards.forEach(function (card, idx) {
+        card.style.display = (isExpanded || idx < limit) ? '' : 'none';
+      });
+
+      if (seeAllBtn) {
+        if (cards.length <= limit) {
+          seeAllBtn.style.display = 'none';
+        } else {
+          seeAllBtn.style.display = '';
+          const labelSpan = seeAllBtn.querySelector('span:first-child');
+          const iconSpan = seeAllBtn.querySelector('.material-symbols-outlined');
+          if (labelSpan) labelSpan.textContent = isExpanded ? 'Tutup' : 'Lihat Semua';
+          if (iconSpan) iconSpan.textContent = isExpanded ? 'expand_less' : 'chevron_right';
+        }
+      }
+    }
+
+    function applyAllSectionLimits() {
+      document.querySelectorAll('.catalog-section').forEach(applySectionLimit);
+    }
+
+    document.querySelectorAll('.catalog-section .see-all-link').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        const sec = link.closest('.catalog-section');
+        if (!sec) return;
+        e.preventDefault();
+        if (expandedSections.has(sec.id)) {
+          expandedSections.delete(sec.id);
+        } else {
+          expandedSections.add(sec.id);
+        }
+        applySectionLimit(sec);
+      });
+    });
+
+    window.addEventListener('resize', function () {
+      const searchEl = document.getElementById('marketplace-search');
+      if (!searchEl || !searchEl.value.trim()) {
+        applyAllSectionLimits();
+      }
+    });
+
     const searchForm = document.querySelector('.search-form');
     const searchInput = document.getElementById('marketplace-search');
 
     function filterBerandaItems(rawQuery) {
       const keyword = String(rawQuery || '').toLowerCase().trim();
-      const targetCards = document.querySelectorAll('.poster-slot-item');
 
+      if (!keyword) {
+        document.querySelectorAll('.catalog-section').forEach(function (sec) {
+          sec.style.display = '';
+          applySectionLimit(sec);
+        });
+        return;
+      }
+
+      const targetCards = document.querySelectorAll('.poster-slot-item');
       targetCards.forEach(function (card) {
         const cardText = (card.textContent || '').toLowerCase();
-        const isMatch = !keyword || cardText.includes(keyword);
+        const isMatch = cardText.includes(keyword);
         card.style.display = isMatch ? '' : 'none';
       });
 
       document.querySelectorAll('.catalog-section').forEach(function (sec) {
-        if (!keyword) {
-          sec.style.display = '';
-          return;
-        }
         const cardsInSec = sec.querySelectorAll('.poster-slot-item');
         if (cardsInSec.length === 0) return;
         const hasVisible = Array.from(cardsInSec).some(c => c.style.display !== 'none');
@@ -526,7 +586,6 @@
 
     // Render Rak Populer
     const populerGridEl = document.getElementById('grid-populer');
-    const populerSecEl = document.getElementById('katalog-populer');
     if (populerGridEl) {
       const popularGames = allGames.filter(g => g.is_popular === true || g.category === 'populer');
       if (popularGames.length > 0) {
@@ -603,6 +662,9 @@
     renderCategoryShelf('item', 'grid-item', 'inventory_2', 'Belum ada Item tersedia.');
     renderCategoryShelf('koin', 'grid-koin', 'monetization_on', 'Belum ada Koin tersedia.');
     renderCategoryShelf('joki', 'grid-joki', 'military_tech', 'Belum ada layanan Joki tersedia.');
+
+    // Terapkan batas awal sesuai perangkat (laptop vs HP)
+    applyAllSectionLimits();
 
     if (searchInput && searchInput.value.trim()) {
       filterBerandaItems(searchInput.value);
