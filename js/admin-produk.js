@@ -5,6 +5,7 @@
   try { localStorage.removeItem('gameid_theme'); } catch (e) {}
 
   const CATEGORY_LABELS = {
+    'populer': 'Populer',
     'top-up': 'Top Up Game',
     'voucher': 'Gift Card & Voucher',
     'item': 'Item',
@@ -701,7 +702,6 @@
 
   // Event Delegasi Global di Main Content (Banner & Pembayaran)
   document.querySelector('.main-content').addEventListener('click', async function (e) {
-    // Aksi Banner Utama
     const editHeroBtn = e.target.closest('[data-edit-hero]');
     if (editHeroBtn) {
       const item = heroBannersList.find(x => String(x.id) === editHeroBtn.getAttribute('data-edit-hero'));
@@ -733,7 +733,6 @@
       return;
     }
 
-    // Aksi Metode Pembayaran
     const editPayBtn = e.target.closest('[data-edit-pay]');
     if (editPayBtn) {
       const pm = paymentMethodsList.find(x => String(x.id) === editPayBtn.getAttribute('data-edit-pay'));
@@ -766,7 +765,7 @@
   });
 
   // =========================================================
-  // LAYANAN & 5 KATEGORI
+  // LAYANAN & KATEGORI (TERMASUK POPULER)
   // =========================================================
   let posterMode = 'upload';
   let selectedPosterFile = null;
@@ -845,6 +844,10 @@
   let productsList = [];
   let activeCategoryFilter = 'all';
 
+  function isPopularGame(g) {
+    return g && (g.is_popular === true || g.category === 'populer');
+  }
+
   document.querySelectorAll('[data-filter-cat]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       activeCategoryFilter = btn.getAttribute('data-filter-cat') || 'all';
@@ -880,7 +883,9 @@
 
     const filteredGames = activeCategoryFilter === 'all'
       ? gamesList
-      : gamesList.filter(g => (g.category || 'top-up') === activeCategoryFilter);
+      : activeCategoryFilter === 'populer'
+        ? gamesList.filter(g => isPopularGame(g))
+        : gamesList.filter(g => (g.category || 'top-up') === activeCategoryFilter);
 
     if (filteredGames.length === 0) {
       listEl.innerHTML = `
@@ -900,13 +905,16 @@
         ? `<img src="${g.banner_url}" alt="${g.name}">`
         : '<span class="material-symbols-outlined">sports_esports</span>';
 
+      const baseCat = (g.category && g.category !== 'populer') ? g.category : 'top-up';
+      const popBadge = isPopularGame(g) ? ' • <strong>Populer</strong>' : '';
+
       return `
         <div class="game-item ${isSelected ? 'selected' : ''}" data-select-game="${g.id}">
           <div class="game-item-left">
             <div class="game-thumb">${thumbHtml}</div>
             <div class="game-text">
               <span class="item-title">${g.name}</span>
-              <span class="body-sm"><strong>${getCategoryLabel(g.category)}</strong> • ${g.requires_zone === false ? 'Tanpa Zone' : 'ID + Zone'}</span>
+              <span class="body-sm"><strong>${getCategoryLabel(baseCat)}</strong>${popBadge} • ${g.requires_zone === false ? 'Tanpa Zone' : 'ID + Zone'}</span>
             </div>
           </div>
           <div class="item-actions">
@@ -937,7 +945,8 @@
     }
 
     const activeGame = gamesList.find(g => String(g.id) === String(selectedGameId));
-    subEl.textContent = 'Layanan: ' + (activeGame ? activeGame.name + ' [' + getCategoryLabel(activeGame.category) + ']' : '-');
+    const displayCat = activeGame && activeGame.category === 'populer' ? 'top-up' : (activeGame && activeGame.category);
+    subEl.textContent = 'Layanan: ' + (activeGame ? activeGame.name + ' [' + getCategoryLabel(displayCat) + (isPopularGame(activeGame) ? ' + Populer' : '') + ']' : '-');
 
     const { data, error } = await sb
       .from('products')
@@ -991,6 +1000,7 @@
   const gameModal = document.getElementById('game-modal');
   const gameForm = document.getElementById('game-form');
   const gameCategoryInput = document.getElementById('game-category-input');
+  const gamePopularCheckbox = document.getElementById('game-popular-checkbox');
 
   gameCategoryInput.addEventListener('change', function () {
     const zoneCb = document.getElementById('game-zone-checkbox');
@@ -1003,7 +1013,15 @@
     document.getElementById('game-modal-title').textContent = 'Tambah Layanan';
     document.getElementById('edit-game-id').value = '';
     gameForm.reset();
-    gameCategoryInput.value = activeCategoryFilter !== 'all' ? activeCategoryFilter : 'top-up';
+
+    if (activeCategoryFilter === 'populer') {
+      gameCategoryInput.value = 'top-up';
+      if (gamePopularCheckbox) gamePopularCheckbox.checked = true;
+    } else {
+      gameCategoryInput.value = activeCategoryFilter !== 'all' ? activeCategoryFilter : 'top-up';
+      if (gamePopularCheckbox) gamePopularCheckbox.checked = false;
+    }
+
     selectedPosterFile = null;
     existingPosterUrl = '';
     uploadFileLabel.textContent = 'Pilih gambar dari perangkat (JPG/PNG/WEBP)';
@@ -1021,13 +1039,14 @@
     e.preventDefault();
     const editId = document.getElementById('edit-game-id').value;
     const categoryVal = gameCategoryInput.value || 'top-up';
+    const isPopularVal = gamePopularCheckbox ? gamePopularCheckbox.checked : false;
     const nameVal = document.getElementById('game-name-input').value.trim();
     const slugVal = makeSlug(document.getElementById('game-slug-input').value.trim() || nameVal);
     const descVal = document.getElementById('game-desc-input').value.trim();
     const requiresZone = document.getElementById('game-zone-checkbox').checked;
 
     const finalBannerUrl = await resolvePosterUrl(slugVal);
-    const payload = {
+    const basePayload = {
       name: nameVal,
       slug: slugVal,
       category: categoryVal,
@@ -1036,9 +1055,21 @@
       requires_zone: requiresZone
     };
 
-    const res = editId
-      ? await sb.from('games').update(payload).eq('id', editId)
-      : await sb.from('games').insert([payload]);
+    const fullPayload = Object.assign({}, basePayload, { is_popular: isPopularVal });
+
+    let res = editId
+      ? await sb.from('games').update(fullPayload).eq('id', editId)
+      : await sb.from('games').insert([fullPayload]);
+
+    // Fallback bila kolom is_popular belum ditambahkan di database
+    if (res.error && /column .*is_popular.* does not exist/i.test(res.error.message)) {
+      const fallbackPayload = Object.assign({}, basePayload, {
+        category: isPopularVal && categoryVal === 'top-up' ? 'populer' : categoryVal
+      });
+      res = editId
+        ? await sb.from('games').update(fallbackPayload).eq('id', editId)
+        : await sb.from('games').insert([fallbackPayload]);
+    }
 
     if (res.error) {
       showStatus('error', 'error', 'Gagal menyimpan layanan: ' + res.error.message);
@@ -1057,7 +1088,7 @@
     }
 
     gameModal.classList.remove('open');
-    showStatus('success', 'check_circle', 'Layanan & kategori berhasil disimpan.');
+    showStatus('success', 'check_circle', 'Layanan, kategori & status populer berhasil disimpan.');
     await loadGames();
   });
 
@@ -1072,7 +1103,8 @@
       if (!g) return;
       document.getElementById('game-modal-title').textContent = 'Edit Layanan & Kategori';
       document.getElementById('edit-game-id').value = g.id;
-      gameCategoryInput.value = g.category || 'top-up';
+      gameCategoryInput.value = (g.category && g.category !== 'populer') ? g.category : 'top-up';
+      if (gamePopularCheckbox) gamePopularCheckbox.checked = isPopularGame(g);
       document.getElementById('game-name-input').value = g.name || '';
       document.getElementById('game-slug-input').value = g.slug || '';
       document.getElementById('game-banner-input').value = g.banner_url || '';
@@ -1123,7 +1155,10 @@
     document.getElementById('product-modal-title').textContent = 'Tambah Item / Nominal';
     document.getElementById('edit-product-id').value = '';
     productForm.reset();
-    productCategoryInput.value = (activeGame && activeGame.category) || 'top-up';
+    const defaultCat = activeGame && activeGame.category && activeGame.category !== 'populer'
+      ? activeGame.category
+      : 'top-up';
+    productCategoryInput.value = defaultCat;
     document.getElementById('product-active-checkbox').checked = true;
     productModal.classList.add('open');
   });

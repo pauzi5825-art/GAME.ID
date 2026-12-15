@@ -29,7 +29,7 @@
       <div class="page-intro">
         <div>
           <h1 class="headline-md">Kelola Produk, Banner &amp; Pembayaran</h1>
-          <p class="body-sm">Atur banner promo, 5 kategori layanan, nominal item, dan kanal pembayaran</p>
+          <p class="body-sm">Atur banner promo, kategori populer &amp; 5 kategori layanan, nominal item, dan kanal pembayaran</p>
         </div>
         <div class="intro-actions">
           <button type="button" id="open-hero-modal-btn" class="btn-theme-outline">
@@ -94,18 +94,19 @@
         </div>
       </section>
 
-      <!-- BAGIAN 3: DAFTAR LAYANAN + FILTER 5 KATEGORI -->
+      <!-- BAGIAN 3: DAFTAR LAYANAN + FILTER KATEGORI -->
       <section class="section-card" aria-labelledby="games-heading">
         <div class="section-header">
           <div>
             <h2 id="games-heading" class="title-md">Daftar Layanan</h2>
-            <p class="body-sm">Klik layanan untuk atur item/harga, atau klik ikon pensil untuk edit kategori</p>
+            <p class="body-sm">Klik layanan untuk atur item/harga, atau klik ikon pensil untuk edit kategori &amp; status populer</p>
           </div>
           <span id="games-count-label" class="body-sm tabular-nums">0 layanan</span>
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
           <button type="button" class="source-tab active" data-filter-cat="all">Semua</button>
+          <button type="button" class="source-tab" data-filter-cat="populer">Populer</button>
           <button type="button" class="source-tab" data-filter-cat="top-up">Top Up Game</button>
           <button type="button" class="source-tab" data-filter-cat="voucher">Gift Card &amp; Voucher</button>
           <button type="button" class="source-tab" data-filter-cat="item">Item</button>
@@ -359,7 +360,7 @@
       <input type="hidden" id="edit-game-id">
 
       <label class="field-group">
-        <span class="field-label">Kategori Layanan *</span>
+        <span class="field-label">Kategori Utama Layanan *</span>
         <select id="game-category-input" class="field-input" required>
           <option value="top-up">Top Up Game</option>
           <option value="voucher">Gift Card &amp; Voucher</option>
@@ -367,6 +368,11 @@
           <option value="koin">Koin</option>
           <option value="joki">Joki</option>
         </select>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="game-popular-checkbox">
+        <span>Tampilkan juga di kategori <strong>Populer</strong> beranda</span>
       </label>
 
       <label class="field-group">
