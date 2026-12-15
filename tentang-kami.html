@@ -267,38 +267,6 @@
         font-size: 21px;
       }
     }
-
-    [data-theme="dark"] .about-shell {
-      background: #0b1120;
-      color: #f1f5f9;
-    }
-
-    [data-theme="dark"] .stat-box,
-    [data-theme="dark"] .info-card,
-    [data-theme="dark"] .cta-box {
-      background: #111827;
-      border-color: #1f2937;
-    }
-
-    [data-theme="dark"] .pillar-item {
-      border-color: #1f2937;
-    }
-
-    [data-theme="dark"] .info-card p,
-    [data-theme="dark"] .stat-label,
-    [data-theme="dark"] .step-text span,
-    [data-theme="dark"] .cta-box p {
-      color: #94a3b8;
-    }
-
-    [data-theme="dark"] .step-row {
-      background: rgba(59, 130, 246, 0.08);
-    }
-
-    [data-theme="dark"] .cta-btn-secondary {
-      color: #f1f5f9;
-      border-color: #334155;
-    }
   </style>
 </head>
 <body>
@@ -314,9 +282,6 @@
             <img src="asset/logo.png" alt="GAME.ID" class="brand-logo">
           </a>
         </div>
-        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Ganti Tema">
-          <span id="theme-icon" class="material-symbols-outlined">dark_mode</span>
-        </button>
       </div>
     </header>
 
@@ -326,7 +291,7 @@
       <section class="about-hero">
         <div class="about-badge">
           <span class="material-symbols-outlined" style="font-size:16px;">verified</span>
-          <span>Marketplace Top Up & Produk Digital Indonesia</span>
+          <span>Marketplace Top Up &amp; Produk Digital Indonesia</span>
         </div>
         <h1>Top Up Game Cepat, Aman, dan Tanpa Ribet di GAME.ID</h1>
         <p>
@@ -341,12 +306,12 @@
           <span class="stat-label">Kepuasan Pelanggan</span>
         </div>
         <div class="stat-box">
-          <span class="stat-value">QRIS & E-Wallet</span>
+          <span class="stat-value">QRIS &amp; E-Wallet</span>
           <span class="stat-label">Nominal Otomatis</span>
         </div>
         <div class="stat-box">
           <span class="stat-value">Real-Time</span>
-          <span class="stat-label">Pantau Status & SN</span>
+          <span class="stat-label">Pantau Status &amp; SN</span>
         </div>
       </section>
 
@@ -382,7 +347,7 @@
           <div class="pillar-item">
             <div class="pillar-head">
               <span class="material-symbols-outlined">confirmation_number</span>
-              <span>Gift Card & Voucher</span>
+              <span>Gift Card &amp; Voucher</span>
             </div>
             <p>Kode voucher resmi untuk penukaran saldo game, Google Play, maupun platform hiburan digital.</p>
           </div>
@@ -390,7 +355,7 @@
           <div class="pillar-item">
             <div class="pillar-head">
               <span class="material-symbols-outlined">inventory_2</span>
-              <span>Item & Koin</span>
+              <span>Item &amp; Koin</span>
             </div>
             <p>Beragam paket membership, starlight, twilight pass, dan item khusus dengan harga kompetitif.</p>
           </div>
@@ -415,7 +380,7 @@
           <div class="step-row">
             <span class="step-num">1</span>
             <div class="step-text">
-              <strong>Pilih Game & Nominal Produk</strong>
+              <strong>Pilih Game &amp; Nominal Produk</strong>
               <span>Tentukan layanan game yang diinginkan, masukkan User ID / Zone ID dengan benar, dan pilih paket nominal.</span>
             </div>
           </div>
@@ -429,7 +394,7 @@
           <div class="step-row">
             <span class="step-num">3</span>
             <div class="step-text">
-              <strong>Pesanan Diproses & Bukti SN Terbit</strong>
+              <strong>Pesanan Diproses &amp; Bukti SN Terbit</strong>
               <span>Setelah pembayaran terverifikasi, pesanan langsung diproses dan status berubah menjadi Berhasil lengkap dengan kode SN.</span>
             </div>
           </div>
@@ -455,36 +420,5 @@
       </section>
     </main>
   </div>
-
-  <script>
-    (function () {
-      const themeBtn = document.getElementById('theme-toggle');
-      const themeIcon = document.getElementById('theme-icon');
-
-      function applyTheme(mode) {
-        if (mode === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
-          if (themeIcon) themeIcon.textContent = 'light_mode';
-        } else {
-          document.documentElement.removeAttribute('data-theme');
-          if (themeIcon) themeIcon.textContent = 'dark_mode';
-        }
-        try {
-          localStorage.setItem('gameid_theme', mode);
-        } catch (e) {}
-      }
-
-      if (themeBtn) {
-        themeBtn.addEventListener('click', function () {
-          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-          applyTheme(isDark ? 'light' : 'dark');
-        });
-      }
-
-      try {
-        if (localStorage.getItem('gameid_theme') === 'dark') applyTheme('dark');
-      } catch (e) {}
-    })();
-  </script>
 </body>
 </html>
