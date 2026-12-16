@@ -53,6 +53,19 @@
     }, 4000);
   }
 
+  function setSubmitBusy(form, submitter, isBusy) {
+    const btn = submitter || (form && form.querySelector('button[type="submit"]'));
+    if (!btn) return;
+    if (isBusy) {
+      if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+    } else {
+      btn.disabled = false;
+      if (btn.dataset.origLabel) btn.textContent = btn.dataset.origLabel;
+    }
+  }
+
   async function guardAdmin() {
     if (!sb) {
       window.location.href = 'login.html';
@@ -91,45 +104,92 @@
     });
   }
 
-  function compressImageToDataUrl(file, maxSide) {
+  function compressImage(file, maxSide, quality) {
     return new Promise(function (resolve, reject) {
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-          let w = img.width, h = img.height;
-          if (w > maxSide || h > maxSide) {
-            if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
-            else { w = Math.round((w * maxSide) / h); h = maxSide; }
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(objectUrl);
+        let w = img.width;
+        let h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w > h) {
+            h = Math.round((h * maxSide) / w);
+            w = maxSide;
+          } else {
+            w = Math.round((w * maxSide) / h);
+            h = maxSide;
           }
-          const canvas = document.createElement('canvas');
-          canvas.width = w; canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/webp', 0.86));
-        };
-        img.onerror = reject;
-        img.src = e.target.result;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+
+        canvas.toBlob(function (blob) {
+          if (blob) {
+            resolve({ blob: blob, dataUrl: null });
+          } else {
+            resolve({ blob: null, dataUrl: canvas.toDataURL('image/webp', quality) });
+          }
+        }, 'image/webp', quality);
       };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
+      img.onerror = function (err) {
+        URL.revokeObjectURL(objectUrl);
+        reject(err);
+      };
+      img.src = objectUrl;
     });
   }
 
-  async function uploadImageToStorage(file, prefix, maxSide) {
-    const ext = (file.name.split('.').pop() || 'webp').toLowerCase();
-    const filePath = prefix + '-' + Date.now() + '.' + ext;
+  let cachedWorkingBucket = null;
 
-    for (const bucketName of ['payment-assets', 'promo-banners', 'banners', 'game-posters']) {
+  async function uploadImageToStorage(file, prefix, maxSide) {
+    const targetSide = maxSide || 720;
+    const isSvg = file.type === 'image/svg+xml' || /\.svg$/i.test(file.name);
+    let uploadBody = file;
+    let ext = (file.name.split('.').pop() || 'webp').toLowerCase();
+    let contentType = file.type || 'image/webp';
+    let fallbackDataUrl = null;
+
+    if (!isSvg) {
+      const compressed = await compressImage(file, targetSide, 0.8);
+      if (compressed.blob) {
+        uploadBody = compressed.blob;
+        ext = 'webp';
+        contentType = 'image/webp';
+      } else if (compressed.dataUrl) {
+        fallbackDataUrl = compressed.dataUrl;
+      }
+    }
+
+    const filePath = (prefix || 'asset') + '-' + Date.now() + '.' + ext;
+    const buckets = cachedWorkingBucket
+      ? [cachedWorkingBucket]
+      : ['game-posters', 'banners', 'promo-banners', 'payment-assets'];
+
+    for (const bucketName of buckets) {
       const { error: uploadErr } = await sb.storage
         .from(bucketName)
-        .upload(filePath, file, { upsert: true });
+        .upload(filePath, uploadBody, { contentType: contentType, upsert: true });
 
       if (!uploadErr) {
+        cachedWorkingBucket = bucketName;
         const { data: pub } = sb.storage.from(bucketName).getPublicUrl(filePath);
         if (pub && pub.publicUrl) return pub.publicUrl;
       }
     }
-    return await compressImageToDataUrl(file, maxSide || 960);
+
+    if (fallbackDataUrl) return fallbackDataUrl;
+    const smallFallback = await compressImage(file, Math.min(targetSide, 480), 0.72);
+    if (smallFallback.dataUrl) return smallFallback.dataUrl;
+
+    return await new Promise(function (resolve, reject) {
+      const r = new FileReader();
+      r.onload = function () { resolve(r.result); };
+      r.onerror = reject;
+      r.readAsDataURL(smallFallback.blob || file);
+    });
   }
 
   // =========================================================
@@ -224,6 +284,7 @@
   let heroMode = 'upload';
   let selectedHeroFile = null;
   let existingHeroUrl = '';
+  let heroPreviewObjectUrl = null;
 
   const heroModal = document.getElementById('hero-modal');
   const heroForm = document.getElementById('hero-form');
@@ -234,6 +295,10 @@
   const heroPreviewImg = document.getElementById('hero-preview-img');
 
   function setHeroPreview(src) {
+    if (heroPreviewObjectUrl && heroPreviewObjectUrl !== src) {
+      URL.revokeObjectURL(heroPreviewObjectUrl);
+      heroPreviewObjectUrl = null;
+    }
     if (src) {
       heroPreviewImg.src = src;
       heroPreviewBox.classList.remove('hidden');
@@ -259,16 +324,16 @@
   heroFileInput.addEventListener('change', function () {
     const file = heroFileInput.files && heroFileInput.files[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      showStatus('error', 'error', 'Ukuran banner maksimal 5 MB.');
+    if (file.size > 8 * 1024 * 1024) {
+      showStatus('error', 'error', 'Ukuran banner maksimal 8 MB.');
       heroFileInput.value = '';
       return;
     }
     selectedHeroFile = file;
     heroUploadLabel.textContent = file.name;
-    const reader = new FileReader();
-    reader.onload = ev => setHeroPreview(ev.target.result);
-    reader.readAsDataURL(file);
+    const objUrl = URL.createObjectURL(file);
+    setHeroPreview(objUrl);
+    heroPreviewObjectUrl = objUrl;
   });
 
   heroUrlInput.addEventListener('input', function () {
@@ -317,55 +382,68 @@
 
   async function savePromoRecord(editId, primaryPayload, altPayload) {
     let res = editId
-      ? await sb.from(promoTableName).update(primaryPayload).eq('id', editId)
-      : await sb.from(promoTableName).insert([primaryPayload]);
+      ? await sb.from(promoTableName).update(primaryPayload).eq('id', editId).select().single()
+      : await sb.from(promoTableName).insert([primaryPayload]).select().single();
 
     if (res.error && /column .* does not exist/i.test(res.error.message)) {
       res = editId
-        ? await sb.from(promoTableName).update(altPayload).eq('id', editId)
-        : await sb.from(promoTableName).insert([altPayload]);
+        ? await sb.from(promoTableName).update(altPayload).eq('id', editId).select().single()
+        : await sb.from(promoTableName).insert([altPayload]).select().single();
     }
 
     if (res.error) {
       showStatus('error', 'error', 'Gagal menyimpan ke Supabase: ' + res.error.message);
-      return false;
+      return null;
     }
-    return true;
+    return res.data;
   }
 
   heroForm.addEventListener('submit', async function (e) {
     e.preventDefault();
-    const editId = document.getElementById('edit-hero-id').value;
-    const titleVal = document.getElementById('hero-title-input').value.trim();
-    const linkVal = document.getElementById('hero-link-input').value.trim();
-    const isActive = document.getElementById('hero-active-checkbox').checked;
+    setSubmitBusy(heroForm, e.submitter, true);
 
-    let finalImg = existingHeroUrl || null;
-    if (heroMode === 'url') {
-      finalImg = heroUrlInput.value.trim() || null;
-    } else if (selectedHeroFile) {
-      finalImg = await uploadImageToStorage(selectedHeroFile, 'hero-' + makeSlug(titleVal), 960);
-    }
+    try {
+      const editId = document.getElementById('edit-hero-id').value;
+      const titleVal = document.getElementById('hero-title-input').value.trim();
+      const linkVal = document.getElementById('hero-link-input').value.trim();
+      const isActive = document.getElementById('hero-active-checkbox').checked;
 
-    const payload = {
-      section: 'hero',
-      title: titleVal,
-      image_url: finalImg,
-      target_url: linkVal || '#katalog-topup',
-      is_active: isActive
-    };
+      let finalImg = existingHeroUrl || null;
+      if (heroMode === 'url') {
+        finalImg = heroUrlInput.value.trim() || null;
+      } else if (selectedHeroFile) {
+        finalImg = await uploadImageToStorage(selectedHeroFile, 'hero-' + makeSlug(titleVal), 960);
+      }
 
-    const ok = await savePromoRecord(editId, payload, {
-      title: titleVal,
-      banner_url: finalImg,
-      target_url: linkVal || '#katalog-topup',
-      is_active: isActive
-    });
+      const payload = {
+        section: 'hero',
+        title: titleVal,
+        image_url: finalImg,
+        target_url: linkVal || '#katalog-topup',
+        is_active: isActive
+      };
 
-    if (ok) {
-      heroModal.classList.remove('open');
-      showStatus('success', 'check_circle', 'Banner promo utama berhasil disimpan.');
-      await loadHeroBanners();
+      const savedRow = await savePromoRecord(editId, payload, {
+        title: titleVal,
+        banner_url: finalImg,
+        target_url: linkVal || '#katalog-topup',
+        is_active: isActive
+      });
+
+      if (savedRow) {
+        if (editId) {
+          heroBannersList = heroBannersList.map(item => String(item.id) === String(editId) ? savedRow : item);
+        } else {
+          heroBannersList.unshift(savedRow);
+        }
+        renderHeroBanners();
+        heroModal.classList.remove('open');
+        showStatus('success', 'check_circle', 'Banner promo utama berhasil disimpan.');
+      }
+    } catch (err) {
+      showStatus('error', 'error', 'Terjadi kesalahan: ' + (err && err.message ? err.message : 'Gagal memproses gambar.'));
+    } finally {
+      setSubmitBusy(heroForm, e.submitter, false);
     }
   });
 
@@ -376,10 +454,12 @@
   let payLogoMode = 'upload';
   let selectedPayLogoFile = null;
   let existingPayLogoUrl = '';
+  let payLogoObjectUrl = null;
 
   let qrisImgMode = 'upload';
   let selectedQrisImgFile = null;
   let existingQrisImgUrl = '';
+  let qrisImgObjectUrl = null;
 
   const paymentModal = document.getElementById('payment-modal');
   const paymentForm = document.getElementById('payment-form');
@@ -406,6 +486,10 @@
   paymentTypeInput.addEventListener('change', toggleQrisSection);
 
   function setPayLogoPreview(src) {
+    if (payLogoObjectUrl && payLogoObjectUrl !== src) {
+      URL.revokeObjectURL(payLogoObjectUrl);
+      payLogoObjectUrl = null;
+    }
     if (src) {
       payLogoPreviewImg.src = src;
       payLogoPreviewBox.classList.remove('hidden');
@@ -431,16 +515,16 @@
   payLogoFileInput.addEventListener('change', function () {
     const file = payLogoFileInput.files && payLogoFileInput.files[0];
     if (!file) return;
-    if (file.size > 3 * 1024 * 1024) {
-      showStatus('error', 'error', 'Ukuran logo maksimal 3 MB.');
+    if (file.size > 5 * 1024 * 1024) {
+      showStatus('error', 'error', 'Ukuran logo maksimal 5 MB.');
       payLogoFileInput.value = '';
       return;
     }
     selectedPayLogoFile = file;
     payLogoUploadLabel.textContent = file.name;
-    const reader = new FileReader();
-    reader.onload = ev => setPayLogoPreview(ev.target.result);
-    reader.readAsDataURL(file);
+    const objUrl = URL.createObjectURL(file);
+    setPayLogoPreview(objUrl);
+    payLogoObjectUrl = objUrl;
   });
 
   payLogoUrlInput.addEventListener('input', function () {
@@ -459,6 +543,10 @@
   });
 
   function setQrisImgPreview(src) {
+    if (qrisImgObjectUrl && qrisImgObjectUrl !== src) {
+      URL.revokeObjectURL(qrisImgObjectUrl);
+      qrisImgObjectUrl = null;
+    }
     if (src) {
       qrisImgPreviewImg.src = src;
       qrisImgPreviewBox.classList.remove('hidden');
@@ -484,16 +572,16 @@
   qrisImgFileInput.addEventListener('change', function () {
     const file = qrisImgFileInput.files && qrisImgFileInput.files[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      showStatus('error', 'error', 'Ukuran gambar QRIS maksimal 5 MB.');
+    if (file.size > 8 * 1024 * 1024) {
+      showStatus('error', 'error', 'Ukuran gambar QRIS maksimal 8 MB.');
       qrisImgFileInput.value = '';
       return;
     }
     selectedQrisImgFile = file;
     qrisImgUploadLabel.textContent = file.name;
-    const reader = new FileReader();
-    reader.onload = ev => setQrisImgPreview(ev.target.result);
-    reader.readAsDataURL(file);
+    const objUrl = URL.createObjectURL(file);
+    setQrisImgPreview(objUrl);
+    qrisImgObjectUrl = objUrl;
   });
 
   qrisImgUrlInput.addEventListener('input', function () {
@@ -638,56 +726,71 @@
 
   paymentForm.addEventListener('submit', async function (e) {
     e.preventDefault();
-    const editId = document.getElementById('edit-payment-id').value;
-    const nameVal = document.getElementById('payment-name-input').value.trim();
-    const typeVal = paymentTypeInput.value || 'ewallet';
-    const numberVal = document.getElementById('payment-number-input').value.trim();
-    const holderVal = document.getElementById('payment-holder-input').value.trim();
-    const feeVal = Number(document.getElementById('payment-fee-input').value || 0);
-    const orderVal = Number(document.getElementById('payment-order-input').value || 1);
-    const isActive = document.getElementById('payment-active-checkbox').checked;
+    setSubmitBusy(paymentForm, e.submitter, true);
 
-    let finalLogoUrl = existingPayLogoUrl || null;
-    if (payLogoMode === 'url') {
-      finalLogoUrl = payLogoUrlInput.value.trim() || null;
-    } else if (selectedPayLogoFile) {
-      finalLogoUrl = await uploadImageToStorage(selectedPayLogoFile, 'paylogo-' + makeSlug(nameVal), 320);
-    }
+    try {
+      const editId = document.getElementById('edit-payment-id').value;
+      const nameVal = document.getElementById('payment-name-input').value.trim();
+      const typeVal = paymentTypeInput.value || 'ewallet';
+      const numberVal = document.getElementById('payment-number-input').value.trim();
+      const holderVal = document.getElementById('payment-holder-input').value.trim();
+      const feeVal = Number(document.getElementById('payment-fee-input').value || 0);
+      const orderVal = Number(document.getElementById('payment-order-input').value || 1);
+      const isActive = document.getElementById('payment-active-checkbox').checked;
 
-    let finalQrisUrl = null;
-    if (typeVal === 'qris') {
-      finalQrisUrl = existingQrisImgUrl || null;
-      if (qrisImgMode === 'url') {
-        finalQrisUrl = qrisImgUrlInput.value.trim() || null;
-      } else if (selectedQrisImgFile) {
-        finalQrisUrl = await uploadImageToStorage(selectedQrisImgFile, 'qris-' + makeSlug(nameVal), 800);
+      let finalLogoUrl = existingPayLogoUrl || null;
+      if (payLogoMode === 'url') {
+        finalLogoUrl = payLogoUrlInput.value.trim() || null;
+      } else if (selectedPayLogoFile) {
+        finalLogoUrl = await uploadImageToStorage(selectedPayLogoFile, 'paylogo-' + makeSlug(nameVal), 320);
       }
+
+      let finalQrisUrl = null;
+      if (typeVal === 'qris') {
+        finalQrisUrl = existingQrisImgUrl || null;
+        if (qrisImgMode === 'url') {
+          finalQrisUrl = qrisImgUrlInput.value.trim() || null;
+        } else if (selectedQrisImgFile) {
+          finalQrisUrl = await uploadImageToStorage(selectedQrisImgFile, 'qris-' + makeSlug(nameVal), 720);
+        }
+      }
+
+      const payload = {
+        name: nameVal,
+        type: typeVal,
+        account_number: numberVal || null,
+        account_name: holderVal || null,
+        logo_url: finalLogoUrl,
+        qris_image_url: finalQrisUrl,
+        admin_fee: feeVal,
+        sort_order: orderVal,
+        is_active: isActive
+      };
+
+      const res = editId
+        ? await sb.from('payment_methods').update(payload).eq('id', editId).select().single()
+        : await sb.from('payment_methods').insert([payload]).select().single();
+
+      if (res.error) {
+        showStatus('error', 'error', 'Gagal menyimpan metode pembayaran: ' + res.error.message);
+        return;
+      }
+
+      if (editId && res.data) {
+        paymentMethodsList = paymentMethodsList.map(item => String(item.id) === String(editId) ? res.data : item);
+      } else if (res.data) {
+        paymentMethodsList.push(res.data);
+      }
+      paymentMethodsList.sort((a, b) => Number(a.sort_order || 1) - Number(b.sort_order || 1));
+      renderPaymentMethods();
+
+      paymentModal.classList.remove('open');
+      showStatus('success', 'check_circle', 'Metode pembayaran & logo berhasil disimpan.');
+    } catch (err) {
+      showStatus('error', 'error', 'Terjadi kesalahan: ' + (err && err.message ? err.message : 'Gagal menyimpan metode.'));
+    } finally {
+      setSubmitBusy(paymentForm, e.submitter, false);
     }
-
-    const payload = {
-      name: nameVal,
-      type: typeVal,
-      account_number: numberVal || null,
-      account_name: holderVal || null,
-      logo_url: finalLogoUrl,
-      qris_image_url: finalQrisUrl,
-      admin_fee: feeVal,
-      sort_order: orderVal,
-      is_active: isActive
-    };
-
-    const res = editId
-      ? await sb.from('payment_methods').update(payload).eq('id', editId)
-      : await sb.from('payment_methods').insert([payload]);
-
-    if (res.error) {
-      showStatus('error', 'error', 'Gagal menyimpan metode pembayaran: ' + res.error.message);
-      return;
-    }
-
-    paymentModal.classList.remove('open');
-    showStatus('success', 'check_circle', 'Metode pembayaran & logo berhasil disimpan.');
-    await loadPaymentMethods();
   });
 
   // Event Delegasi Global di Main Content (Banner & Pembayaran)
@@ -704,8 +807,10 @@
       const id = toggleBtn.getAttribute('data-toggle-promo');
       const item = heroBannersList.find(x => String(x.id) === id);
       if (!item) return;
-      await sb.from(promoTableName).update({ is_active: item.is_active === false }).eq('id', item.id);
-      await loadHeroBanners();
+      const nextState = item.is_active === false;
+      item.is_active = nextState;
+      renderHeroBanners();
+      await sb.from(promoTableName).update({ is_active: nextState }).eq('id', item.id);
       return;
     }
 
@@ -718,8 +823,9 @@
         showStatus('error', 'error', 'Gagal menghapus: ' + error.message);
         return;
       }
+      heroBannersList = heroBannersList.filter(x => String(x.id) !== String(id));
+      renderHeroBanners();
       showStatus('success', 'check_circle', 'Banner utama berhasil dihapus.');
-      await loadHeroBanners();
       return;
     }
 
@@ -735,8 +841,10 @@
       const id = togglePayBtn.getAttribute('data-toggle-pay');
       const pm = paymentMethodsList.find(x => String(x.id) === id);
       if (!pm) return;
-      await sb.from('payment_methods').update({ is_active: pm.is_active === false }).eq('id', pm.id);
-      await loadPaymentMethods();
+      const nextState = pm.is_active === false;
+      pm.is_active = nextState;
+      renderPaymentMethods();
+      await sb.from('payment_methods').update({ is_active: nextState }).eq('id', pm.id);
       return;
     }
 
@@ -749,8 +857,9 @@
         showStatus('error', 'error', 'Gagal menghapus metode: ' + error.message);
         return;
       }
+      paymentMethodsList = paymentMethodsList.filter(x => String(x.id) !== String(id));
+      renderPaymentMethods();
       showStatus('success', 'check_circle', 'Metode pembayaran berhasil dihapus.');
-      await loadPaymentMethods();
     }
   });
 
@@ -760,6 +869,7 @@
   let posterMode = 'upload';
   let selectedPosterFile = null;
   let existingPosterUrl = '';
+  let posterObjectUrl = null;
 
   const bannerFileInput2 = document.getElementById('game-banner-file');
   const bannerUrlInput = document.getElementById('game-banner-input');
@@ -769,6 +879,10 @@
   const clearPosterBtn = document.getElementById('clear-poster-btn');
 
   function setPosterPreview(src) {
+    if (posterObjectUrl && posterObjectUrl !== src) {
+      URL.revokeObjectURL(posterObjectUrl);
+      posterObjectUrl = null;
+    }
     if (src) {
       previewImg.src = src;
       previewBox.classList.remove('hidden');
@@ -796,16 +910,16 @@
   bannerFileInput2.addEventListener('change', function () {
     const file = bannerFileInput2.files && bannerFileInput2.files[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      showStatus('error', 'error', 'Ukuran gambar maksimal 5 MB.');
+    if (file.size > 8 * 1024 * 1024) {
+      showStatus('error', 'error', 'Ukuran gambar maksimal 8 MB.');
       bannerFileInput2.value = '';
       return;
     }
     selectedPosterFile = file;
     uploadFileLabel.textContent = file.name;
-    const reader = new FileReader();
-    reader.onload = function (ev) { setPosterPreview(ev.target.result); };
-    reader.readAsDataURL(file);
+    const objUrl = URL.createObjectURL(file);
+    setPosterPreview(objUrl);
+    posterObjectUrl = objUrl;
   });
 
   bannerUrlInput.addEventListener('input', function () {
@@ -870,6 +984,7 @@
   function renderGames() {
     const listEl = document.getElementById('game-list');
     const addProdBtn = document.getElementById('open-product-modal-btn');
+    document.getElementById('games-count-label').textContent = gamesList.length + ' layanan';
 
     const filteredGames = activeCategoryFilter === 'all'
       ? gamesList
@@ -892,7 +1007,7 @@
     listEl.innerHTML = filteredGames.map(function (g) {
       const isSelected = String(g.id) === String(selectedGameId);
       const thumbHtml = g.banner_url
-        ? `<img src="${g.banner_url}" alt="${g.name}">`
+        ? `<img src="${g.banner_url}" alt="${g.name}" loading="lazy">`
         : '<span class="material-symbols-outlined">sports_esports</span>';
 
       const baseCat = (g.category && g.category !== 'populer') ? g.category : 'top-up';
@@ -912,6 +1027,44 @@
               <span class="material-symbols-outlined icon-sm">edit</span>
             </button>
             <button type="button" class="mini-btn danger" data-delete-game="${g.id}" title="Hapus Layanan" aria-label="Hapus ${g.name}">
+              <span class="material-symbols-outlined icon-sm">delete</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderProductsList() {
+    const prodEl = document.getElementById('product-list');
+    if (productsList.length === 0) {
+      prodEl.innerHTML = `
+        <div class="empty-state">
+          <span class="material-symbols-outlined empty-icon" aria-hidden="true">sell</span>
+          <p class="body-md">Belum ada item/nominal harga untuk layanan ini. Klik "Tambah Item" untuk menambah.</p>
+        </div>
+      `;
+      return;
+    }
+
+    prodEl.innerHTML = productsList.map(function (p) {
+      const active = p.is_active !== false;
+      return `
+        <div class="product-item">
+          <div class="product-meta">
+            <span class="item-title">${p.name}</span>
+            <span class="body-sm">${getCategoryLabel(p.category)}</span>
+            <span class="product-price tabular-nums">${formatRupiah(p.price)}</span>
+            <span class="stock-badge ${active ? 'active' : 'inactive'}">${active ? 'Tersedia' : 'Kosong / Nonaktif'}</span>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="mini-btn" data-toggle-prod="${p.id}" title="Ubah Status Stok">
+              <span class="material-symbols-outlined icon-sm">${active ? 'visibility' : 'visibility_off'}</span>
+            </button>
+            <button type="button" class="mini-btn" data-edit-prod="${p.id}" title="Edit Item & Kategori">
+              <span class="material-symbols-outlined icon-sm">edit</span>
+            </button>
+            <button type="button" class="mini-btn danger" data-delete-prod="${p.id}" title="Hapus Item">
               <span class="material-symbols-outlined icon-sm">delete</span>
             </button>
           </div>
@@ -950,40 +1103,7 @@
     }
 
     productsList = data || [];
-    if (productsList.length === 0) {
-      prodEl.innerHTML = `
-        <div class="empty-state">
-          <span class="material-symbols-outlined empty-icon" aria-hidden="true">sell</span>
-          <p class="body-md">Belum ada item/nominal harga untuk layanan ini. Klik "Tambah Item" untuk menambah.</p>
-        </div>
-      `;
-      return;
-    }
-
-    prodEl.innerHTML = productsList.map(function (p) {
-      const active = p.is_active !== false;
-      return `
-        <div class="product-item">
-          <div class="product-meta">
-            <span class="item-title">${p.name}</span>
-            <span class="body-sm">${getCategoryLabel(p.category)}</span>
-            <span class="product-price tabular-nums">${formatRupiah(p.price)}</span>
-            <span class="stock-badge ${active ? 'active' : 'inactive'}">${active ? 'Tersedia' : 'Kosong / Nonaktif'}</span>
-          </div>
-          <div class="item-actions">
-            <button type="button" class="mini-btn" data-toggle-prod="${p.id}" title="Ubah Status Stok">
-              <span class="material-symbols-outlined icon-sm">${active ? 'visibility' : 'visibility_off'}</span>
-            </button>
-            <button type="button" class="mini-btn" data-edit-prod="${p.id}" title="Edit Item & Kategori">
-              <span class="material-symbols-outlined icon-sm">edit</span>
-            </button>
-            <button type="button" class="mini-btn danger" data-delete-prod="${p.id}" title="Hapus Item">
-              <span class="material-symbols-outlined icon-sm">delete</span>
-            </button>
-          </div>
-        </div>
-      `;
-    }).join('');
+    renderProductsList();
   }
 
   // Modal & Form Simpan Layanan
@@ -1027,59 +1147,78 @@
 
   gameForm.addEventListener('submit', async function (e) {
     e.preventDefault();
-    const editId = document.getElementById('edit-game-id').value;
-    const categoryVal = gameCategoryInput.value || 'top-up';
-    const isPopularVal = gamePopularCheckbox ? gamePopularCheckbox.checked : false;
-    const nameVal = document.getElementById('game-name-input').value.trim();
-    const slugVal = makeSlug(document.getElementById('game-slug-input').value.trim() || nameVal);
-    const descVal = document.getElementById('game-desc-input').value.trim();
-    const requiresZone = document.getElementById('game-zone-checkbox').checked;
+    setSubmitBusy(gameForm, e.submitter, true);
 
-    const finalBannerUrl = await resolvePosterUrl(slugVal);
-    const basePayload = {
-      name: nameVal,
-      slug: slugVal,
-      category: categoryVal,
-      banner_url: finalBannerUrl,
-      description: descVal || 'Pengiriman diproses setelah pembayaran terverifikasi.',
-      requires_zone: requiresZone
-    };
+    try {
+      const editId = document.getElementById('edit-game-id').value;
+      const categoryVal = gameCategoryInput.value || 'top-up';
+      const isPopularVal = gamePopularCheckbox ? gamePopularCheckbox.checked : false;
+      const nameVal = document.getElementById('game-name-input').value.trim();
+      const slugVal = makeSlug(document.getElementById('game-slug-input').value.trim() || nameVal);
+      const descVal = document.getElementById('game-desc-input').value.trim();
+      const requiresZone = document.getElementById('game-zone-checkbox').checked;
 
-    const fullPayload = Object.assign({}, basePayload, { is_popular: isPopularVal });
+      const finalBannerUrl = await resolvePosterUrl(slugVal);
+      const basePayload = {
+        name: nameVal,
+        slug: slugVal,
+        category: categoryVal,
+        banner_url: finalBannerUrl,
+        description: descVal || 'Pengiriman diproses setelah pembayaran terverifikasi.',
+        requires_zone: requiresZone
+      };
 
-    let res = editId
-      ? await sb.from('games').update(fullPayload).eq('id', editId)
-      : await sb.from('games').insert([fullPayload]);
+      const fullPayload = Object.assign({}, basePayload, { is_popular: isPopularVal });
 
-    // Fallback bila kolom is_popular belum ditambahkan di database
-    if (res.error && /column .*is_popular.* does not exist/i.test(res.error.message)) {
-      const fallbackPayload = Object.assign({}, basePayload, {
-        category: isPopularVal && categoryVal === 'top-up' ? 'populer' : categoryVal
-      });
-      res = editId
-        ? await sb.from('games').update(fallbackPayload).eq('id', editId)
-        : await sb.from('games').insert([fallbackPayload]);
-    }
+      let res = editId
+        ? await sb.from('games').update(fullPayload).eq('id', editId).select().single()
+        : await sb.from('games').insert([fullPayload]).select().single();
 
-    if (res.error) {
-      showStatus('error', 'error', 'Gagal menyimpan layanan: ' + res.error.message);
-      return;
-    }
-
-    if (editId) {
-      const oldGame = gamesList.find(item => String(item.id) === String(editId));
-      const oldCat = (oldGame && oldGame.category) || 'top-up';
-      if (oldCat !== categoryVal) {
-        await sb.from('products')
-          .update({ category: categoryVal })
-          .eq('game_id', editId)
-          .eq('category', oldCat);
+      // Fallback bila kolom is_popular belum ditambahkan di database
+      if (res.error && /column .*is_popular.* does not exist/i.test(res.error.message)) {
+        const fallbackPayload = Object.assign({}, basePayload, {
+          category: isPopularVal && categoryVal === 'top-up' ? 'populer' : categoryVal
+        });
+        res = editId
+          ? await sb.from('games').update(fallbackPayload).eq('id', editId).select().single()
+          : await sb.from('games').insert([fallbackPayload]).select().single();
       }
-    }
 
-    gameModal.classList.remove('open');
-    showStatus('success', 'check_circle', 'Layanan, kategori & status populer berhasil disimpan.');
-    await loadGames();
+      if (res.error) {
+        showStatus('error', 'error', 'Gagal menyimpan layanan: ' + res.error.message);
+        return;
+      }
+
+      if (editId) {
+        const oldGame = gamesList.find(item => String(item.id) === String(editId));
+        const oldCat = (oldGame && oldGame.category) || 'top-up';
+        if (oldCat !== categoryVal) {
+          await sb.from('products')
+            .update({ category: categoryVal })
+            .eq('game_id', editId)
+            .eq('category', oldCat);
+        }
+        if (res.data) {
+          gamesList = gamesList.map(item => String(item.id) === String(editId) ? res.data : item);
+        }
+      } else if (res.data) {
+        gamesList.push(res.data);
+        selectedGameId = res.data.id;
+      }
+
+      gamesList.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'id'));
+      renderGames();
+      if (!editId || String(selectedGameId) === String(editId)) {
+        await loadProductsForSelectedGame();
+      }
+
+      gameModal.classList.remove('open');
+      showStatus('success', 'check_circle', 'Layanan, kategori & status populer berhasil disimpan.');
+    } catch (err) {
+      showStatus('error', 'error', 'Terjadi kesalahan: ' + (err && err.message ? err.message : 'Gagal menyimpan layanan.'));
+    } finally {
+      setSubmitBusy(gameForm, e.submitter, false);
+    }
   });
 
   document.getElementById('game-list').addEventListener('click', async function (e) {
@@ -1120,8 +1259,13 @@
         showStatus('error', 'error', 'Gagal menghapus layanan: ' + error.message);
         return;
       }
+      gamesList = gamesList.filter(g => String(g.id) !== String(id));
+      if (String(selectedGameId) === String(id)) {
+        selectedGameId = gamesList.length > 0 ? gamesList[0].id : null;
+      }
+      renderGames();
+      await loadProductsForSelectedGame();
       showStatus('success', 'check_circle', 'Layanan berhasil dihapus.');
-      await loadGames();
       return;
     }
 
@@ -1160,28 +1304,42 @@
   productForm.addEventListener('submit', async function (e) {
     e.preventDefault();
     if (!selectedGameId) return;
+    setSubmitBusy(productForm, e.submitter, true);
 
-    const editId = document.getElementById('edit-product-id').value;
-    const payload = {
-      game_id: selectedGameId,
-      category: productCategoryInput.value || 'top-up',
-      name: document.getElementById('product-name-input').value.trim(),
-      price: Number(document.getElementById('product-price-input').value),
-      is_active: document.getElementById('product-active-checkbox').checked
-    };
+    try {
+      const editId = document.getElementById('edit-product-id').value;
+      const payload = {
+        game_id: selectedGameId,
+        category: productCategoryInput.value || 'top-up',
+        name: document.getElementById('product-name-input').value.trim(),
+        price: Number(document.getElementById('product-price-input').value),
+        is_active: document.getElementById('product-active-checkbox').checked
+      };
 
-    const res = editId
-      ? await sb.from('products').update(payload).eq('id', editId)
-      : await sb.from('products').insert([payload]);
+      const res = editId
+        ? await sb.from('products').update(payload).eq('id', editId).select().single()
+        : await sb.from('products').insert([payload]).select().single();
 
-    if (res.error) {
-      showStatus('error', 'error', 'Gagal menyimpan item: ' + res.error.message);
-      return;
+      if (res.error) {
+        showStatus('error', 'error', 'Gagal menyimpan item: ' + res.error.message);
+        return;
+      }
+
+      if (editId && res.data) {
+        productsList = productsList.map(item => String(item.id) === String(editId) ? res.data : item);
+      } else if (res.data) {
+        productsList.push(res.data);
+      }
+      productsList.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+      renderProductsList();
+
+      productModal.classList.remove('open');
+      showStatus('success', 'check_circle', 'Item / nominal berhasil disimpan.');
+    } catch (err) {
+      showStatus('error', 'error', 'Terjadi kesalahan: ' + (err && err.message ? err.message : 'Gagal menyimpan item.'));
+    } finally {
+      setSubmitBusy(productForm, e.submitter, false);
     }
-
-    productModal.classList.remove('open');
-    showStatus('success', 'check_circle', 'Item / nominal berhasil disimpan.');
-    await loadProductsForSelectedGame();
   });
 
   document.getElementById('product-list').addEventListener('click', async function (e) {
@@ -1192,8 +1350,10 @@
     if (toggleBtn) {
       const p = productsList.find(item => String(item.id) === toggleBtn.getAttribute('data-toggle-prod'));
       if (!p) return;
-      await sb.from('products').update({ is_active: p.is_active === false }).eq('id', p.id);
-      await loadProductsForSelectedGame();
+      const nextState = p.is_active === false;
+      p.is_active = nextState;
+      renderProductsList();
+      await sb.from('products').update({ is_active: nextState }).eq('id', p.id);
       return;
     }
 
@@ -1218,8 +1378,9 @@
         showStatus('error', 'error', 'Gagal menghapus item: ' + error.message);
         return;
       }
+      productsList = productsList.filter(p => String(p.id) !== String(id));
+      renderProductsList();
       showStatus('success', 'check_circle', 'Item berhasil dihapus.');
-      await loadProductsForSelectedGame();
     }
   });
 
