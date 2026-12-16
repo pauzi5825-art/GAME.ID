@@ -94,7 +94,7 @@
   color: var(--on-surface-variant);
 }
 
-/* Hero Carousel & Trust Bar */
+/* Hero Card Carousel & Trust Bar */
 .hero-section {
   display: flex;
   flex-direction: column;
@@ -103,38 +103,77 @@
 
 .hero-carousel {
   display: flex;
-  gap: var(--gutter-md);
+  gap: 12px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding: 0 var(--gutter-lg);
+  scroll-behavior: smooth;
+  padding: 2px var(--gutter-lg) 4px;
 }
 
-.hero-card {
+.hero-carousel .hero-card {
   position: relative;
-  min-width: 100%;
-  aspect-ratio: 16 / 7;
-  max-height: 175px;
-  flex-shrink: 0;
-  scroll-snap-align: center;
-  border-radius: var(--radius-md);
+  display: block;
+  flex: 0 0 88%;
+  min-width: 0;
+  aspect-ratio: 16 / 5;
+  min-height: 124px;
+  border-radius: 16px;
   overflow: hidden;
+  scroll-snap-align: center;
   background-color: var(--secondary);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  transform: scale(0.96);
+  opacity: 0.85;
+  transition: transform 0.35s ease, opacity 0.35s ease, box-shadow 0.35s ease;
 }
 
-@media (max-width: 767px) {
-  .hero-carousel:has(.hero-card:nth-child(2)) .hero-card {
-    min-width: 90%;
-  }
+.hero-carousel .hero-card.is-active {
+  transform: scale(1);
+  opacity: 1;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* Jika hanya 1 banner aktif: tampil penuh 100% tanpa mengecil */
+.hero-carousel.is-single {
+  overflow-x: hidden;
+}
+
+.hero-carousel.is-single .hero-card {
+  flex: 0 0 100%;
+  transform: none;
+  opacity: 1;
 }
 
 .hero-bg-img {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 25%;
+  object-position: center;
   display: block;
+}
+
+.hero-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.hero-dot {
+  width: 6px;
+  height: 6px;
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--outline);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.hero-dot.active {
+  width: 18px;
+  background: var(--primary);
 }
 
 .hero-gradient-mask {
@@ -837,21 +876,17 @@
    ========================================================= */
 @media (min-width: 768px) {
   .hero-carousel {
-    padding: 0 var(--gutter-xl);
-    gap: var(--gutter-lg);
+    padding: 2px var(--gutter-xl) 4px;
+    gap: 16px;
   }
 
-  .hero-card {
-    min-width: calc(50% - (var(--gutter-lg) / 2));
-    width: calc(50% - (var(--gutter-lg) / 2));
-    aspect-ratio: 16 / 7;
-    max-height: 260px;
-  }
-
-  .hero-carousel:has(.hero-card:only-child) .hero-card {
+  .hero-carousel .hero-card {
+    flex: 0 0 100%;
     min-width: 100%;
-    width: 100%;
-    max-height: 300px;
+    aspect-ratio: 16 / 5;
+    max-height: 310px;
+    transform: none;
+    opacity: 1;
   }
 
   .hero-overlay {
@@ -929,84 +964,5 @@
 
   .thematic-card {
     width: 230px;
-  }
-}
-
-/* Hero Card Carousel */
-.hero-carousel {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  padding: 2px 0 4px;
-}
-
-.hero-carousel .hero-card {
-  position: relative;
-  display: block;
-  flex: 0 0 88%;
-  aspect-ratio: 16 / 5;
-  min-height: 124px;
-  border-radius: 16px;
-  overflow: hidden;
-  scroll-snap-align: center;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
-  transform: scale(0.96);
-  opacity: 0.85;
-  transition: transform 0.35s ease, opacity 0.35s ease, box-shadow 0.35s ease;
-}
-
-.hero-carousel .hero-card.is-active {
-  transform: scale(1);
-  opacity: 1;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
-}
-
-/* Jika hanya 1 banner: tampil penuh 100% tanpa mengecil */
-.hero-carousel.is-single {
-  overflow-x: hidden;
-}
-
-.hero-carousel.is-single .hero-card {
-  flex: 0 0 100%;
-  transform: none;
-  opacity: 1;
-}
-
-.hero-bg-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.hero-dots {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.hero-dot {
-  width: 6px;
-  height: 6px;
-  border: 0;
-  padding: 0;
-  border-radius: 999px;
-  background: var(--outline);
-  cursor: pointer;
-  transition: width 0.25s ease, background-color 0.25s ease;
-}
-
-.hero-dot.active {
-  width: 18px;
-  background: var(--primary);
-}
-
-@media (min-width: 768px) {
-  .hero-carousel .hero-card {
-    flex: 0 0 76%;
   }
 }
