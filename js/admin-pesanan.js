@@ -8,7 +8,6 @@
   let allOrders = [];
   let activeFilter = 'all';
   let searchKeyword = '';
-  let audioCtx = null;
 
   const ordersContainer = document.getElementById('orders-container');
   const searchInput = document.getElementById('search-order-input');
@@ -16,6 +15,7 @@
   const refreshBtn = document.getElementById('refresh-orders-btn');
   const logoutBtn = document.getElementById('admin-logout-btn');
 
+  // Modal Elements
   const modal = document.getElementById('process-modal');
   const closeModalBtn = document.getElementById('close-modal-btn');
   const cancelModalBtn = document.getElementById('cancel-modal-btn');
@@ -31,11 +31,13 @@
   const copyModalTargetBtn = document.getElementById('copy-modal-target');
   const saveOrderBtn = document.getElementById('save-order-btn');
 
+  // 1. Pastikan tema selalu terang (bersihkan sisa preferensi gelap lama)
   document.documentElement.removeAttribute('data-theme');
   try {
     localStorage.removeItem('gameid_theme');
   } catch (e) {}
 
+  // 2. Toast & Clipboard Helpers
   function showToast(msg) {
     const toast = document.getElementById('admin-toast');
     if (!toast) return;
@@ -44,7 +46,7 @@
     clearTimeout(window.__toastTimer);
     window.__toastTimer = setTimeout(function () {
       toast.hidden = true;
-    }, 3500);
+    }, 2800);
   }
 
   async function copyText(text, label) {
@@ -87,90 +89,18 @@
     return 'Menunggu Bayar';
   }
 
-  // Izinkan audio & notifikasi browser pada interaksi pertama admin di halaman
-  function setupNotificationPermissions() {
-    document.addEventListener('click', function unlockAudioAndNotif() {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass && !audioCtx) {
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(function () {});
-      }
-      if ('Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission().catch(function () {});
-      }
-      document.removeEventListener('click', unlockAudioAndNotif);
-    }, { once: true });
-  }
-
-  function playOrderChime() {
-    try {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-      if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-
-      [880, 1174.66].forEach(function (freq, idx) {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        const startAt = audioCtx.currentTime + idx * 0.16;
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, startAt);
-        gain.gain.setValueAtTime(0.18, startAt);
-        gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.35);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(startAt);
-        osc.stop(startAt + 0.36);
-      });
-    } catch (e) {}
-  }
-
-  function notifyIncomingOrder(order, prefixLabel) {
-    if (!order) return;
-    const inv = order.invoice_code || order.invoice || ('ORD-' + order.id);
-    const total = formatRupiah(order.total_amount || order.price || order.total_price || 0);
-    const item = (order.game_name || 'Game') + ' — ' + (order.product_name || order.item_name || 'Top Up');
-
-    playOrderChime();
-    showToast(prefixLabel + ': ' + inv + ' (' + total + ')');
-
-    if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification(prefixLabel + ' — ' + total, {
-        body: inv + ' • ' + item,
-        tag: 'gameid-order-' + inv
-      });
-    }
-  }
-
-  // Validasi berbasis role database sehingga setiap admin baru otomatis mendapat akses & notifikasi
+  // 3. Cek Sesi Admin
   async function checkAdminSession() {
-    const { data: userData, error: userErr } = await sb.auth.getUser();
-    const user = userData && userData.user;
-    if (userErr || !user) {
-      window.location.href = 'login.html';
-      return false;
-    }
-
-    if (user.user_metadata && user.user_metadata.role === 'admin') {
+    const { data: sessionData } = await sb.auth.getSession();
+    if (sessionData && sessionData.session && sessionData.session.user) {
       return true;
     }
 
-    const { data: profile } = await sb
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .maybeSingle();
-
-    if (!profile || profile.role !== 'admin') {
-      await sb.auth.signOut();
+    const { data, error } = await sb.auth.getUser();
+    if (error || !data || !data.user) {
       window.location.href = 'login.html';
       return false;
     }
-
     return true;
   }
 
@@ -181,15 +111,14 @@
     });
   }
 
-  async function fetchOrders(silent) {
-    if (!silent) {
-      ordersContainer.innerHTML = `
-        <div class="empty-state-card">
-          <span class="material-symbols-outlined">hourglass_top</span>
-          <p>Memuat daftar pesanan...</p>
-        </div>
-      `;
-    }
+  // 4. Ambil Data Pesanan dari Supabase
+  async function fetchOrders() {
+    ordersContainer.innerHTML = `
+      <div class="empty-state-card">
+        <span class="material-symbols-outlined">hourglass_top</span>
+        <p>Memuat daftar pesanan...</p>
+      </div>
+    `;
 
     const { data, error } = await sb
       .from('orders')
@@ -327,6 +256,7 @@
     }).join('');
   }
 
+  // 5. Event Delegation pada Kartu Pesanan
   ordersContainer.addEventListener('click', async function (e) {
     const copyBtn = e.target.closest('.js-copy-target');
     if (copyBtn) {
@@ -357,6 +287,7 @@
     }
   });
 
+  // 6. Modal Handlers
   function openProcessModal(id, defaultStatus) {
     const order = allOrders.find(function (item) {
       return String(item.id) === String(id);
@@ -435,10 +366,11 @@
     }
 
     showToast('Status pesanan berhasil diperbarui.');
-    await fetchOrders(true);
+    await fetchOrders();
     return true;
   }
 
+  // 7. Filter & Search Listeners
   filterChips.forEach(function (chip) {
     chip.addEventListener('click', function () {
       filterChips.forEach(function (c) { c.classList.remove('active'); });
@@ -456,32 +388,20 @@
   }
 
   if (refreshBtn) {
-    refreshBtn.addEventListener('click', function () {
-      fetchOrders(false);
-    });
+    refreshBtn.addEventListener('click', fetchOrders);
   }
 
+  // 8. Init & Realtime Subscription
   (async function init() {
     const authed = await checkAdminSession();
     if (!authed) return;
 
-    setupNotificationPermissions();
-    await fetchOrders(false);
+    await fetchOrders();
 
+    // Auto-refresh saat ada pesanan baru masuk dari pembeli
     sb.channel('admin-orders-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, function (payload) {
-        if (payload.eventType === 'INSERT') {
-          notifyIncomingOrder(payload.new, 'Pesanan Baru');
-        } else if (
-          payload.eventType === 'UPDATE' &&
-          payload.new &&
-          payload.old &&
-          normalizeStatus(payload.old.status) === 'pending' &&
-          normalizeStatus(payload.new.status) === 'processing'
-        ) {
-          notifyIncomingOrder(payload.new, 'Konfirmasi Bayar Masuk');
-        }
-        fetchOrders(true);
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, function () {
+        fetchOrders();
       })
       .subscribe();
   })();
