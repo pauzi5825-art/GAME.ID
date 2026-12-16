@@ -184,8 +184,6 @@
 
     container.innerHTML = heroBannersList.map(function (b) {
       const imgUrl = b.image_url || b.banner_url || '';
-      const badgeText = b.badge_text || b.theme_label || 'Promo Top Up';
-      const ctaText = b.cta_text || 'Top Up Sekarang';
       const isActive = b.is_active !== false;
 
       const coverHtml = imgUrl
@@ -196,12 +194,11 @@
         <article class="banner-item">
           <div class="banner-cover">
             ${coverHtml}
-            <span class="theme-chip">${badgeText}</span>
           </div>
           <div class="banner-body">
             <div class="banner-meta">
               <span class="item-title">${b.title || 'Banner Promo Utama'}</span>
-              <span class="body-sm">Tombol: <strong>${ctaText}</strong> • ${b.target_url || 'Semua Game'}</span>
+              <span class="body-sm">Tujuan Klik: <strong>${b.target_url || '#katalog-topup'}</strong></span>
             </div>
             <div class="banner-footer-actions">
               <span class="stock-badge ${isActive ? 'active' : 'inactive'}">${isActive ? 'Tayang' : 'Nonaktif'}</span>
@@ -298,8 +295,6 @@
     if (item) {
       document.getElementById('hero-modal-title').textContent = 'Edit Banner Promo Utama';
       document.getElementById('edit-hero-id').value = item.id;
-      document.getElementById('hero-badge-input').value = item.badge_text || item.theme_label || '';
-      document.getElementById('hero-cta-input').value = item.cta_text || '';
       document.getElementById('hero-title-input').value = item.title || '';
       document.getElementById('hero-link-input').value = item.target_url || '';
       document.getElementById('hero-active-checkbox').checked = item.is_active !== false;
@@ -342,8 +337,6 @@
     e.preventDefault();
     const editId = document.getElementById('edit-hero-id').value;
     const titleVal = document.getElementById('hero-title-input').value.trim();
-    const badgeVal = document.getElementById('hero-badge-input').value.trim() || 'Promo Top Up';
-    const ctaVal = document.getElementById('hero-cta-input').value.trim() || 'Top Up Sekarang';
     const linkVal = document.getElementById('hero-link-input').value.trim();
     const isActive = document.getElementById('hero-active-checkbox').checked;
 
@@ -357,18 +350,15 @@
     const payload = {
       section: 'hero',
       title: titleVal,
-      theme_label: badgeVal,
-      cta_text: ctaVal,
       image_url: finalImg,
-      target_url: linkVal || null,
+      target_url: linkVal || '#katalog-topup',
       is_active: isActive
     };
 
     const ok = await savePromoRecord(editId, payload, {
       title: titleVal,
-      badge_text: badgeVal,
       banner_url: finalImg,
-      target_url: linkVal || null,
+      target_url: linkVal || '#katalog-topup',
       is_active: isActive
     });
 
