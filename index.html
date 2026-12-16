@@ -42,8 +42,8 @@
 
       <!-- 2. Hero Banner Carousel & Trust Bar -->
       <section class="hero-section" aria-label="Promosi utama dan rating kepercayaan">
-        <div class="hero-carousel no-scrollbar">
-          <a href="#katalog-populer" class="hero-card" aria-label="Banner Promo Utama">
+        <div class="hero-carousel is-single no-scrollbar">
+          <a href="#katalog-populer" class="hero-card is-active" aria-label="Banner Promo Utama">
             <div class="hero-placeholder">
               <span class="empty-pill">
                 <span class="material-symbols-outlined" style="font-size: 14px;" aria-hidden="true">add_photo_alternate</span>
@@ -660,7 +660,7 @@
       filterBerandaItems(searchInput.value);
     }
 
-    // Banner Utama Beranda (Tanpa overlay gelap & teks, langsung bisa diklik ke halaman game)
+    // Banner Utama Beranda (Card Slider Otomatis & Adaptif)
     const heroCarousel = document.querySelector('.hero-carousel');
     if (heroCarousel) {
       const { data: banners } = await sb
@@ -674,7 +674,10 @@
       });
 
       if (heroBanners.length > 0) {
-        heroCarousel.innerHTML = heroBanners.map(function (b) {
+        const isSingle = heroBanners.length === 1;
+        heroCarousel.classList.toggle('is-single', isSingle);
+
+        heroCarousel.innerHTML = heroBanners.map(function (b, idx) {
           const safeImg = cleanImgUrl(b.image_url);
           const targetUrl = b.target_url || '#katalog-topup';
           const bgMedia = safeImg
@@ -687,11 +690,98 @@
                </div>`;
 
           return `
-            <a href="${targetUrl}" class="hero-card hero-card-dynamic" aria-label="${b.title || 'Banner Promo GAME.ID'}">
+            <a href="${targetUrl}" class="hero-card hero-card-dynamic ${idx === 0 ? 'is-active' : ''}" data-slide-index="${idx}" aria-label="${b.title || 'Banner Promo GAME.ID'}">
               ${bgMedia}
             </a>
           `;
         }).join('');
+
+        // Jika lebih dari 1 banner: aktifkan mode kartu, titik indikator & auto-slide
+        if (!isSingle) {
+          const cards = Array.from(heroCarousel.querySelectorAll('.hero-card'));
+          const dotsWrap = document.createElement('div');
+          dotsWrap.className = 'hero-dots';
+          dotsWrap.setAttribute('aria-label', 'Navigasi slide banner');
+          dotsWrap.innerHTML = cards.map(function (_, idx) {
+            return `<button type="button" class="hero-dot ${idx === 0 ? 'active' : ''}" data-dot-index="${idx}" aria-label="Slide ${idx + 1}"></button>`;
+          }).join('');
+          heroCarousel.insertAdjacentElement('afterend', dotsWrap);
+
+          const dots = Array.from(dotsWrap.querySelectorAll('.hero-dot'));
+          let currentIndex = 0;
+          let autoSlideTimer = null;
+
+          function setActiveState(index) {
+            currentIndex = index;
+            cards.forEach(function (card, idx) {
+              card.classList.toggle('is-active', idx === index);
+            });
+            dots.forEach(function (dot, idx) {
+              dot.classList.toggle('active', idx === index);
+            });
+          }
+
+          function goToSlide(index) {
+            const targetCard = cards[index];
+            if (!targetCard) return;
+            const offset = targetCard.offsetLeft - (heroCarousel.clientWidth - targetCard.clientWidth) / 2;
+            heroCarousel.scrollTo({ left: Math.max(0, offset), behavior: 'smooth' });
+            setActiveState(index);
+          }
+
+          function startAutoSlide() {
+            stopAutoSlide();
+            autoSlideTimer = setInterval(function () {
+              const nextIndex = (currentIndex + 1) % cards.length;
+              goToSlide(nextIndex);
+            }, 4000);
+          }
+
+          function stopAutoSlide() {
+            if (autoSlideTimer) {
+              clearInterval(autoSlideTimer);
+              autoSlideTimer = null;
+            }
+          }
+
+          let scrollTicking = false;
+          heroCarousel.addEventListener('scroll', function () {
+            if (scrollTicking) return;
+            scrollTicking = true;
+            requestAnimationFrame(function () {
+              const center = heroCarousel.scrollLeft + heroCarousel.clientWidth / 2;
+              let closestIdx = 0;
+              let minDistance = Infinity;
+              cards.forEach(function (card, idx) {
+                const cardCenter = card.offsetLeft + card.clientWidth / 2;
+                const dist = Math.abs(center - cardCenter);
+                if (dist < minDistance) {
+                  minDistance = dist;
+                  closestIdx = idx;
+                }
+              });
+              setActiveState(closestIdx);
+              scrollTicking = false;
+            });
+          }, { passive: true });
+
+          dots.forEach(function (dot) {
+            dot.addEventListener('click', function () {
+              const idx = Number(dot.getAttribute('data-dot-index') || 0);
+              goToSlide(idx);
+              startAutoSlide();
+            });
+          });
+
+          heroCarousel.addEventListener('touchstart', stopAutoSlide, { passive: true });
+          heroCarousel.addEventListener('touchend', startAutoSlide, { passive: true });
+          heroCarousel.addEventListener('mouseenter', stopAutoSlide);
+          heroCarousel.addEventListener('mouseleave', startAutoSlide);
+
+          startAutoSlide();
+        }
+      } else {
+        heroCarousel.classList.add('is-single');
       }
     }
   })();
