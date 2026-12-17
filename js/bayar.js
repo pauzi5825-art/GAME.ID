@@ -59,7 +59,7 @@
     return nextPayload + computeQrisCrc16(nextPayload);
   }
 
-  // 2. Kontrol Pop-Up Status (processing | success | failed)
+  // 2. Kontrol Pop-Up Status (processing | paid_confirm | completed | failed)
   const popupBackdrop = document.getElementById('payment-popup');
   const animProcessing = document.getElementById('anim-processing');
   const animSuccess = document.getElementById('anim-success');
@@ -68,6 +68,7 @@
   const popupDesc = document.getElementById('popup-desc');
   const popupActions = document.getElementById('popup-actions');
   const popupCloseBtn = document.getElementById('popup-close-btn');
+  const popupBackBtn = document.getElementById('popup-back-btn');
 
   function openStatusPopup(state, customDesc) {
     if (!popupBackdrop) return;
@@ -78,13 +79,19 @@
 
     if (state === 'processing') {
       animProcessing.classList.add('show');
+      popupActions.classList.add('show');
       popupTitle.textContent = 'Pembelian Sedang Diproses';
-      popupDesc.textContent = customDesc || 'Sistem sedang memverifikasi pembayaran dan memproses top-up Anda. Mohon tunggu sebentar...';
-    } else if (state === 'success') {
+      popupDesc.textContent = customDesc || 'Sistem sedang memverifikasi pembayaran dan memproses pesanan Anda. Mohon tunggu sebentar...';
+    } else if (state === 'paid_confirm') {
       animSuccess.classList.add('show');
       popupActions.classList.add('show');
-      popupTitle.textContent = 'Pembelian Berhasil!';
-      popupDesc.textContent = customDesc || 'Pembayaran terverifikasi dan item telah berhasil dikirim ke ID akun game Anda.';
+      popupTitle.textContent = 'Pembayaran Dikonfirmasi!';
+      popupDesc.textContent = customDesc || 'Pembayaran telah dikonfirmasi admin dan pesanan sedang dikirim ke akun game Anda.';
+    } else if (state === 'completed') {
+      animSuccess.classList.add('show');
+      popupActions.classList.add('show');
+      popupTitle.textContent = 'Pesanan Selesai!';
+      popupDesc.textContent = customDesc || 'Pembelian sudah selesai dan item telah berhasil dikirim ke akun game Anda.';
     } else if (state === 'failed') {
       animFailed.classList.add('show');
       popupActions.classList.add('show');
@@ -98,6 +105,17 @@
   if (popupCloseBtn) {
     popupCloseBtn.addEventListener('click', function () {
       popupBackdrop.classList.remove('open');
+    });
+  }
+
+  if (popupBackBtn) {
+    popupBackBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = 'index.html';
+      }
     });
   }
 
@@ -115,10 +133,19 @@
   let pollTimer = null;
   let isPolling = false;
   let dynamicQrisDataUrl = '';
+  let lastNotifiedSignature = '';
+
+  function normalizeStatus(rawStatus) {
+    const s = String(rawStatus || 'pending').toLowerCase().trim();
+    if (['done', 'completed', 'selesai'].includes(s)) return 'completed';
+    if (['berhasil', 'paid', 'success', 'terkonfirmasi'].includes(s)) return 'paid';
+    if (['gagal', 'failed', 'ditolak', 'batal', 'cancelled', 'expired'].includes(s)) return 'failed';
+    if (['diproses', 'processing', 'verifikasi'].includes(s)) return 'processing';
+    return 'pending';
+  }
 
   function isFinalOrderStatus(rawStatus) {
-    const s = String(rawStatus || '').toLowerCase();
-    return ['berhasil', 'paid', 'success', 'done', 'completed', 'gagal', 'failed', 'ditolak', 'batal', 'cancelled', 'expired'].includes(s);
+    return ['completed', 'failed'].includes(normalizeStatus(rawStatus));
   }
 
   function stopAutoPolling() {
@@ -131,17 +158,21 @@
   function applyStatusBadge(rawStatus) {
     const badge = document.getElementById('order-status-badge');
     const confirmBtn = document.getElementById('btn-confirm-paid');
-    const s = (rawStatus || 'pending').toLowerCase();
+    const norm = normalizeStatus(rawStatus);
 
-    if (['berhasil', 'paid', 'success', 'done', 'completed'].includes(s)) {
+    if (norm === 'completed') {
       badge.className = 'status-badge success';
-      badge.textContent = 'Berhasil';
+      badge.textContent = 'Selesai';
       if (confirmBtn) confirmBtn.disabled = true;
-    } else if (['gagal', 'failed', 'ditolak', 'batal', 'cancelled', 'expired'].includes(s)) {
+    } else if (norm === 'paid') {
+      badge.className = 'status-badge success';
+      badge.textContent = 'Pembayaran Dikonfirmasi';
+      if (confirmBtn) confirmBtn.disabled = true;
+    } else if (norm === 'failed') {
       badge.className = 'status-badge failed';
       badge.textContent = 'Gagal / Ditolak';
       if (confirmBtn) confirmBtn.disabled = true;
-    } else if (['diproses', 'processing', 'verifikasi'].includes(s)) {
+    } else if (norm === 'processing') {
       badge.className = 'status-badge pending';
       badge.textContent = 'Sedang Diproses';
       if (confirmBtn) confirmBtn.disabled = true;
@@ -328,7 +359,38 @@
     }
   }
 
-  function renderOrderDetails(order) {
+  function triggerPopupByOrder(order, forceShow) {
+    const norm = normalizeStatus(order.status);
+    const snText = order.sn_number ? ' (SN: ' + order.sn_number + ')' : '';
+    const noteText = order.admin_note ? ' Catatan: ' + order.admin_note : '';
+    const signature = norm + '|' + String(order.sn_number || '') + '|' + String(order.updated_at || '') + '|' + String(order.admin_note || '');
+
+    if (norm === 'completed') {
+      stopAutoPolling();
+      if (forceShow || lastNotifiedSignature !== signature) {
+        lastNotifiedSignature = signature;
+        openStatusPopup('completed', 'Admin telah mengonfirmasi pesanan selesai dan item telah dikirim ke akun Anda.' + snText + noteText);
+      }
+    } else if (norm === 'paid') {
+      if (forceShow || lastNotifiedSignature !== signature) {
+        lastNotifiedSignature = signature;
+        openStatusPopup('paid_confirm', 'Pembayaran Anda telah dikonfirmasi oleh admin. Pesanan sedang diproses dan akan segera selesai.');
+      }
+    } else if (norm === 'failed') {
+      stopAutoPolling();
+      if (forceShow || lastNotifiedSignature !== signature) {
+        lastNotifiedSignature = signature;
+        openStatusPopup('failed', 'Transaksi dibatalkan atau ditolak oleh admin.' + noteText);
+      }
+    } else if (norm === 'processing') {
+      if (forceShow) {
+        openStatusPopup('processing');
+      }
+    }
+  }
+
+  function renderOrderDetails(order, options) {
+    const opts = options || {};
     currentOrder = order;
     const method = order.payment_method || 'DANA';
     const totalPrice = order.total_price || order.total_amount || 0;
@@ -353,19 +415,7 @@
       : '-';
 
     applyStatusBadge(order.status);
-
-    const s = (order.status || '').toLowerCase();
-    if (['berhasil', 'paid', 'success', 'done', 'completed'].includes(s)) {
-      stopAutoPolling();
-      const snInfo = order.sn_number ? ` (Kode SN: ${order.sn_number})` : '';
-      openStatusPopup('success', 'Pembayaran terverifikasi dan item telah berhasil dikirim ke akun Anda.' + snInfo);
-    } else if (['gagal', 'failed', 'ditolak', 'batal', 'cancelled', 'expired'].includes(s)) {
-      stopAutoPolling();
-      const noteInfo = order.admin_note ? ` Alasan: ${order.admin_note}` : '';
-      openStatusPopup('failed', 'Transaksi dibatalkan atau ditolak oleh admin.' + noteInfo);
-    } else if (['diproses', 'processing', 'verifikasi'].includes(s)) {
-      openStatusPopup('processing');
-    }
+    triggerPopupByOrder(order, Boolean(opts.forcePopup));
   }
 
   // 4. Hitung Mundur 30 Menit dari Waktu Pembuatan Pesanan
@@ -379,8 +429,8 @@
       if (diff <= 0) {
         clearInterval(timer);
         countdownEl.textContent = '00:00 (Kedaluwarsa)';
-        const st = (currentOrder && currentOrder.status || '').toLowerCase();
-        if (currentOrder && (st === 'menunggu' || st === 'pending')) {
+        const norm = currentOrder ? normalizeStatus(currentOrder.status) : 'pending';
+        if (currentOrder && norm === 'pending') {
           stopAutoPolling();
           applyStatusBadge('cancelled');
           openStatusPopup('failed', 'Waktu pembayaran 30 menit telah habis. Silakan buat pesanan ulang.');
@@ -494,9 +544,9 @@
         return;
       }
 
-      renderOrderDetails(data);
-      const s = (data.status || '').toLowerCase();
-      if (s === 'menunggu' || s === 'pending') {
+      renderOrderDetails(data, { forcePopup: true });
+      const norm = normalizeStatus(data.status);
+      if (norm === 'pending') {
         openStatusPopup('processing', 'Pembayaran belum dikonfirmasi. Tekan "Saya Sudah Bayar" setelah melakukan transfer.');
       }
     }, 700);
@@ -514,7 +564,7 @@
           { event: 'UPDATE', schema: 'public', table: 'orders', filter: 'id=eq.' + orderId },
           function (payload) {
             if (payload && payload.new) {
-              renderOrderDetails(payload.new);
+              renderOrderDetails(payload.new, { forcePopup: true });
             }
           }
         )
@@ -541,12 +591,11 @@
           .single();
 
         if (!error && data) {
-          const statusChanged = data.status !== currentOrder.status;
-          const snChanged = (data.sn_number || '') !== (currentOrder.sn_number || '');
-          const noteChanged = (data.admin_note || '') !== (currentOrder.admin_note || '');
+          const nextSig = normalizeStatus(data.status) + '|' + String(data.sn_number || '') + '|' + String(data.updated_at || '') + '|' + String(data.admin_note || '');
+          const statusChanged = normalizeStatus(data.status) !== normalizeStatus(currentOrder.status);
 
-          if (statusChanged || snChanged || noteChanged) {
-            renderOrderDetails(data);
+          if (statusChanged || nextSig !== lastNotifiedSignature) {
+            renderOrderDetails(data, { forcePopup: true });
           }
         }
       } catch (err) {
@@ -633,7 +682,7 @@
       return;
     }
 
-    renderOrderDetails(orderData);
+    renderOrderDetails(orderData, { forcePopup: false });
     startCountdown(orderData.created_at);
     subscribeOrderUpdates(orderData.id);
   }
