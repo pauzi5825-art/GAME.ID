@@ -3,42 +3,7 @@
   width: 100%;
   background: var(--surface-container-low, #f8faff);
   color: var(--on-surface, #0b2a5b);
-}
-
-.admin-subnav {
-  display: flex;
-  gap: 8px;
-  padding: 8px 16px 12px;
-  border-top: 1px solid var(--outline, #dce6f5);
-  overflow-x: auto;
-}
-
-.subnav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--on-surface-variant, #5b6b85);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: 0.2s ease;
-}
-
-.subnav-link .material-symbols-outlined {
-  font-size: 18px;
-}
-
-.subnav-link:hover {
-  background: var(--primary-container, #eaf2ff);
-  color: var(--on-primary-container, #0b2a5b);
-}
-
-.subnav-link.active {
-  background: var(--primary, #2563eb);
-  color: #ffffff;
+  padding-bottom: 84px;
 }
 
 .admin-main {
@@ -59,10 +24,6 @@
 }
 
 @media (min-width: 768px) {
-  .admin-subnav {
-    padding: 8px 24px 12px;
-  }
-
   .admin-main {
     padding: 24px;
     gap: 20px;
@@ -447,10 +408,52 @@
   margin-top: 4px;
 }
 
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background-color: var(--surface, #ffffff);
+  border-top: 1px solid var(--outline, #dce6f5);
+  padding: 6px 8px;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  border-radius: 8px;
+  color: var(--on-surface-variant, #5b6b85);
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.nav-item .nav-icon {
+  font-size: 22px;
+}
+
+.nav-item .nav-icon.filled {
+  font-variation-settings: 'FILL' 1;
+}
+
+.nav-item.active {
+  color: var(--primary, #2563eb);
+  background-color: var(--primary-container, #eaf2ff);
+}
+
 /* Toast */
 .toast-banner {
   position: fixed;
-  bottom: 20px;
+  bottom: 76px;
   right: 20px;
   background: #0b2a5b;
   color: #ffffff;
