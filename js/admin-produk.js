@@ -40,6 +40,22 @@
       .replace(/^-+|-+$/g, '');
   }
 
+  function classifyItemGroup(product) {
+    const name = String((product && product.name) || '').toLowerCase();
+    const cat = String((product && product.category) || '').toLowerCase();
+
+    if (/\b(membership|weekly|monthly|pass|starlight|welkin|bundle)\b/i.test(name)) {
+      return 'membership';
+    }
+    if (cat === 'voucher' || /\b(voucher|gift\s*card|kode\s*redeem)\b/i.test(name)) {
+      return 'voucher';
+    }
+    if (cat === 'item' || cat === 'joki') {
+      return 'other';
+    }
+    return 'diamonds';
+  }
+
   function showStatus(type, icon, msg) {
     const banner = document.getElementById('status-banner');
     const statusIcon = document.getElementById('status-icon');
@@ -793,7 +809,6 @@
     }
   });
 
-  // Event Delegasi Global di Main Content (Banner & Pembayaran)
   document.querySelector('.main-content').addEventListener('click', async function (e) {
     const editHeroBtn = e.target.closest('[data-edit-hero]');
     if (editHeroBtn) {
@@ -1035,6 +1050,31 @@
     }).join('');
   }
 
+  function renderSingleProductCard(p) {
+    const active = p.is_active !== false;
+    return `
+      <div class="product-item">
+        <div class="product-meta">
+          <span class="item-title">${p.name}</span>
+          <span class="body-sm">${getCategoryLabel(p.category)}</span>
+          <span class="product-price tabular-nums">${formatRupiah(p.price)}</span>
+          <span class="stock-badge ${active ? 'active' : 'inactive'}">${active ? 'Tersedia' : 'Kosong / Nonaktif'}</span>
+        </div>
+        <div class="item-actions">
+          <button type="button" class="mini-btn" data-toggle-prod="${p.id}" title="Ubah Status Stok">
+            <span class="material-symbols-outlined icon-sm">${active ? 'visibility' : 'visibility_off'}</span>
+          </button>
+          <button type="button" class="mini-btn" data-edit-prod="${p.id}" title="Edit Item & Kategori">
+            <span class="material-symbols-outlined icon-sm">edit</span>
+          </button>
+          <button type="button" class="mini-btn danger" data-delete-prod="${p.id}" title="Hapus Item">
+            <span class="material-symbols-outlined icon-sm">delete</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
   function renderProductsList() {
     const prodEl = document.getElementById('product-list');
     if (productsList.length === 0) {
@@ -1047,26 +1087,37 @@
       return;
     }
 
-    prodEl.innerHTML = productsList.map(function (p) {
-      const active = p.is_active !== false;
+    const grouped = {
+      membership: [],
+      diamonds: [],
+      voucher: [],
+      other: []
+    };
+
+    productsList.forEach(function (p) {
+      const bucket = classifyItemGroup(p);
+      grouped[bucket].push(p);
+    });
+
+    const sections = [
+      { key: 'membership', title: 'Membership & Pass' },
+      { key: 'diamonds', title: 'Diamonds & Nominal Top Up' },
+      { key: 'voucher', title: 'Voucher & Gift Card' },
+      { key: 'other', title: 'Item & Layanan Lainnya' }
+    ].filter(function (sec) {
+      return grouped[sec.key].length > 0;
+    });
+
+    prodEl.innerHTML = sections.map(function (sec) {
+      const items = grouped[sec.key];
       return `
-        <div class="product-item">
-          <div class="product-meta">
-            <span class="item-title">${p.name}</span>
-            <span class="body-sm">${getCategoryLabel(p.category)}</span>
-            <span class="product-price tabular-nums">${formatRupiah(p.price)}</span>
-            <span class="stock-badge ${active ? 'active' : 'inactive'}">${active ? 'Tersedia' : 'Kosong / Nonaktif'}</span>
+        <div style="grid-column:1 / -1;display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--outline);padding-bottom:6px;">
+            <span class="title-md" style="font-size:14px;">${sec.title}</span>
+            <span class="body-sm tabular-nums">${items.length} item</span>
           </div>
-          <div class="item-actions">
-            <button type="button" class="mini-btn" data-toggle-prod="${p.id}" title="Ubah Status Stok">
-              <span class="material-symbols-outlined icon-sm">${active ? 'visibility' : 'visibility_off'}</span>
-            </button>
-            <button type="button" class="mini-btn" data-edit-prod="${p.id}" title="Edit Item & Kategori">
-              <span class="material-symbols-outlined icon-sm">edit</span>
-            </button>
-            <button type="button" class="mini-btn danger" data-delete-prod="${p.id}" title="Hapus Item">
-              <span class="material-symbols-outlined icon-sm">delete</span>
-            </button>
+          <div class="product-list">
+            ${items.map(renderSingleProductCard).join('')}
           </div>
         </div>
       `;
@@ -1106,7 +1157,6 @@
     renderProductsList();
   }
 
-  // Modal & Form Simpan Layanan
   const gameModal = document.getElementById('game-modal');
   const gameForm = document.getElementById('game-form');
   const gameCategoryInput = document.getElementById('game-category-input');
@@ -1174,7 +1224,6 @@
         ? await sb.from('games').update(fullPayload).eq('id', editId).select().single()
         : await sb.from('games').insert([fullPayload]).select().single();
 
-      // Fallback bila kolom is_popular belum ditambahkan di database
       if (res.error && /column .*is_popular.* does not exist/i.test(res.error.message)) {
         const fallbackPayload = Object.assign({}, basePayload, {
           category: isPopularVal && categoryVal === 'top-up' ? 'populer' : categoryVal
