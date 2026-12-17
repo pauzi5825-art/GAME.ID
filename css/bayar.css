@@ -417,7 +417,7 @@ button {
 
 .popup-card {
   width: 100%;
-  max-width: 360px;
+  max-width: 420px;
   background-color: var(--surface);
   border: 1px solid var(--outline);
   border-radius: var(--radius-md);
@@ -524,7 +524,7 @@ button {
 
 .popup-actions {
   display: none;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--gutter-sm);
   width: 100%;
   margin-top: var(--gutter-xs);
@@ -535,5 +535,8 @@ button {
 
 .full-btn {
   width: 100%;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 13px;
+  white-space: nowrap;
 }

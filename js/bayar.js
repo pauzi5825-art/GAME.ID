@@ -69,6 +69,28 @@
   const popupActions = document.getElementById('popup-actions');
   const popupCloseBtn = document.getElementById('popup-close-btn');
   const popupBackBtn = document.getElementById('popup-back-btn');
+  const popupHistoryBtn = document.getElementById('popup-history-btn');
+
+  function applyHorizontalPopupActions() {
+    if (!popupActions) return;
+    popupActions.style.display = 'flex';
+    popupActions.style.flexDirection = 'row';
+    popupActions.style.alignItems = 'center';
+    popupActions.style.justifyContent = 'space-between';
+    popupActions.style.gap = '8px';
+
+    [popupCloseBtn, popupBackBtn, popupHistoryBtn].forEach(function (btn) {
+      if (!btn) return;
+      btn.style.display = 'inline-flex';
+      btn.style.flex = '1 1 0';
+      btn.style.minWidth = '0';
+      btn.style.width = 'auto';
+      btn.style.justifyContent = 'center';
+      btn.style.whiteSpace = 'nowrap';
+      btn.style.padding = '10px 8px';
+      btn.style.fontSize = '0.82rem';
+    });
+  }
 
   function openStatusPopup(state, customDesc) {
     if (!popupBackdrop) return;
@@ -77,11 +99,13 @@
     animFailed.classList.remove('show');
     popupActions.classList.remove('show');
 
+    applyHorizontalPopupActions();
+
     if (state === 'processing') {
       animProcessing.classList.add('show');
       popupActions.classList.add('show');
       popupTitle.textContent = 'Pembelian Sedang Diproses';
-      popupDesc.textContent = customDesc || 'Sistem sedang memverifikasi pembayaran dan memproses pesanan Anda. Mohon tunggu sebentar...';
+      popupDesc.textContent = customDesc || 'Sistem sedang memverifikasi pembayaran dan memproses top-up Anda. Mohon tunggu sebentar...';
     } else if (state === 'paid_confirm') {
       animSuccess.classList.add('show');
       popupActions.classList.add('show');
