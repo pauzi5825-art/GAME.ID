@@ -26,6 +26,27 @@
     }, 4000);
   }
 
+  function classifyNominalGroup(item) {
+    const explicitGroup = String((item && (item.item_group || item.group || item.nominal_group)) || '').toLowerCase().trim();
+    if (explicitGroup === 'membership' || explicitGroup === 'diamonds' || explicitGroup === 'voucher' || explicitGroup === 'other') {
+      return explicitGroup;
+    }
+
+    const name = String((item && item.name) || '').toLowerCase();
+    const cat = String((item && item.category) || '').toLowerCase();
+
+    if (/\b(membership|weekly|monthly|pass|starlight|welkin|bundle)\b/i.test(name)) {
+      return 'membership';
+    }
+    if (cat === 'voucher' || /\b(voucher|gift\s*card|kode\s*redeem)\b/i.test(name)) {
+      return 'voucher';
+    }
+    if (cat === 'item' || cat === 'joki') {
+      return 'other';
+    }
+    return 'diamonds';
+  }
+
   // 2. State Pilihan Checkout
   let currentUser = null;
   let userWhatsapp = '';
@@ -129,51 +150,103 @@
     updateDisplayedPrices();
   }
 
+  function createNominalCard(item, shouldSelect) {
+    const available = item.is_active !== false;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nominal-card' + (shouldSelect ? ' selected' : '');
+    btn.disabled = !available;
+
+    btn.innerHTML = available
+      ? `<span class="nominal-name">${item.name}</span><span class="nominal-price tabular-nums">${formatRp(item.price)}</span>`
+      : `<span class="nominal-name">${item.name}</span><span class="nominal-unavail">Sedang tidak tersedia</span>`;
+
+    if (available) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('#nominal-sections .nominal-card').forEach(function (c) {
+          c.classList.remove('selected');
+        });
+        btn.classList.add('selected');
+        selectedNominal = item.name;
+        selectedPrice = Number(item.price || 0);
+        updateDisplayedPrices();
+      });
+    }
+
+    return btn;
+  }
+
   function renderNominals(products) {
-    const grid = document.getElementById('nominal-grid');
-    if (!grid) return;
+    const sectionsWrap = document.getElementById('nominal-sections');
+    const fallbackGrid = document.getElementById('nominal-grid');
+    const targetWrap = sectionsWrap || (fallbackGrid && fallbackGrid.parentElement);
+    if (!targetWrap) return;
 
     const list = Array.isArray(products) ? products : [];
-    grid.innerHTML = '';
+    targetWrap.innerHTML = '';
     selectedNominal = '';
     selectedPrice = 0;
 
     if (list.length === 0) {
-      grid.innerHTML = '<p class="muted-text">Belum ada nominal top-up untuk layanan ini.</p>';
+      targetWrap.innerHTML = '<div id="nominal-grid" class="nominal-grid"><p class="muted-text">Belum ada nominal top-up untuk layanan ini.</p></div>';
       updateDisplayedPrices();
       return;
     }
 
-    let firstSelected = false;
+    const grouped = {
+      membership: [],
+      diamonds: [],
+      voucher: [],
+      other: []
+    };
+
     list.forEach(function (item) {
-      const available = item.is_active !== false;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'nominal-card';
-      btn.disabled = !available;
+      grouped[classifyNominalGroup(item)].push(item);
+    });
 
-      if (available && !firstSelected) {
-        btn.classList.add('selected');
-        selectedNominal = item.name;
-        selectedPrice = Number(item.price || 0);
-        firstSelected = true;
-      }
+    const orderedGroups = [
+      { key: 'membership', title: 'Membership & Pass' },
+      { key: 'diamonds', title: 'Diamonds & Nominal Top Up' },
+      { key: 'voucher', title: 'Voucher & Gift Card' },
+      { key: 'other', title: 'Item & Layanan Lainnya' }
+    ].filter(function (g) {
+      return grouped[g.key].length > 0;
+    });
 
-      btn.innerHTML = available
-        ? `<span class="nominal-name">${item.name}</span><span class="nominal-price tabular-nums">${formatRp(item.price)}</span>`
-        : `<span class="nominal-name">${item.name}</span><span class="nominal-unavail">Sedang tidak tersedia</span>`;
+    let firstSelected = false;
 
-      if (available) {
-        btn.addEventListener('click', function () {
-          grid.querySelectorAll('.nominal-card').forEach(function (c) { c.classList.remove('selected'); });
-          btn.classList.add('selected');
+    orderedGroups.forEach(function (groupInfo) {
+      const groupBlock = document.createElement('div');
+      groupBlock.className = 'nominal-group-block';
+      groupBlock.style.display = 'flex';
+      groupBlock.style.flexDirection = 'column';
+      groupBlock.style.gap = '10px';
+      groupBlock.style.marginTop = '12px';
+
+      const heading = document.createElement('h3');
+      heading.className = 'nominal-group-title';
+      heading.textContent = groupInfo.title;
+      heading.style.margin = '0';
+      heading.style.fontSize = '14px';
+      heading.style.fontWeight = '700';
+      groupBlock.appendChild(heading);
+
+      const grid = document.createElement('div');
+      grid.className = 'nominal-grid';
+
+      grouped[groupInfo.key].forEach(function (item) {
+        const available = item.is_active !== false;
+        const shouldSelect = available && !firstSelected;
+        if (shouldSelect) {
           selectedNominal = item.name;
           selectedPrice = Number(item.price || 0);
-          updateDisplayedPrices();
-        });
-      }
+          firstSelected = true;
+        }
+        grid.appendChild(createNominalCard(item, shouldSelect));
+      });
 
-      grid.appendChild(btn);
+      groupBlock.appendChild(grid);
+      targetWrap.appendChild(groupBlock);
     });
 
     updateDisplayedPrices();
