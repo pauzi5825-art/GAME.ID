@@ -20,6 +20,13 @@
     'retail': 'Gerai Retail'
   };
 
+  const GROUP_LABELS = {
+    'membership': 'Membership & Pass',
+    'diamonds': 'Diamonds & Nominal Top Up',
+    'voucher': 'Voucher & Gift Card',
+    'other': 'Item & Layanan Lainnya'
+  };
+
   function getCategoryLabel(cat) {
     return CATEGORY_LABELS[cat] || 'Top Up Game';
   }
@@ -41,6 +48,11 @@
   }
 
   function classifyItemGroup(product) {
+    const explicitGroup = String((product && (product.item_group || product.group || product.nominal_group)) || '').toLowerCase().trim();
+    if (explicitGroup === 'membership' || explicitGroup === 'diamonds' || explicitGroup === 'voucher' || explicitGroup === 'other') {
+      return explicitGroup;
+    }
+
     const name = String((product && product.name) || '').toLowerCase();
     const cat = String((product && product.category) || '').toLowerCase();
 
@@ -1052,11 +1064,12 @@
 
   function renderSingleProductCard(p) {
     const active = p.is_active !== false;
+    const explicitLabel = p.item_group && GROUP_LABELS[p.item_group] ? ' • ' + GROUP_LABELS[p.item_group] : '';
     return `
       <div class="product-item">
         <div class="product-meta">
           <span class="item-title">${p.name}</span>
-          <span class="body-sm">${getCategoryLabel(p.category)}</span>
+          <span class="body-sm">${getCategoryLabel(p.category)}${explicitLabel}</span>
           <span class="product-price tabular-nums">${formatRupiah(p.price)}</span>
           <span class="stock-badge ${active ? 'active' : 'inactive'}">${active ? 'Tersedia' : 'Kosong / Nonaktif'}</span>
         </div>
@@ -1331,6 +1344,7 @@
   const productModal = document.getElementById('product-modal');
   const productForm = document.getElementById('product-form');
   const productCategoryInput = document.getElementById('product-category-input');
+  const productGroupInput = document.getElementById('product-group-input');
 
   document.getElementById('open-product-modal-btn').addEventListener('click', function () {
     if (!selectedGameId) return;
@@ -1342,6 +1356,7 @@
       ? activeGame.category
       : 'top-up';
     productCategoryInput.value = defaultCat;
+    if (productGroupInput) productGroupInput.value = 'auto';
     document.getElementById('product-active-checkbox').checked = true;
     productModal.classList.add('open');
   });
@@ -1357,17 +1372,27 @@
 
     try {
       const editId = document.getElementById('edit-product-id').value;
-      const payload = {
+      const selectedGroup = productGroupInput ? productGroupInput.value : 'auto';
+      const basePayload = {
         game_id: selectedGameId,
         category: productCategoryInput.value || 'top-up',
         name: document.getElementById('product-name-input').value.trim(),
         price: Number(document.getElementById('product-price-input').value),
         is_active: document.getElementById('product-active-checkbox').checked
       };
+      const fullPayload = Object.assign({}, basePayload, {
+        item_group: selectedGroup === 'auto' ? null : selectedGroup
+      });
 
-      const res = editId
-        ? await sb.from('products').update(payload).eq('id', editId).select().single()
-        : await sb.from('products').insert([payload]).select().single();
+      let res = editId
+        ? await sb.from('products').update(fullPayload).eq('id', editId).select().single()
+        : await sb.from('products').insert([fullPayload]).select().single();
+
+      if (res.error && /column .*item_group.* does not exist/i.test(res.error.message)) {
+        res = editId
+          ? await sb.from('products').update(basePayload).eq('id', editId).select().single()
+          : await sb.from('products').insert([basePayload]).select().single();
+      }
 
       if (res.error) {
         showStatus('error', 'error', 'Gagal menyimpan item: ' + res.error.message);
@@ -1412,6 +1437,10 @@
       document.getElementById('product-modal-title').textContent = 'Edit Item / Nominal';
       document.getElementById('edit-product-id').value = p.id;
       productCategoryInput.value = p.category || 'top-up';
+      if (productGroupInput) {
+        const gVal = String(p.item_group || '').toLowerCase().trim();
+        productGroupInput.value = (gVal === 'membership' || gVal === 'diamonds' || gVal === 'voucher' || gVal === 'other') ? gVal : 'auto';
+      }
       document.getElementById('product-name-input').value = p.name || '';
       document.getElementById('product-price-input').value = p.price || 0;
       document.getElementById('product-active-checkbox').checked = p.is_active !== false;

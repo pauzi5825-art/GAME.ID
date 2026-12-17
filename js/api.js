@@ -23,7 +23,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     } else if (/^https?:\/\/[^/]+\/supabase\//i.test(url)) {
       url = url.replace(/^https?:\/\/[^/]+\/supabase/i, SUPABASE_URL);
     }
-    return url.replace('tmugbwnvravjjzkjvfcwtp.supabase.co', 'tmxgbwnvravjjzkjvfcwtp.supabase.co');
+    return url;
   }
 
   function generateInvoiceCode() {
@@ -105,24 +105,40 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       if (data && Array.isArray(data.products)) {
         data.products = data.products
           .filter((p) => p.is_active)
-          .sort((a, b) => a.price - b.price);
+          .sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
       }
       return data;
     },
 
-    async createOrder({ gameId, productId, playerId, playerServer, whatsapp, paymentMethod, totalAmount }) {
+    async createOrder({
+      gameId,
+      gameName = null,
+      productId = null,
+      itemName = null,
+      playerId,
+      playerServer = null,
+      whatsapp = null,
+      paymentMethod,
+      totalAmount
+    }) {
       const { data: { user } } = await client.auth.getUser();
       const invoiceCode = generateInvoiceCode();
+      const formattedPlayerId = playerServer ? `${playerId} (${playerServer})` : playerId;
 
       const payload = {
         invoice_code: invoiceCode,
         user_id: user ? user.id : null,
-        game_id: gameId,
-        product_id: productId,
-        player_id: playerId,
-        player_server: playerServer || null,
-        whatsapp,
+        game_id: gameId || null,
+        product_id: productId || null,
+        game_name: gameName,
+        item_name: itemName,
+        product_name: itemName,
+        player_id: formattedPlayerId,
+        target_id: playerId,
+        zone_id: playerServer || null,
+        whatsapp: whatsapp || null,
         payment_method: paymentMethod,
+        total_price: totalAmount,
         total_amount: totalAmount,
         status: 'pending'
       };
