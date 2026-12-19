@@ -22,7 +22,6 @@
   --gutter-md: 12px;
   --gutter-lg: 16px;
   --gutter-xl: 24px;
-  --sidebar-width: 220px;
   --transition-fast: 150ms ease-out;
 }
 
@@ -30,10 +29,6 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-}
-
-html, body {
-  overflow-x: hidden;
 }
 
 body {
@@ -96,17 +91,6 @@ button {
   border-left: 1px solid var(--outline);
   border-right: 1px solid var(--outline);
   padding-bottom: 84px;
-}
-
-.desktop-sidebar {
-  display: none;
-}
-
-.desktop-body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
 }
 
 /* Sticky Top Header */
@@ -283,23 +267,6 @@ button {
   color: var(--primary);
 }
 
-.chat-cs-fab {
-  position: fixed;
-  right: 16px;
-  bottom: 84px;
-  z-index: 50;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border-radius: var(--radius-full);
-  background: #16A34A;
-  color: #FFFFFF;
-  font-weight: 700;
-  font-size: 13px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
-}
-
 /* =========================================================
    Penyesuaian Layar Tablet (min-width: 768px)
    ========================================================= */
@@ -334,11 +301,6 @@ button {
   .bottom-nav {
     display: none;
   }
-
-  .chat-cs-fab {
-    bottom: 24px;
-    right: 24px;
-  }
 }
 
 /* =========================================================
@@ -346,91 +308,7 @@ button {
    ========================================================= */
 @media (min-width: 1024px) {
   .page-shell {
-    max-width: 1360px;
-    flex-direction: row;
-    align-items: stretch;
-  }
-
-  .desktop-sidebar {
-    position: sticky;
-    top: 0;
-    align-self: flex-start;
-    width: var(--sidebar-width);
-    min-width: var(--sidebar-width);
-    height: 100vh;
-    background-color: var(--surface);
-    border-right: 1px solid var(--outline);
-    padding: var(--gutter-lg) var(--gutter-md);
-    display: flex;
-    flex-direction: column;
-    gap: var(--gutter-sm);
-    z-index: 25;
-  }
-
-  .sidebar-brand {
-    display: flex;
-    align-items: center;
-    padding: 4px 8px 14px;
-    border-bottom: 1px solid var(--outline);
-    margin-bottom: 4px;
-  }
-
-  .sidebar-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .sidebar-link {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: var(--radius-default);
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--on-surface);
-    transition: background-color var(--transition-fast), color var(--transition-fast);
-  }
-
-  .sidebar-link:hover,
-  .sidebar-link.active {
-    background-color: var(--primary-container);
-    color: var(--primary);
-  }
-
-  .sidebar-footer {
-    margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid var(--outline);
-  }
-
-  #open-menu {
-    display: none;
-  }
-
-  .top-header {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--gutter-lg);
-    padding: var(--gutter-md) var(--gutter-xl);
-  }
-
-  .header-row {
-    flex-shrink: 0;
-  }
-
-  .search-form {
-    max-width: 520px;
-    flex: 1;
-  }
-
-  .main-content {
-    max-width: 1120px;
-    width: 100%;
-    margin: 0 auto;
-    padding-top: var(--gutter-lg);
+    max-width: 1280px;
   }
 
   .grid-4 {
