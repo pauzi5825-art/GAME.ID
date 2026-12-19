@@ -14,297 +14,334 @@
 <body>
   <div class="page-shell">
 
-    <!-- 1. Sticky Top Header -->
-    <header class="top-header">
-      <div class="header-row">
-        <div class="header-left">
-          <button type="button" id="open-menu" class="icon-btn" aria-label="Buka menu navigasi">
-            <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">menu</span>
-          </button>
-          <a href="index.html" class="brand-link" aria-label="GAME.ID Beranda">
-            <img src="asset/logo.png" alt="Logo GAME.ID" class="brand-logo">
-          </a>
-        </div>
+    <!-- Desktop Sidebar Rail (muncul di >= 1024px) -->
+    <aside class="desktop-sidebar" aria-label="Navigasi desktop">
+      <a href="index.html" class="sidebar-brand" aria-label="GAME.ID Beranda">
+        <img src="asset/logo.png" alt="Logo GAME.ID" class="brand-logo">
+      </a>
 
-        <div class="header-right">
-          <a href="masuk.html" id="header-auth-btn" class="btn-primary">Masuk</a>
-        </div>
+      <nav class="sidebar-nav">
+        <a href="index.html" class="sidebar-link active">
+          <span class="material-symbols-outlined icon-filled" style="font-size: 20px;" aria-hidden="true">home</span>
+          <span>Beranda</span>
+        </a>
+        <a href="#katalog-populer" class="sidebar-link">
+          <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">local_fire_department</span>
+          <span>Populer</span>
+        </a>
+        <a href="status.html" class="sidebar-link">
+          <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">receipt_long</span>
+          <span>Transaksi</span>
+        </a>
+        <a href="#katalog-voucher" class="sidebar-link">
+          <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">redeem</span>
+          <span>Promo &amp; Voucher</span>
+        </a>
+        <a href="akun.html" class="sidebar-link">
+          <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">person</span>
+          <span>Akun</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="masuk.html" id="sidebar-auth-btn" class="btn-primary btn-block">Masuk</a>
       </div>
+    </aside>
 
-      <form class="search-form" role="search">
-        <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">search</span>
-        <input id="marketplace-search" class="search-input" type="search" aria-label="Cari game, voucher, atau item" placeholder="Cari game, voucher, item, koin, atau joki...">
-      </form>
-    </header>
+    <div class="desktop-body">
 
-    <!-- Main Content -->
-    <main class="main-content" id="beranda">
+      <!-- 1. Sticky Top Header -->
+      <header class="top-header">
+        <div class="header-row">
+          <div class="header-left">
+            <button type="button" id="open-menu" class="icon-btn" aria-label="Buka menu navigasi">
+              <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">menu</span>
+            </button>
+            <a href="index.html" class="brand-link" aria-label="GAME.ID Beranda">
+              <img src="asset/logo.png" alt="Logo GAME.ID" class="brand-logo">
+            </a>
+          </div>
 
-      <!-- 2. Hero Banner Carousel & Trust Bar -->
-      <section class="hero-section" aria-label="Promosi utama dan rating kepercayaan">
-        <div class="hero-carousel is-single no-scrollbar">
-          <a href="#katalog-populer" class="hero-card is-active" aria-label="Banner Promo Utama">
-            <div class="hero-placeholder">
-              <span class="empty-pill">
-                <span class="material-symbols-outlined" style="font-size: 14px;" aria-hidden="true">add_photo_alternate</span>
-                <span>Banner Kosong</span>
-              </span>
+          <div class="header-right">
+            <a href="masuk.html" id="header-auth-btn" class="btn-primary">Masuk</a>
+          </div>
+        </div>
+
+        <form class="search-form" role="search">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">search</span>
+          <input id="marketplace-search" class="search-input" type="search" aria-label="Cari game, voucher, atau item" placeholder="Cari game, voucher, item, koin, atau joki...">
+        </form>
+      </header>
+
+      <!-- Main Content -->
+      <main class="main-content" id="beranda">
+
+        <!-- 2. Hero Banner Carousel & Trust Bar -->
+        <section class="hero-section" aria-label="Promosi utama dan rating kepercayaan">
+          <div class="hero-carousel is-single no-scrollbar">
+            <a href="#katalog-populer" class="hero-card is-active" aria-label="Banner Promo Utama">
+              <div class="hero-placeholder">
+                <span class="empty-pill">
+                  <span class="material-symbols-outlined" style="font-size: 14px;" aria-hidden="true">add_photo_alternate</span>
+                  <span>Banner Kosong</span>
+                </span>
+              </div>
+            </a>
+          </div>
+
+          <div class="trust-bar">
+            <div class="trust-left">
+              <span class="material-symbols-outlined icon-filled" style="font-size: 18px; color: var(--primary);" aria-hidden="true">star</span>
+              <span class="trust-score tabular-nums">4.9 / 5.0</span>
+              <span class="trust-label">Rating Pengguna</span>
             </div>
-          </a>
-        </div>
-
-        <div class="trust-bar">
-          <div class="trust-left">
-            <span class="material-symbols-outlined icon-filled" style="font-size: 18px; color: var(--primary);" aria-hidden="true">star</span>
-            <span class="trust-score tabular-nums">4.9 / 5.0</span>
-            <span class="trust-label">Rating Pengguna</span>
+            <span class="trust-count tabular-nums">12.400+ ulasan</span>
           </div>
-          <span class="trust-count tabular-nums">12.400+ ulasan</span>
-        </div>
-      </section>
+        </section>
 
-      <!-- 3. Bilah Navigasi Kategori -->
-      <section class="category-strip-wrap" aria-label="Kategori layanan utama">
-        <div class="category-strip no-scrollbar">
-          <a href="#katalog-populer" class="category-item">
-            <span class="category-badge-hot">Top</span>
-            <span class="category-icon-box">
-              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">local_fire_department</span>
-            </span>
-            <span class="category-label">Populer</span>
-          </a>
+        <!-- 3. Bilah Navigasi Kategori -->
+        <section class="category-strip-wrap" aria-label="Kategori layanan utama">
+          <div class="category-strip no-scrollbar">
+            <a href="#katalog-populer" class="category-item">
+              <span class="category-badge-hot">Top</span>
+              <span class="category-icon-box">
+                <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">local_fire_department</span>
+              </span>
+              <span class="category-label">Populer</span>
+            </a>
 
-          <a href="#katalog-topup" class="category-item">
-            <span class="category-icon-box">
-              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">diamond</span>
-            </span>
-            <span class="category-label">Top Up</span>
-          </a>
+            <a href="#katalog-topup" class="category-item">
+              <span class="category-icon-box">
+                <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">diamond</span>
+              </span>
+              <span class="category-label">Top Up</span>
+            </a>
 
-          <a href="#katalog-voucher" class="category-item">
-            <span class="category-icon-box">
-              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">confirmation_number</span>
-            </span>
-            <span class="category-label">Voucher</span>
-          </a>
+            <a href="#katalog-voucher" class="category-item">
+              <span class="category-icon-box">
+                <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">confirmation_number</span>
+              </span>
+              <span class="category-label">Voucher</span>
+            </a>
 
-          <a href="#katalog-item" class="category-item">
-            <span class="category-badge-hot">Hot</span>
-            <span class="category-icon-box">
-              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">inventory_2</span>
-            </span>
-            <span class="category-label">Item</span>
-          </a>
+            <a href="#katalog-item" class="category-item">
+              <span class="category-badge-hot">Hot</span>
+              <span class="category-icon-box">
+                <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">inventory_2</span>
+              </span>
+              <span class="category-label">Item</span>
+            </a>
 
-          <a href="#katalog-koin" class="category-item">
-            <span class="category-icon-box">
-              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">monetization_on</span>
-            </span>
-            <span class="category-label">Koin</span>
-          </a>
+            <a href="#katalog-koin" class="category-item">
+              <span class="category-icon-box">
+                <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">monetization_on</span>
+              </span>
+              <span class="category-label">Koin</span>
+            </a>
 
-          <a href="#katalog-joki" class="category-item">
-            <span class="category-icon-box">
-              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">military_tech</span>
-            </span>
-            <span class="category-label">Joki</span>
-          </a>
-        </div>
-      </section>
-
-      <!-- 4A. Rak Populer -->
-      <section id="katalog-populer" class="catalog-section" aria-labelledby="heading-populer">
-        <div class="section-header">
-          <div class="section-title-group">
-            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">local_fire_department</span>
-            <h2 id="heading-populer" class="section-title">Populer</h2>
+            <a href="#katalog-joki" class="category-item">
+              <span class="category-icon-box">
+                <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">military_tech</span>
+              </span>
+              <span class="category-label">Joki</span>
+            </a>
           </div>
-          <a href="#katalog-populer" class="see-all-link">
-            <span>Lihat Semua</span>
-            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
-          </a>
-        </div>
+        </section>
 
-        <div id="grid-populer" class="grid-4">
-          <div class="poster-slot-item">
-            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
-            <span class="poster-slot-label">Memuat...</span>
+        <!-- 4A. Rak Populer -->
+        <section id="katalog-populer" class="catalog-section" aria-labelledby="heading-populer">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">local_fire_department</span>
+              <h2 id="heading-populer" class="section-title">Populer</h2>
+            </div>
+            <a href="#katalog-populer" class="see-all-link">
+              <span>Lihat Semua</span>
+              <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
+            </a>
           </div>
-        </div>
-      </section>
 
-      <!-- 4B. Rak 1: Top Up Game -->
-      <section id="katalog-topup" class="catalog-section" aria-labelledby="heading-topup">
-        <div class="section-header">
-          <div class="section-title-group">
-            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">sports_esports</span>
-            <h2 id="heading-topup" class="section-title">Top Up Game</h2>
+          <div id="grid-populer" class="grid-4">
+            <div class="poster-slot-item">
+              <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
+              <span class="poster-slot-label">Memuat...</span>
+            </div>
           </div>
-          <a href="#katalog-topup" class="see-all-link">
-            <span>Lihat Semua</span>
-            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
-          </a>
-        </div>
+        </section>
 
-        <div id="grid-topup" class="grid-4">
-          <div class="poster-slot-item">
-            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
-            <span class="poster-slot-label">Memuat...</span>
+        <!-- 4B. Rak 1: Top Up Game -->
+        <section id="katalog-topup" class="catalog-section" aria-labelledby="heading-topup">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">sports_esports</span>
+              <h2 id="heading-topup" class="section-title">Top Up Game</h2>
+            </div>
+            <a href="#katalog-topup" class="see-all-link">
+              <span>Lihat Semua</span>
+              <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
+            </a>
           </div>
-        </div>
-      </section>
 
-      <!-- 4C. Rak 2: Gift Card & Voucher -->
-      <section id="katalog-voucher" class="catalog-section" aria-labelledby="heading-voucher">
-        <div class="section-header">
-          <div class="section-title-group">
-            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">redeem</span>
-            <h2 id="heading-voucher" class="section-title">Gift Card &amp; Voucher</h2>
+          <div id="grid-topup" class="grid-4">
+            <div class="poster-slot-item">
+              <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
+              <span class="poster-slot-label">Memuat...</span>
+            </div>
           </div>
-          <a href="#katalog-voucher" class="see-all-link">
-            <span>Lihat Semua</span>
-            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
-          </a>
-        </div>
+        </section>
 
-        <div id="grid-voucher" class="grid-4">
-          <div class="poster-slot-item">
-            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
-            <span class="poster-slot-label">Memuat...</span>
+        <!-- 4C. Rak 2: Gift Card & Voucher -->
+        <section id="katalog-voucher" class="catalog-section" aria-labelledby="heading-voucher">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">redeem</span>
+              <h2 id="heading-voucher" class="section-title">Gift Card &amp; Voucher</h2>
+            </div>
+            <a href="#katalog-voucher" class="see-all-link">
+              <span>Lihat Semua</span>
+              <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
+            </a>
           </div>
-        </div>
-      </section>
 
-      <!-- 4D. Rak 3: Item -->
-      <section id="katalog-item" class="catalog-section" aria-labelledby="heading-item">
-        <div class="section-header">
-          <div class="section-title-group">
-            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">inventory_2</span>
-            <h2 id="heading-item" class="section-title">Item</h2>
+          <div id="grid-voucher" class="grid-4">
+            <div class="poster-slot-item">
+              <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
+              <span class="poster-slot-label">Memuat...</span>
+            </div>
           </div>
-          <a href="#katalog-item" class="see-all-link">
-            <span>Lihat Semua</span>
-            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
-          </a>
-        </div>
+        </section>
 
-        <div id="grid-item" class="grid-4">
-          <div class="poster-slot-item">
-            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
-            <span class="poster-slot-label">Memuat...</span>
+        <!-- 4D. Rak 3: Item -->
+        <section id="katalog-item" class="catalog-section" aria-labelledby="heading-item">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">inventory_2</span>
+              <h2 id="heading-item" class="section-title">Item</h2>
+            </div>
+            <a href="#katalog-item" class="see-all-link">
+              <span>Lihat Semua</span>
+              <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
+            </a>
           </div>
-        </div>
-      </section>
 
-      <!-- 4E. Rak 4: Koin -->
-      <section id="katalog-koin" class="catalog-section" aria-labelledby="heading-koin">
-        <div class="section-header">
-          <div class="section-title-group">
-            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">monetization_on</span>
-            <h2 id="heading-koin" class="section-title">Koin</h2>
+          <div id="grid-item" class="grid-4">
+            <div class="poster-slot-item">
+              <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
+              <span class="poster-slot-label">Memuat...</span>
+            </div>
           </div>
-          <a href="#katalog-koin" class="see-all-link">
-            <span>Lihat Semua</span>
-            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
-          </a>
-        </div>
+        </section>
 
-        <div id="grid-koin" class="grid-4">
-          <div class="poster-slot-item">
-            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
-            <span class="poster-slot-label">Memuat...</span>
+        <!-- 4E. Rak 4: Koin -->
+        <section id="katalog-koin" class="catalog-section" aria-labelledby="heading-koin">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">monetization_on</span>
+              <h2 id="heading-koin" class="section-title">Koin</h2>
+            </div>
+            <a href="#katalog-koin" class="see-all-link">
+              <span>Lihat Semua</span>
+              <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
+            </a>
           </div>
-        </div>
-      </section>
 
-      <!-- 4F. Rak 5: Joki -->
-      <section id="katalog-joki" class="catalog-section" aria-labelledby="heading-joki">
-        <div class="section-header">
-          <div class="section-title-group">
-            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">military_tech</span>
-            <h2 id="heading-joki" class="section-title">Joki</h2>
+          <div id="grid-koin" class="grid-4">
+            <div class="poster-slot-item">
+              <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
+              <span class="poster-slot-label">Memuat...</span>
+            </div>
           </div>
-          <a href="#katalog-joki" class="see-all-link">
-            <span>Lihat Semua</span>
-            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
-          </a>
-        </div>
+        </section>
 
-        <div id="grid-joki" class="grid-4">
-          <div class="poster-slot-item">
-            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
-            <span class="poster-slot-label">Memuat...</span>
+        <!-- 4F. Rak 5: Joki -->
+        <section id="katalog-joki" class="catalog-section" aria-labelledby="heading-joki">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">military_tech</span>
+              <h2 id="heading-joki" class="section-title">Joki</h2>
+            </div>
+            <a href="#katalog-joki" class="see-all-link">
+              <span>Lihat Semua</span>
+              <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
+            </a>
           </div>
-        </div>
-      </section>
 
-      <!-- 5. Kanal Pembayaran -->
-      <section class="reviews-section" aria-label="Metode pembayaran">
-        <div class="payment-wrap">
-          <h3 style="font-size: 14px; font-weight: 700; text-align: center;">Metode Pembayaran Lengkap</h3>
-          <div class="payment-grid">
-            <span class="payment-chip">QRIS</span>
-            <span class="payment-chip">DANA</span>
-            <span class="payment-chip">GoPay</span>
-            <span class="payment-chip">OVO</span>
-            <span class="payment-chip">ShopeePay</span>
-            <span class="payment-chip">BCA</span>
-            <span class="payment-chip">Mandiri</span>
-            <span class="payment-chip">BRI</span>
-            <span class="payment-chip">Alfamart</span>
-            <span class="payment-chip">Indomaret</span>
+          <div id="grid-joki" class="grid-4">
+            <div class="poster-slot-item">
+              <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
+              <span class="poster-slot-label">Memuat...</span>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 6. Footer Informasi -->
-      <footer class="site-footer">
-        <nav aria-label="Tautan informasi" class="footer-links">
-          <a href="tentang-kami.html" class="footer-link-item">
-            <span>Tentang Kami</span>
-            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
-          </a>
-          <a href="faq.html" class="footer-link-item">
-            <span>FAQ</span>
-            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
-          </a>
-          <a href="refund.html" class="footer-link-item">
-            <span>Kebijakan Refund</span>
-            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
-          </a>
-          <a href="syarat-ketentuan.html" class="footer-link-item">
-            <span>Syarat &amp; Ketentuan</span>
-            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
-          </a>
-          <a href="kontak.html" class="footer-link-item">
-            <span>Kontak Bantuan</span>
-            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
-          </a>
-        </nav>
+        <!-- 5. Kanal Pembayaran -->
+        <section class="reviews-section" aria-label="Metode pembayaran">
+          <div class="payment-wrap">
+            <h3 style="font-size: 14px; font-weight: 700; text-align: center;">Metode Pembayaran Lengkap</h3>
+            <div class="payment-grid">
+              <span class="payment-chip">QRIS</span>
+              <span class="payment-chip">DANA</span>
+              <span class="payment-chip">GoPay</span>
+              <span class="payment-chip">OVO</span>
+              <span class="payment-chip">ShopeePay</span>
+              <span class="payment-chip">BCA</span>
+              <span class="payment-chip">Mandiri</span>
+              <span class="payment-chip">BRI</span>
+              <span class="payment-chip">Alfamart</span>
+              <span class="payment-chip">Indomaret</span>
+            </div>
+          </div>
+        </section>
 
-        <div class="social-row">
-          <a href="#instagram" class="social-btn" aria-label="Instagram GAME.ID">
-            <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">photo_camera</span>
-          </a>
-          <a href="#tiktok" class="social-btn" aria-label="TikTok GAME.ID">
-            <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">music_note</span>
-          </a>
-          <a href="#youtube" class="social-btn" aria-label="YouTube GAME.ID">
-            <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">play_circle</span>
-          </a>
-          <a href="#whatsapp" class="social-btn" aria-label="WhatsApp GAME.ID">
-            <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">chat</span>
-          </a>
-        </div>
+        <!-- 6. Footer Informasi -->
+        <footer class="site-footer">
+          <nav aria-label="Tautan informasi" class="footer-links">
+            <a href="tentang-kami.html" class="footer-link-item">
+              <span>Tentang Kami</span>
+              <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
+            </a>
+            <a href="faq.html" class="footer-link-item">
+              <span>FAQ</span>
+              <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
+            </a>
+            <a href="refund.html" class="footer-link-item">
+              <span>Kebijakan Refund</span>
+              <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
+            </a>
+            <a href="syarat-ketentuan.html" class="footer-link-item">
+              <span>Syarat &amp; Ketentuan</span>
+              <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
+            </a>
+            <a href="kontak.html" class="footer-link-item">
+              <span>Kontak Bantuan</span>
+              <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">chevron_right</span>
+            </a>
+          </nav>
 
-        <p class="complaint-text">
-          Layanan Pengaduan Konsumen: cs@game.id • WhatsApp 0811-0000-2026 • Direktorat Jenderal Perlindungan Konsumen dan Tertib Niaga Kementerian Perdagangan RI.
-        </p>
-      </footer>
+          <div class="social-row">
+            <a href="#instagram" class="social-btn" aria-label="Instagram GAME.ID">
+              <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">photo_camera</span>
+            </a>
+            <a href="#tiktok" class="social-btn" aria-label="TikTok GAME.ID">
+              <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">music_note</span>
+            </a>
+            <a href="#youtube" class="social-btn" aria-label="YouTube GAME.ID">
+              <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">play_circle</span>
+            </a>
+            <a href="#whatsapp" class="social-btn" aria-label="WhatsApp GAME.ID">
+              <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">chat</span>
+            </a>
+          </div>
 
-    </main>
+          <p class="complaint-text">
+            Layanan Pengaduan Konsumen: cs@game.id • WhatsApp 0811-0000-2026 • Direktorat Jenderal Perlindungan Konsumen dan Tertib Niaga Kementerian Perdagangan RI.
+          </p>
+        </footer>
 
-    <!-- 7. Fixed Bottom Navigation Bar -->
+      </main>
+    </div>
+
+    <!-- 7. Fixed Bottom Navigation Bar (HP / Tablet) -->
     <nav class="bottom-nav" aria-label="Navigasi utama bawah">
       <div class="bottom-nav-grid">
         <a href="index.html" aria-current="page" class="bottom-nav-item active">
@@ -425,6 +462,11 @@
           if (headerAuthBtn) {
             headerAuthBtn.textContent = 'Akun Saya';
             headerAuthBtn.href = 'akun.html';
+          }
+          const sidebarAuthBtn = document.getElementById('sidebar-auth-btn');
+          if (sidebarAuthBtn) {
+            sidebarAuthBtn.textContent = 'Akun Saya';
+            sidebarAuthBtn.href = 'akun.html';
           }
           const drawerAuthBtn = document.querySelector('#drawer-backdrop a[href="masuk.html"]');
           if (drawerAuthBtn) {
@@ -696,7 +738,6 @@
           `;
         }).join('');
 
-        // Jika lebih dari 1 banner: aktifkan mode kartu, titik indikator & auto-slide
         if (!isSingle) {
           const cards = Array.from(heroCarousel.querySelectorAll('.hero-card'));
           const dotsWrap = document.createElement('div');
@@ -791,7 +832,7 @@
      target="_blank"
      rel="noopener"
      aria-label="Chat CS WhatsApp"
-     style="position:fixed;right:16px;bottom:84px;z-index:50;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:9999px;background:#16A34A;color:#fff;font-weight:700;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,0.2);text-decoration:none;">
+     class="chat-cs-fab">
     <span class="material-symbols-outlined" style="font-size:20px;" aria-hidden="true">chat</span>
     <span>Chat CS</span>
   </a>
