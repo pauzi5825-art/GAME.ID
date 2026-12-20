@@ -5,6 +5,10 @@
     return;
   }
 
+  const ORDER_FUNCTION_URL =
+    'https://tmxgbvvravjjzkjvcwtp.supabase.co/functions/v1/tokovoucher-order';
+  const ADMIN_TOKEN_STORAGE_KEY = 'GAMEID_ADMIN_DISPATCH_TOKEN';
+
   let allOrders = [];
   let activeFilter = 'all';
   let searchKeyword = '';
@@ -37,7 +41,16 @@
     localStorage.removeItem('gameid_theme');
   } catch (e) {}
 
-  // 2. Toast & Clipboard Helpers
+  // 2. Helpers
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function showToast(msg) {
     const toast = document.getElementById('admin-toast');
     if (!toast) return;
@@ -46,7 +59,7 @@
     clearTimeout(window.__toastTimer);
     window.__toastTimer = setTimeout(function () {
       toast.hidden = true;
-    }, 2800);
+    }, 3200);
   }
 
   async function copyText(text, label) {
@@ -82,11 +95,80 @@
     return 'pending';
   }
 
-  function statusLabel(norm) {
+  function statusLabel(rawOrNorm) {
+    const rawLower = String(rawOrNorm || '').toLowerCase();
+    if (rawLower === 'paid') return 'Sudah Bayar';
+    const norm = normalizeStatus(rawOrNorm);
     if (norm === 'success') return 'Selesai';
     if (norm === 'processing') return 'Diproses';
     if (norm === 'cancelled') return 'Dibatalkan';
     return 'Menunggu Bayar';
+  }
+
+  function getAdminDispatchToken(forcePrompt) {
+    let token = '';
+    try {
+      token = (sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) || '').trim();
+    } catch (e) {}
+
+    if (!token || forcePrompt) {
+      const entered = window.prompt('Masukkan ADMIN_DISPATCH_TOKEN untuk sesi ini:');
+      if (entered === null) return '';
+      token = entered.trim();
+      if (token) {
+        try {
+          sessionStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
+        } catch (e) {}
+      }
+    }
+    return token;
+  }
+
+  function clearAdminDispatchToken() {
+    try {
+      sessionStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  async function dispatchToTokovoucher(orderId) {
+    let token = getAdminDispatchToken(false);
+    if (!token) {
+      throw new Error('ADMIN_DISPATCH_TOKEN belum diisi. Dispatch dibatalkan.');
+    }
+
+    let res = await fetch(ORDER_FUNCTION_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-token': token
+      },
+      body: JSON.stringify({ order_id: orderId })
+    });
+
+    if (res.status === 401) {
+      clearAdminDispatchToken();
+      token = getAdminDispatchToken(true);
+      if (!token) {
+        throw new Error('Token admin tidak valid (401).');
+      }
+      res = await fetch(ORDER_FUNCTION_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-token': token
+        },
+        body: JSON.stringify({ order_id: orderId })
+      });
+    }
+
+    const data = await res.json().catch(function () {
+      return {};
+    });
+
+    if (!res.ok || data.ok === false) {
+      throw new Error(data.error || `Gagal mengirim ke Tokovoucher (HTTP ${res.status})`);
+    }
+    return data;
   }
 
   // 3. Cek Sesi Admin
@@ -106,6 +188,7 @@
 
   if (logoutBtn) {
     logoutBtn.addEventListener('click', async function () {
+      clearAdminDispatchToken();
       await sb.auth.signOut();
       window.location.href = 'login.html';
     });
@@ -129,7 +212,7 @@
       ordersContainer.innerHTML = `
         <div class="empty-state-card">
           <span class="material-symbols-outlined">error</span>
-          <p>Gagal memuat pesanan: ${error.message}</p>
+          <p>Gagal memuat pesanan: ${escapeHtml(error.message)}</p>
         </div>
       `;
       return;
@@ -169,6 +252,7 @@
         const haystack = [
           o.invoice_code,
           o.invoice,
+          o.ref_id,
           o.game_name,
           o.product_name,
           o.target_id,
@@ -176,6 +260,7 @@
           o.zone_id,
           o.whatsapp,
           o.customer_wa,
+          o.sn,
           o.sn_number
         ].join(' ').toLowerCase();
         if (!haystack.includes(searchKeyword)) return false;
@@ -194,7 +279,8 @@
     }
 
     ordersContainer.innerHTML = filtered.map(function (o) {
-      const norm = normalizeStatus(o.status);
+      const rawStatus = String(o.status || 'pending').toLowerCase();
+      const norm = normalizeStatus(rawStatus);
       const inv = o.invoice_code || o.invoice || ('ORD-' + o.id);
       const gameName = o.game_name || 'Top Up Game';
       const productName = o.product_name || o.item_name || '-';
@@ -205,50 +291,56 @@
       const waNumber = o.whatsapp || o.customer_wa || '-';
       const payMethod = o.payment_method || '-';
       const totalAmount = formatRupiah(o.total_amount || o.price || 0);
-      const snVal = o.sn_number || o.serial_number || '';
+      const snVal = o.sn || o.sn_number || o.serial_number || '';
       const proofUrl = o.payment_proof_url || o.proof_url || '';
+      const refId = o.ref_id || '';
+
+      const canDispatch = norm !== 'success' && norm !== 'cancelled' && !refId;
 
       return `
-        <article class="order-card" data-id="${o.id}">
+        <article class="order-card" data-id="${escapeHtml(o.id)}">
           <div class="order-card-top">
             <div>
-              <div class="invoice-code tabular-nums">${inv}</div>
-              <div class="order-date">${formatDate(o.created_at)} • ${payMethod}</div>
+              <div class="invoice-code tabular-nums">${escapeHtml(inv)}</div>
+              <div class="order-date">${escapeHtml(formatDate(o.created_at))} • ${escapeHtml(payMethod)}</div>
             </div>
-            <span class="status-badge status-${norm}">${statusLabel(norm)}</span>
+            <span class="status-badge status-${norm}">${escapeHtml(statusLabel(rawStatus))}</span>
           </div>
 
           <div class="order-card-body">
             <div class="info-block">
-              <div class="info-title">${gameName} — ${productName}</div>
+              <div class="info-title">${escapeHtml(gameName)} — ${escapeHtml(productName)}</div>
               <div class="target-pill tabular-nums">
-                <span>ID: ${fullTarget}</span>
-                <button type="button" class="btn-mini js-copy-target" data-copy="${copyTargetRaw}">Salin ID</button>
+                <span>ID: ${escapeHtml(fullTarget)}</span>
+                <button type="button" class="btn-mini js-copy-target" data-copy="${escapeHtml(copyTargetRaw)}">Salin ID</button>
               </div>
-              <div class="info-sub">WhatsApp Pembeli: <strong>${waNumber}</strong></div>
+              <div class="info-sub">WhatsApp Pembeli: <strong>${escapeHtml(waNumber)}</strong></div>
+              ${refId ? `<div class="info-sub">Ref ID: <code>${escapeHtml(refId)}</code></div>` : ''}
             </div>
 
             <div class="info-block" style="justify-content:space-between;">
               <div>
                 <div class="info-sub">Total Pembayaran</div>
-                <div class="info-title tabular-nums" style="color:var(--primary,#2563eb);">${totalAmount}</div>
+                <div class="info-title tabular-nums" style="color:var(--primary,#2563eb);">${escapeHtml(totalAmount)}</div>
               </div>
-              ${snVal ? `<div class="sn-tag">SN: ${snVal}</div>` : ''}
-              ${proofUrl ? `<a href="${proofUrl}" target="_blank" rel="noopener" class="btn-mini" style="width:fit-content;">Lihat Bukti Bayar</a>` : ''}
+              ${snVal ? `<div class="sn-tag">SN: ${escapeHtml(snVal)}</div>` : ''}
+              ${proofUrl ? `<a href="${escapeHtml(proofUrl)}" target="_blank" rel="noopener" class="btn-mini" style="width:fit-content;">Lihat Bukti Bayar</a>` : ''}
             </div>
           </div>
 
           <div class="order-card-actions">
-            ${norm === 'pending' ? `
-              <button type="button" class="btn outline sm js-quick-process" data-id="${o.id}">Terima &amp; Proses</button>
+            ${canDispatch ? `
+              <button type="button" class="btn outline sm js-dispatch-tv" data-id="${escapeHtml(o.id)}" data-current-status="${escapeHtml(rawStatus)}">
+                ${norm === 'pending' ? 'Konfirmasi &amp; Kirim TV' : 'Kirim ke Tokovoucher'}
+              </button>
             ` : ''}
             ${norm !== 'success' && norm !== 'cancelled' ? `
-              <button type="button" class="btn success-btn sm js-open-modal" data-id="${o.id}" data-default-status="success">Input SN &amp; Selesai</button>
+              <button type="button" class="btn success-btn sm js-open-modal" data-id="${escapeHtml(o.id)}" data-default-status="success">Input SN &amp; Selesai</button>
             ` : `
-              <button type="button" class="btn outline sm js-open-modal" data-id="${o.id}" data-default-status="${norm}">Edit Status / SN</button>
+              <button type="button" class="btn outline sm js-open-modal" data-id="${escapeHtml(o.id)}" data-default-status="${norm}">Edit Status / SN</button>
             `}
             ${norm !== 'cancelled' && norm !== 'success' ? `
-              <button type="button" class="btn danger-outline sm js-quick-cancel" data-id="${o.id}">Batalkan</button>
+              <button type="button" class="btn danger-outline sm js-quick-cancel" data-id="${escapeHtml(o.id)}">Batalkan</button>
             ` : ''}
           </div>
         </article>
@@ -264,10 +356,34 @@
       return;
     }
 
-    const quickProcessBtn = e.target.closest('.js-quick-process');
-    if (quickProcessBtn) {
-      const id = quickProcessBtn.getAttribute('data-id');
-      await updateOrderRecord(id, { status: 'processing' });
+    const dispatchBtn = e.target.closest('.js-dispatch-tv');
+    if (dispatchBtn) {
+      const id = dispatchBtn.getAttribute('data-id');
+      const currentStatus = dispatchBtn.getAttribute('data-current-status');
+      dispatchBtn.disabled = true;
+      const prevText = dispatchBtn.textContent;
+      dispatchBtn.textContent = 'Mengirim...';
+
+      try {
+        if (currentStatus === 'pending') {
+          const paidOk = await updateOrderRecord(
+            id,
+            { status: 'paid', paid_at: new Date().toISOString() },
+            { silentRefresh: true, silentToast: true }
+          );
+          if (!paidOk) return;
+        }
+
+        const result = await dispatchToTokovoucher(id);
+        showToast('Order terkirim ke Tokovoucher. Ref: ' + (result.ref_id || id));
+        await fetchOrders();
+      } catch (err) {
+        alert(err.message || 'Gagal memproses dispatch Tokovoucher.');
+        await fetchOrders();
+      } finally {
+        dispatchBtn.disabled = false;
+        dispatchBtn.textContent = prevText;
+      }
       return;
     }
 
@@ -306,7 +422,7 @@
     modalTotal.textContent = formatRupiah(order.total_amount || order.price || 0);
 
     modalStatusSelect.value = defaultStatus || normalizeStatus(order.status);
-    modalSnInput.value = order.sn_number || order.serial_number || '';
+    modalSnInput.value = order.sn || order.sn_number || order.serial_number || '';
     modalNoteInput.value = order.admin_note || '';
 
     modal.hidden = false;
@@ -341,6 +457,7 @@
 
     const payload = {
       status: newStatus,
+      sn: snVal || null,
       sn_number: snVal || null,
       admin_note: noteVal || null
     };
@@ -354,7 +471,8 @@
     }
   });
 
-  async function updateOrderRecord(id, payload) {
+  async function updateOrderRecord(id, payload, opts) {
+    const options = opts || {};
     const { error } = await sb
       .from('orders')
       .update(payload)
@@ -365,8 +483,12 @@
       return false;
     }
 
-    showToast('Status pesanan berhasil diperbarui.');
-    await fetchOrders();
+    if (!options.silentToast) {
+      showToast('Status pesanan berhasil diperbarui.');
+    }
+    if (!options.silentRefresh) {
+      await fetchOrders();
+    }
     return true;
   }
 
@@ -398,7 +520,6 @@
 
     await fetchOrders();
 
-    // Auto-refresh saat ada pesanan baru masuk dari pembeli
     sb.channel('admin-orders-realtime')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, function () {
         fetchOrders();
