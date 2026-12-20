@@ -8,10 +8,13 @@
   const ORDER_FUNCTION_URL =
     'https://tmxgbvvravjjzkjvcwtp.supabase.co/functions/v1/tokovoucher-order';
   const ADMIN_TOKEN_STORAGE_KEY = 'GAMEID_ADMIN_DISPATCH_TOKEN';
+  const HEX_TOKEN_RE = /^[a-f0-9]{64}$/i;
 
   let allOrders = [];
   let activeFilter = 'all';
   let searchKeyword = '';
+  let isFetchingOrders = false;
+  let pendingFetchAfterBusy = false;
 
   const ordersContainer = document.getElementById('orders-container');
   const searchInput = document.getElementById('search-order-input');
@@ -64,7 +67,7 @@
 
   async function copyText(text, label) {
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(String(text ?? ''));
       showToast((label || 'Teks') + ' berhasil disalin!');
     } catch (err) {
       showToast('Gagal menyalin otomatis.');
@@ -78,6 +81,7 @@
   function formatDate(isoStr) {
     if (!isoStr) return '-';
     const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return '-';
     return d.toLocaleString('id-ID', {
       day: '2-digit',
       month: 'short',
@@ -88,7 +92,7 @@
   }
 
   function normalizeStatus(raw) {
-    const s = String(raw || 'pending').toLowerCase();
+    const s = String(raw || 'pending').toLowerCase().trim();
     if (s === 'success' || s === 'completed' || s === 'selesai' || s === 'done') return 'success';
     if (s === 'processing' || s === 'diproses' || s === 'paid') return 'processing';
     if (s === 'cancelled' || s === 'failed' || s === 'batal' || s === 'expired') return 'cancelled';
@@ -96,7 +100,7 @@
   }
 
   function statusLabel(rawOrNorm) {
-    const rawLower = String(rawOrNorm || '').toLowerCase();
+    const rawLower = String(rawOrNorm || '').toLowerCase().trim();
     if (rawLower === 'paid') return 'Sudah Bayar';
     const norm = normalizeStatus(rawOrNorm);
     if (norm === 'success') return 'Selesai';
@@ -105,23 +109,16 @@
     return 'Menunggu Bayar';
   }
 
-  function getAdminDispatchToken(forcePrompt) {
-    let token = '';
+  function readStoredToken() {
     try {
-      token = (sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) || '').trim();
-    } catch (e) {}
-
-    if (!token || forcePrompt) {
-      const entered = window.prompt('Masukkan ADMIN_DISPATCH_TOKEN untuk sesi ini:');
-      if (entered === null) return '';
-      token = entered.trim();
-      if (token) {
-        try {
-          sessionStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
-        } catch (e) {}
+      const raw = (sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) || '').trim();
+      if (!raw || raw === 'ADMIN_DISPATCH_TOKEN' || !HEX_TOKEN_RE.test(raw)) {
+        return '';
       }
+      return raw;
+    } catch (e) {
+      return '';
     }
-    return token;
   }
 
   function clearAdminDispatchToken() {
@@ -130,40 +127,64 @@
     } catch (e) {}
   }
 
-  async function dispatchToTokovoucher(orderId) {
-    let token = getAdminDispatchToken(false);
+  function getAdminDispatchToken(forcePrompt) {
+    let token = forcePrompt ? '' : readStoredToken();
+
     if (!token) {
-      throw new Error('ADMIN_DISPATCH_TOKEN belum diisi. Dispatch dibatalkan.');
+      const entered = window.prompt(
+        'Masukkan ADMIN_DISPATCH_TOKEN (64 karakter hex) untuk sesi ini:'
+      );
+      if (entered === null) return '';
+      token = entered.trim();
+
+      if (token === 'ADMIN_DISPATCH_TOKEN' || !HEX_TOKEN_RE.test(token)) {
+        alert('Format token tidak valid. Masukkan nilai token asli (64 hex), bukan nama secret.');
+        return '';
+      }
+
+      try {
+        sessionStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
+      } catch (e) {}
     }
 
-    let res = await fetch(ORDER_FUNCTION_URL, {
+    return token;
+  }
+
+  async function postOrderFunction(orderId, token) {
+    return fetch(ORDER_FUNCTION_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-admin-token': token
       },
-      body: JSON.stringify({ order_id: orderId })
+      body: JSON.stringify({ order_id: String(orderId) })
     });
+  }
+
+  async function dispatchToTokovoucher(orderId) {
+    let token = getAdminDispatchToken(false);
+    if (!token) {
+      throw new Error('ADMIN_DISPATCH_TOKEN belum diisi atau tidak valid.');
+    }
+
+    let res = await postOrderFunction(orderId, token);
 
     if (res.status === 401) {
       clearAdminDispatchToken();
       token = getAdminDispatchToken(true);
       if (!token) {
-        throw new Error('Token admin tidak valid (401).');
+        throw new Error('Token admin ditolak (401).');
       }
-      res = await fetch(ORDER_FUNCTION_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-admin-token': token
-        },
-        body: JSON.stringify({ order_id: orderId })
-      });
+      res = await postOrderFunction(orderId, token);
     }
 
-    const data = await res.json().catch(function () {
-      return {};
-    });
+    const rawText = await res.text();
+    let data = {};
+    try {
+      data = rawText ? JSON.parse(rawText) : {};
+    } catch (e) {
+      data = {};
+    }
 
     if (!res.ok || data.ok === false) {
       throw new Error(data.error || `Gagal mengirim ke Tokovoucher (HTTP ${res.status})`);
@@ -196,31 +217,53 @@
 
   // 4. Ambil Data Pesanan dari Supabase
   async function fetchOrders() {
-    ordersContainer.innerHTML = `
-      <div class="empty-state-card">
-        <span class="material-symbols-outlined">hourglass_top</span>
-        <p>Memuat daftar pesanan...</p>
-      </div>
-    `;
-
-    const { data, error } = await sb
-      .from('orders')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      ordersContainer.innerHTML = `
-        <div class="empty-state-card">
-          <span class="material-symbols-outlined">error</span>
-          <p>Gagal memuat pesanan: ${escapeHtml(error.message)}</p>
-        </div>
-      `;
+    if (!ordersContainer) return;
+    if (isFetchingOrders) {
+      pendingFetchAfterBusy = true;
       return;
     }
 
-    allOrders = data || [];
-    updateStats();
-    renderOrders();
+    isFetchingOrders = true;
+    if (allOrders.length === 0) {
+      ordersContainer.innerHTML = `
+        <div class="empty-state-card">
+          <span class="material-symbols-outlined">hourglass_top</span>
+          <p>Memuat daftar pesanan...</p>
+        </div>
+      `;
+    }
+
+    try {
+      const { data, error } = await sb
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        ordersContainer.innerHTML = `
+          <div class="empty-state-card">
+            <span class="material-symbols-outlined">error</span>
+            <p>Gagal memuat pesanan: ${escapeHtml(error.message)}</p>
+          </div>
+        `;
+        return;
+      }
+
+      allOrders = Array.isArray(data) ? data : [];
+      updateStats();
+      renderOrders();
+    } finally {
+      isFetchingOrders = false;
+      if (pendingFetchAfterBusy) {
+        pendingFetchAfterBusy = false;
+        fetchOrders();
+      }
+    }
+  }
+
+  function setText(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(val);
   }
 
   function updateStats() {
@@ -237,13 +280,15 @@
       else cancelled++;
     });
 
-    document.getElementById('count-pending').textContent = pending;
-    document.getElementById('count-processing').textContent = processing;
-    document.getElementById('count-success').textContent = success;
-    document.getElementById('count-cancelled').textContent = cancelled;
+    setText('count-pending', pending);
+    setText('count-processing', processing);
+    setText('count-success', success);
+    setText('count-cancelled', cancelled);
   }
 
   function renderOrders() {
+    if (!ordersContainer) return;
+
     const filtered = allOrders.filter(function (o) {
       const normStatus = normalizeStatus(o.status);
       if (activeFilter !== 'all' && normStatus !== activeFilter) return false;
@@ -258,6 +303,7 @@
           o.target_id,
           o.user_id_game,
           o.zone_id,
+          o.server_id,
           o.whatsapp,
           o.customer_wa,
           o.sn,
@@ -279,7 +325,7 @@
     }
 
     ordersContainer.innerHTML = filtered.map(function (o) {
-      const rawStatus = String(o.status || 'pending').toLowerCase();
+      const rawStatus = String(o.status || 'pending').toLowerCase().trim();
       const norm = normalizeStatus(rawStatus);
       const inv = o.invoice_code || o.invoice || ('ORD-' + o.id);
       const gameName = o.game_name || 'Top Up Game';
@@ -349,62 +395,77 @@
   }
 
   // 5. Event Delegation pada Kartu Pesanan
-  ordersContainer.addEventListener('click', async function (e) {
-    const copyBtn = e.target.closest('.js-copy-target');
-    if (copyBtn) {
-      copyText(copyBtn.getAttribute('data-copy'), 'ID Tujuan');
-      return;
-    }
-
-    const dispatchBtn = e.target.closest('.js-dispatch-tv');
-    if (dispatchBtn) {
-      const id = dispatchBtn.getAttribute('data-id');
-      const currentStatus = dispatchBtn.getAttribute('data-current-status');
-      dispatchBtn.disabled = true;
-      const prevText = dispatchBtn.textContent;
-      dispatchBtn.textContent = 'Mengirim...';
-
-      try {
-        if (currentStatus === 'pending') {
-          const paidOk = await updateOrderRecord(
-            id,
-            { status: 'paid', paid_at: new Date().toISOString() },
-            { silentRefresh: true, silentToast: true }
-          );
-          if (!paidOk) return;
-        }
-
-        const result = await dispatchToTokovoucher(id);
-        showToast('Order terkirim ke Tokovoucher. Ref: ' + (result.ref_id || id));
-        await fetchOrders();
-      } catch (err) {
-        alert(err.message || 'Gagal memproses dispatch Tokovoucher.');
-        await fetchOrders();
-      } finally {
-        dispatchBtn.disabled = false;
-        dispatchBtn.textContent = prevText;
+  if (ordersContainer) {
+    ordersContainer.addEventListener('click', async function (e) {
+      const copyBtn = e.target.closest('.js-copy-target');
+      if (copyBtn) {
+        copyText(copyBtn.getAttribute('data-copy'), 'ID Tujuan');
+        return;
       }
-      return;
-    }
 
-    const quickCancelBtn = e.target.closest('.js-quick-cancel');
-    if (quickCancelBtn) {
-      const id = quickCancelBtn.getAttribute('data-id');
-      if (!confirm('Yakin ingin membatalkan pesanan ini?')) return;
-      await updateOrderRecord(id, { status: 'cancelled' });
-      return;
-    }
+      const dispatchBtn = e.target.closest('.js-dispatch-tv');
+      if (dispatchBtn) {
+        if (dispatchBtn.dataset.busy === '1') return;
+        dispatchBtn.dataset.busy = '1';
 
-    const openModalBtn = e.target.closest('.js-open-modal');
-    if (openModalBtn) {
-      const id = openModalBtn.getAttribute('data-id');
-      const defaultStatus = openModalBtn.getAttribute('data-default-status');
-      openProcessModal(id, defaultStatus);
-    }
-  });
+        const id = dispatchBtn.getAttribute('data-id');
+        const currentStatus = String(dispatchBtn.getAttribute('data-current-status') || '').toLowerCase();
+        dispatchBtn.disabled = true;
+        const prevText = dispatchBtn.textContent;
+        dispatchBtn.textContent = 'Mengirim...';
+
+        try {
+          if (normalizeStatus(currentStatus) === 'pending' && currentStatus !== 'paid') {
+            const paidOk = await updateOrderRecord(
+              id,
+              { status: 'paid', paid_at: new Date().toISOString() },
+              { silentRefresh: true, silentToast: true }
+            );
+            if (!paidOk) return;
+          }
+
+          const result = await dispatchToTokovoucher(id);
+          showToast('Order terkirim ke Tokovoucher. Ref: ' + (result.ref_id || id));
+          await fetchOrders();
+        } catch (err) {
+          alert(err.message || 'Gagal memproses dispatch Tokovoucher.');
+          await fetchOrders();
+        } finally {
+          dispatchBtn.disabled = false;
+          dispatchBtn.dataset.busy = '0';
+          dispatchBtn.textContent = prevText;
+        }
+        return;
+      }
+
+      const quickCancelBtn = e.target.closest('.js-quick-cancel');
+      if (quickCancelBtn) {
+        if (quickCancelBtn.dataset.busy === '1') return;
+        const id = quickCancelBtn.getAttribute('data-id');
+        if (!confirm('Yakin ingin membatalkan pesanan ini?')) return;
+        quickCancelBtn.dataset.busy = '1';
+        quickCancelBtn.disabled = true;
+        try {
+          await updateOrderRecord(id, { status: 'cancelled' });
+        } finally {
+          quickCancelBtn.disabled = false;
+          quickCancelBtn.dataset.busy = '0';
+        }
+        return;
+      }
+
+      const openModalBtn = e.target.closest('.js-open-modal');
+      if (openModalBtn) {
+        const id = openModalBtn.getAttribute('data-id');
+        const defaultStatus = openModalBtn.getAttribute('data-default-status');
+        openProcessModal(id, defaultStatus);
+      }
+    });
+  }
 
   // 6. Modal Handlers
   function openProcessModal(id, defaultStatus) {
+    if (!modal) return;
     const order = allOrders.find(function (item) {
       return String(item.id) === String(id);
     });
@@ -414,62 +475,76 @@
     const targetZone = order.zone_id || order.server_id || '';
     const fullTarget = targetZone ? `${targetUser} (${targetZone})` : targetUser;
 
-    modalOrderId.value = order.id;
-    modalInvoice.textContent = order.invoice_code || order.invoice || ('ORD-' + order.id);
-    modalItem.textContent = `${order.game_name || 'Game'} — ${order.product_name || order.item_name || '-'}`;
-    modalTargetId.textContent = fullTarget;
-    modalTargetId.setAttribute('data-raw', targetZone ? `${targetUser}${targetZone}` : targetUser);
-    modalTotal.textContent = formatRupiah(order.total_amount || order.price || 0);
+    if (modalOrderId) modalOrderId.value = order.id;
+    if (modalInvoice) modalInvoice.textContent = order.invoice_code || order.invoice || ('ORD-' + order.id);
+    if (modalItem) modalItem.textContent = `${order.game_name || 'Game'} — ${order.product_name || order.item_name || '-'}`;
+    if (modalTargetId) {
+      modalTargetId.textContent = fullTarget;
+      modalTargetId.setAttribute('data-raw', targetZone ? `${targetUser}${targetZone}` : targetUser);
+    }
+    if (modalTotal) modalTotal.textContent = formatRupiah(order.total_amount || order.price || 0);
 
-    modalStatusSelect.value = defaultStatus || normalizeStatus(order.status);
-    modalSnInput.value = order.sn || order.sn_number || order.serial_number || '';
-    modalNoteInput.value = order.admin_note || '';
+    if (modalStatusSelect) modalStatusSelect.value = defaultStatus || normalizeStatus(order.status);
+    if (modalSnInput) modalSnInput.value = order.sn || order.sn_number || order.serial_number || '';
+    if (modalNoteInput) modalNoteInput.value = order.admin_note || '';
 
     modal.hidden = false;
   }
 
   function closeProcessModal() {
-    modal.hidden = true;
+    if (modal) modal.hidden = true;
   }
 
   if (closeModalBtn) closeModalBtn.addEventListener('click', closeProcessModal);
   if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeProcessModal);
-  if (copyModalTargetBtn) {
+  if (copyModalTargetBtn && modalTargetId) {
     copyModalTargetBtn.addEventListener('click', function () {
       copyText(modalTargetId.getAttribute('data-raw') || modalTargetId.textContent, 'ID Tujuan');
     });
   }
 
-  processForm.addEventListener('submit', async function (e) {
-    e.preventDefault();
-    const id = modalOrderId.value;
-    const newStatus = modalStatusSelect.value;
-    const snVal = modalSnInput.value.trim();
-    const noteVal = modalNoteInput.value.trim();
+  if (processForm) {
+    processForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!modalOrderId || !modalStatusSelect) return;
 
-    if (newStatus === 'success' && !snVal) {
-      const proceed = confirm('Nomor SN masih kosong. Tetap tandai pesanan sebagai Selesai?');
-      if (!proceed) return;
-    }
+      const id = modalOrderId.value;
+      const newStatus = modalStatusSelect.value;
+      const snVal = modalSnInput ? modalSnInput.value.trim() : '';
+      const noteVal = modalNoteInput ? modalNoteInput.value.trim() : '';
 
-    saveOrderBtn.disabled = true;
-    saveOrderBtn.textContent = 'Menyimpan...';
+      if (newStatus === 'success' && !snVal) {
+        const proceed = confirm('Nomor SN masih kosong. Tetap tandai pesanan sebagai Selesai?');
+        if (!proceed) return;
+      }
 
-    const payload = {
-      status: newStatus,
-      sn: snVal || null,
-      sn_number: snVal || null,
-      admin_note: noteVal || null
-    };
+      if (saveOrderBtn) {
+        saveOrderBtn.disabled = true;
+        saveOrderBtn.textContent = 'Menyimpan...';
+      }
 
-    const ok = await updateOrderRecord(id, payload);
-    saveOrderBtn.disabled = false;
-    saveOrderBtn.textContent = 'Simpan Perubahan';
+      const payload = {
+        status: newStatus,
+        sn: snVal || null,
+        sn_number: snVal || null,
+        admin_note: noteVal || null
+      };
+      if (newStatus === 'success') {
+        payload.completed_at = new Date().toISOString();
+      }
 
-    if (ok) {
-      closeProcessModal();
-    }
-  });
+      const ok = await updateOrderRecord(id, payload);
+
+      if (saveOrderBtn) {
+        saveOrderBtn.disabled = false;
+        saveOrderBtn.textContent = 'Simpan Perubahan';
+      }
+
+      if (ok) {
+        closeProcessModal();
+      }
+    });
+  }
 
   async function updateOrderRecord(id, payload, opts) {
     const options = opts || {};
@@ -497,7 +572,7 @@
     chip.addEventListener('click', function () {
       filterChips.forEach(function (c) { c.classList.remove('active'); });
       chip.classList.add('active');
-      activeFilter = chip.getAttribute('data-status');
+      activeFilter = chip.getAttribute('data-status') || 'all';
       renderOrders();
     });
   });
