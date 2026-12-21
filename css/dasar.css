@@ -308,7 +308,7 @@ button {
    ========================================================= */
 @media (min-width: 1024px) {
   .page-shell {
-    max-width: 1280px;
+    max-width: 1040px;
   }
 
   .grid-4 {

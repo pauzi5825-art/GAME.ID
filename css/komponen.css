@@ -106,7 +106,6 @@
   gap: 12px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
   padding: 2px var(--gutter-lg) 4px;
 }
 
@@ -115,7 +114,7 @@
   display: block;
   flex: 0 0 88%;
   min-width: 0;
-  aspect-ratio: 16 / 5;
+  aspect-ratio: 16 / 9;
   min-height: 124px;
   border-radius: 16px;
   overflow: hidden;
@@ -883,8 +882,7 @@
   .hero-carousel .hero-card {
     flex: 0 0 100%;
     min-width: 100%;
-    aspect-ratio: 16 / 5;
-    max-height: 310px;
+    aspect-ratio: 16 / 9;
     transform: none;
     opacity: 1;
   }
