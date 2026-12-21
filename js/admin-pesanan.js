@@ -7,8 +7,6 @@
 
   const ORDER_FUNCTION_URL =
     'https://tmxgbvvravjjzkjvcwtp.supabase.co/functions/v1/tokovoucher-order';
-  const ADMIN_TOKEN_STORAGE_KEY = 'GAMEID_ADMIN_DISPATCH_TOKEN';
-  const HEX_TOKEN_RE = /^[a-f0-9]{64}$/i;
 
   let allOrders = [];
   let activeFilter = 'all';
@@ -42,6 +40,7 @@
   document.documentElement.removeAttribute('data-theme');
   try {
     localStorage.removeItem('gameid_theme');
+    sessionStorage.removeItem('GAMEID_ADMIN_DISPATCH_TOKEN');
   } catch (e) {}
 
   // 2. Helpers
@@ -109,81 +108,55 @@
     return 'Menunggu Bayar';
   }
 
-  function readStoredToken() {
-    try {
-      const raw = (sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) || '').trim();
-      if (!raw || raw === 'ADMIN_DISPATCH_TOKEN' || !HEX_TOKEN_RE.test(raw)) {
-        return '';
+  async function getAdminAccessToken() {
+    const { data, error } = await sb.auth.getSession();
+    if (error) return '';
+    const session = data && data.session;
+    if (!session || !session.access_token) return '';
+
+    // Refresh jika token hampir kedaluwarsa (< 30 detik)
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (session.expires_at && session.expires_at - nowSec < 30) {
+      const { data: refreshed } = await sb.auth.refreshSession();
+      if (refreshed && refreshed.session && refreshed.session.access_token) {
+        return refreshed.session.access_token;
       }
-      return raw;
-    } catch (e) {
-      return '';
-    }
-  }
-
-  function clearAdminDispatchToken() {
-    try {
-      sessionStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
-    } catch (e) {}
-  }
-
-  function getAdminDispatchToken(forcePrompt) {
-    let token = forcePrompt ? '' : readStoredToken();
-
-    if (!token) {
-      const entered = window.prompt(
-        'Masukkan ADMIN_DISPATCH_TOKEN (64 karakter hex) untuk sesi ini:'
-      );
-      if (entered === null) return '';
-      token = entered.trim();
-
-      if (token === 'ADMIN_DISPATCH_TOKEN' || !HEX_TOKEN_RE.test(token)) {
-        alert('Format token tidak valid. Masukkan nilai token asli (64 hex), bukan nama secret.');
-        return '';
-      }
-
-      try {
-        sessionStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
-      } catch (e) {}
     }
 
-    return token;
+    return session.access_token;
   }
 
-  async function postOrderFunction(orderId, token) {
+  async function postOrderFunction(orderId, accessToken) {
     return fetch(ORDER_FUNCTION_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-admin-token': token
+        Authorization: 'Bearer ' + accessToken
       },
       body: JSON.stringify({ order_id: String(orderId) })
     });
   }
 
   async function dispatchToTokovoucher(orderId) {
-    let token = getAdminDispatchToken(false);
-    if (!token) {
-      throw new Error('ADMIN_DISPATCH_TOKEN belum diisi atau tidak valid.');
+    const accessToken = await getAdminAccessToken();
+    if (!accessToken) {
+      window.location.href = 'login.html';
+      throw new Error('Sesi admin berakhir. Silakan login ulang.');
     }
 
-    let res = await postOrderFunction(orderId, token);
-
-    if (res.status === 401) {
-      clearAdminDispatchToken();
-      token = getAdminDispatchToken(true);
-      if (!token) {
-        throw new Error('Token admin ditolak (401).');
-      }
-      res = await postOrderFunction(orderId, token);
-    }
-
+    const res = await postOrderFunction(orderId, accessToken);
     const rawText = await res.text();
     let data = {};
     try {
       data = rawText ? JSON.parse(rawText) : {};
     } catch (e) {
       data = {};
+    }
+
+    if (res.status === 401 || res.status === 403) {
+      throw new Error(
+        data.error || 'Akun ini tidak memiliki izin admin untuk mengirim ke Tokovoucher.'
+      );
     }
 
     if (!res.ok || data.ok === false) {
@@ -209,7 +182,6 @@
 
   if (logoutBtn) {
     logoutBtn.addEventListener('click', async function () {
-      clearAdminDispatchToken();
       await sb.auth.signOut();
       window.location.href = 'login.html';
     });
