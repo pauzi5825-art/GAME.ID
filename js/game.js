@@ -59,10 +59,18 @@
     banner_url: '',
     requires_zone: true
   };
+  let selectedProductId = null;
   let selectedNominal = '';
   let selectedPrice = 0;
   let selectedWallet = 'QRIS';
   let selectedAdminFee = 0;
+
+  function selectNominalItem(item) {
+    selectedProductId = (item && item.id) || null;
+    selectedNominal = (item && item.name) || '';
+    selectedPrice = Number((item && item.price) || 0);
+    updateDisplayedPrices();
+  }
 
   function getGrandTotal() {
     if (selectedPrice <= 0) return 0;
@@ -167,9 +175,7 @@
           c.classList.remove('selected');
         });
         btn.classList.add('selected');
-        selectedNominal = item.name;
-        selectedPrice = Number(item.price || 0);
-        updateDisplayedPrices();
+        selectNominalItem(item);
       });
     }
 
@@ -184,6 +190,7 @@
 
     const list = Array.isArray(products) ? products : [];
     targetWrap.innerHTML = '';
+    selectedProductId = null;
     selectedNominal = '';
     selectedPrice = 0;
 
@@ -238,6 +245,7 @@
         const available = item.is_active !== false;
         const shouldSelect = available && !firstSelected;
         if (shouldSelect) {
+          selectedProductId = item.id || null;
           selectedNominal = item.name;
           selectedPrice = Number(item.price || 0);
           firstSelected = true;
@@ -399,7 +407,7 @@
         return;
       }
 
-      if (!selectedNominal || selectedPrice <= 0) {
+      if (!selectedProductId || !selectedNominal || selectedPrice <= 0) {
         showError('Pilih salah satu nominal / item yang tersedia.');
         return;
       }
@@ -445,12 +453,18 @@
       const invoiceCode = 'INV-' + Date.now().toString().slice(-8);
       const finalTotal = getGrandTotal();
 
+      if (!selectedProductId) {
+        showError('ID produk belum terdeteksi. Pilih ulang nominal lalu coba lagi.');
+        return;
+      }
+
       proceedPay.disabled = true;
       proceedPay.textContent = 'Memproses...';
 
       const payload = {
         user_id: currentUser.id,
         game_id: activeGame.id || null,
+        product_id: selectedProductId,
         invoice_code: invoiceCode,
         game_name: activeGame.name,
         item_name: selectedNominal,
