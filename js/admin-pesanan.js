@@ -114,7 +114,6 @@
     const session = data && data.session;
     if (!session || !session.access_token) return '';
 
-    // Refresh jika token hampir kedaluwarsa (< 30 detik)
     const nowSec = Math.floor(Date.now() / 1000);
     if (session.expires_at && session.expires_at - nowSec < 30) {
       const { data: refreshed } = await sb.auth.refreshSession();
@@ -126,25 +125,28 @@
     return session.access_token;
   }
 
-  async function postOrderFunction(orderId, accessToken) {
+  async function postOrderFunction(orderId, accessToken, forceRetry) {
     return fetch(ORDER_FUNCTION_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: 'Bearer ' + accessToken
       },
-      body: JSON.stringify({ order_id: String(orderId) })
+      body: JSON.stringify({
+        order_id: String(orderId),
+        force_retry: Boolean(forceRetry)
+      })
     });
   }
 
-  async function dispatchToTokovoucher(orderId) {
+  async function dispatchToTokovoucher(orderId, forceRetry) {
     const accessToken = await getAdminAccessToken();
     if (!accessToken) {
       window.location.href = 'login.html';
       throw new Error('Sesi admin berakhir. Silakan login ulang.');
     }
 
-    const res = await postOrderFunction(orderId, accessToken);
+    const res = await postOrderFunction(orderId, accessToken, forceRetry);
     const rawText = await res.text();
     let data = {};
     try {
@@ -270,6 +272,7 @@
           o.invoice_code,
           o.invoice,
           o.ref_id,
+          o.provider_trx_id,
           o.game_name,
           o.product_name,
           o.target_id,
@@ -312,8 +315,10 @@
       const snVal = o.sn || o.sn_number || o.serial_number || '';
       const proofUrl = o.payment_proof_url || o.proof_url || '';
       const refId = o.ref_id || '';
+      const providerTrxId = String(o.provider_trx_id || '').trim();
 
-      const canDispatch = norm !== 'success' && norm !== 'cancelled' && !refId;
+      const canDispatch = norm !== 'success' && norm !== 'cancelled' && !providerTrxId;
+      const needsRetry = rawStatus === 'processing' && !providerTrxId;
 
       return `
         <article class="order-card" data-id="${escapeHtml(o.id)}">
@@ -334,6 +339,7 @@
               </div>
               <div class="info-sub">WhatsApp Pembeli: <strong>${escapeHtml(waNumber)}</strong></div>
               ${refId ? `<div class="info-sub">Ref ID: <code>${escapeHtml(refId)}</code></div>` : ''}
+              ${providerTrxId ? `<div class="info-sub">Trx TV: <code>${escapeHtml(providerTrxId)}</code></div>` : ''}
             </div>
 
             <div class="info-block" style="justify-content:space-between;">
@@ -348,8 +354,8 @@
 
           <div class="order-card-actions">
             ${canDispatch ? `
-              <button type="button" class="btn outline sm js-dispatch-tv" data-id="${escapeHtml(o.id)}" data-current-status="${escapeHtml(rawStatus)}">
-                ${norm === 'pending' ? 'Konfirmasi &amp; Kirim TV' : 'Kirim ke Tokovoucher'}
+              <button type="button" class="btn outline sm js-dispatch-tv" data-id="${escapeHtml(o.id)}" data-current-status="${escapeHtml(rawStatus)}" data-force-retry="${needsRetry ? '1' : '0'}">
+                ${norm === 'pending' ? 'Konfirmasi &amp; Kirim TV' : (needsRetry ? 'Kirim Ulang TV' : 'Kirim ke Tokovoucher')}
               </button>
             ` : ''}
             ${norm !== 'success' && norm !== 'cancelled' ? `
@@ -382,6 +388,7 @@
 
         const id = dispatchBtn.getAttribute('data-id');
         const currentStatus = String(dispatchBtn.getAttribute('data-current-status') || '').toLowerCase();
+        const forceRetry = dispatchBtn.getAttribute('data-force-retry') === '1';
         dispatchBtn.disabled = true;
         const prevText = dispatchBtn.textContent;
         dispatchBtn.textContent = 'Mengirim...';
@@ -396,7 +403,7 @@
             if (!paidOk) return;
           }
 
-          const result = await dispatchToTokovoucher(id);
+          const result = await dispatchToTokovoucher(id, forceRetry);
           showToast('Order terkirim ke Tokovoucher. Ref: ' + (result.ref_id || id));
           await fetchOrders();
         } catch (err) {
