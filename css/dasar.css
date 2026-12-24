@@ -272,7 +272,9 @@ button {
    ========================================================= */
 @media (min-width: 768px) {
   .page-shell {
-    max-width: 960px;
+    max-width: 100%;
+    border-left: none;
+    border-right: none;
     padding-bottom: var(--gutter-xl);
   }
 
@@ -308,11 +310,11 @@ button {
    ========================================================= */
 @media (min-width: 1024px) {
   .page-shell {
-    max-width: 1040px;
+    max-width: 1360px;
   }
 
   .grid-4 {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: var(--gutter-lg);
   }
 
@@ -329,5 +331,19 @@ button {
 
   .footer-link-item {
     border-bottom: none;
+  }
+}
+
+/* =========================================================
+   Penyesuaian Layar Lebar (min-width: 1280px)
+   ========================================================= */
+@media (min-width: 1280px) {
+  .page-shell {
+    max-width: 1440px;
+  }
+
+  .grid-4 {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: var(--gutter-lg);
   }
 }
