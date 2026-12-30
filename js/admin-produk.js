@@ -8,6 +8,7 @@
     'populer': 'Populer',
     'top-up': 'Top Up Game',
     'voucher': 'Gift Card & Voucher',
+    'e-wallet': 'E-Wallet',
     'item': 'Item',
     'koin': 'Koin',
     'joki': 'Joki'
@@ -891,7 +892,7 @@
   });
 
   // =========================================================
-  // LAYANAN & KATEGORI (TERMASUK POPULER)
+  // LAYANAN & KATEGORI (TERMASUK POPULER & E-WALLET)
   // =========================================================
   let posterMode = 'upload';
   let selectedPosterFile = null;
@@ -1177,7 +1178,7 @@
 
   gameCategoryInput.addEventListener('change', function () {
     const zoneCb = document.getElementById('game-zone-checkbox');
-    if (gameCategoryInput.value === 'voucher') {
+    if (gameCategoryInput.value === 'voucher' || gameCategoryInput.value === 'e-wallet') {
       zoneCb.checked = false;
     }
   });
@@ -1200,7 +1201,8 @@
     uploadFileLabel.textContent = 'Pilih gambar dari perangkat (JPG/PNG/WEBP)';
     setPosterPreview('');
     switchPosterMode('upload');
-    document.getElementById('game-zone-checkbox').checked = gameCategoryInput.value !== 'voucher';
+    document.getElementById('game-zone-checkbox').checked =
+      gameCategoryInput.value !== 'voucher' && gameCategoryInput.value !== 'e-wallet';
     gameModal.classList.add('open');
   });
 
