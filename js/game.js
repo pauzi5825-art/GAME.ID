@@ -28,13 +28,16 @@
 
   function classifyNominalGroup(item) {
     const explicitGroup = String((item && (item.item_group || item.group || item.nominal_group)) || '').toLowerCase().trim();
-    if (explicitGroup === 'membership' || explicitGroup === 'diamonds' || explicitGroup === 'voucher' || explicitGroup === 'other') {
+    if (explicitGroup === 'membership' || explicitGroup === 'diamonds' || explicitGroup === 'voucher' || explicitGroup === 'ewallet' || explicitGroup === 'other') {
       return explicitGroup;
     }
 
     const name = String((item && item.name) || '').toLowerCase();
     const cat = String((item && item.category) || '').toLowerCase();
 
+    if (cat === 'e-wallet') {
+      return 'ewallet';
+    }
     if (/\b(membership|weekly|monthly|pass|starlight|welkin|bundle)\b/i.test(name)) {
       return 'membership';
     }
@@ -203,6 +206,7 @@
     const grouped = {
       membership: [],
       diamonds: [],
+      ewallet: [],
       voucher: [],
       other: []
     };
@@ -214,6 +218,7 @@
     const orderedGroups = [
       { key: 'membership', title: 'Membership & Pass' },
       { key: 'diamonds', title: 'Diamonds & Nominal Top Up' },
+      { key: 'ewallet', title: 'Saldo & Nominal E-Wallet' },
       { key: 'voucher', title: 'Voucher & Gift Card' },
       { key: 'other', title: 'Item & Layanan Lainnya' }
     ].filter(function (g) {
@@ -276,6 +281,7 @@
       posterWrap.innerHTML = `<img src="${activeGame.banner_url}" alt="Poster ${activeGame.name}">`;
     }
 
+    const step1Title = document.getElementById('step1-title');
     const idGrid = document.getElementById('id-input-grid');
     const zoneGroup = document.getElementById('zone-field-group');
     const userIdLabel = document.getElementById('user-id-label');
@@ -283,12 +289,25 @@
     const zoneIdLabel = document.getElementById('zone-id-label');
     const zoneIdInput = document.getElementById('game-zone-input');
 
-    if (effectiveCat === 'voucher') {
+    if (userIdInput) userIdInput.removeAttribute('inputmode');
+
+    if (effectiveCat === 'e-wallet') {
+      if (step1Title) step1Title.textContent = '1. Masukkan Nomor HP';
+      if (userIdLabel) userIdLabel.textContent = 'Nomor HP / Tujuan E-Wallet';
+      if (userIdInput) {
+        userIdInput.placeholder = 'Contoh: 081234567890';
+        userIdInput.setAttribute('inputmode', 'tel');
+      }
+      if (zoneGroup) zoneGroup.style.display = 'none';
+      if (idGrid) idGrid.classList.add('single-col');
+    } else if (effectiveCat === 'voucher') {
+      if (step1Title) step1Title.textContent = '1. Masukkan Tujuan Pengiriman';
       if (userIdLabel) userIdLabel.textContent = 'Email / No. WhatsApp Penerima';
       if (userIdInput) userIdInput.placeholder = 'Contoh: 081234567890 atau nama@email.com';
       if (zoneGroup) zoneGroup.style.display = 'none';
       if (idGrid) idGrid.classList.add('single-col');
     } else if (effectiveCat === 'joki') {
+      if (step1Title) step1Title.textContent = '1. Masukkan Data Akun';
       if (userIdLabel) userIdLabel.textContent = 'ID Akun / Email Login';
       if (userIdInput) userIdInput.placeholder = 'Masukkan ID atau email login akun';
       if (zoneGroup) zoneGroup.style.display = 'flex';
