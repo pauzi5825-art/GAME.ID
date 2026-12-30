@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Marketplace Produk Digital &amp; Top Up — GAME.ID</title>
-  <meta name="description" content="GAME.ID — Marketplace produk digital, top up game, voucher, item, koin, dan joki dengan proses cepat dan pembayaran lengkap.">
+  <meta name="description" content="GAME.ID — Marketplace produk digital, top up game, voucher, e-wallet, item, koin, dan joki dengan proses cepat dan pembayaran lengkap.">
   <link rel="canonical" href="https://gameid.biz.id/">
   <link rel="icon" type="image/png" sizes="512x512" href="https://gameid.biz.id/asset/favicon.png">
   <link rel="shortcut icon" type="image/png" href="https://gameid.biz.id/asset/favicon.png">
@@ -38,7 +38,7 @@
 
       <form class="search-form" role="search">
         <span class="material-symbols-outlined" style="font-size: 20px; color: var(--on-surface-variant);" aria-hidden="true">search</span>
-        <input id="marketplace-search" class="search-input" type="search" aria-label="Cari game, voucher, atau item" placeholder="Cari game, voucher, item, koin, atau joki...">
+        <input id="marketplace-search" class="search-input" type="search" aria-label="Cari game, voucher, e-wallet, atau item" placeholder="Cari game, voucher, e-wallet, item, koin, atau joki...">
       </form>
     </header>
 
@@ -81,6 +81,13 @@
               <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">confirmation_number</span>
             </span>
             <span class="category-label">Voucher</span>
+          </a>
+
+          <a href="#katalog-ewallet" class="category-item">
+            <span class="category-icon-box">
+              <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">account_balance_wallet</span>
+            </span>
+            <span class="category-label">E-Wallet</span>
           </a>
 
           <a href="#katalog-item" class="category-item">
@@ -169,7 +176,28 @@
         </div>
       </section>
 
-      <!-- 4D. Rak 3: Item -->
+      <!-- 4D. Rak 3: E-Wallet -->
+      <section id="katalog-ewallet" class="catalog-section" aria-labelledby="heading-ewallet">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">account_balance_wallet</span>
+            <h2 id="heading-ewallet" class="section-title">E-Wallet</h2>
+          </div>
+          <a href="#katalog-ewallet" class="see-all-link">
+            <span>Lihat Semua</span>
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <div id="grid-ewallet" class="grid-4">
+          <div class="poster-slot-item">
+            <span class="poster-slot-box"><span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">hourglass_empty</span></span>
+            <span class="poster-slot-label">Memuat...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4E. Rak 4: Item -->
       <section id="katalog-item" class="catalog-section" aria-labelledby="heading-item">
         <div class="section-header">
           <div class="section-title-group">
@@ -190,7 +218,7 @@
         </div>
       </section>
 
-      <!-- 4E. Rak 4: Koin -->
+      <!-- 4F. Rak 5: Koin -->
       <section id="katalog-koin" class="catalog-section" aria-labelledby="heading-koin">
         <div class="section-header">
           <div class="section-title-group">
@@ -211,7 +239,7 @@
         </div>
       </section>
 
-      <!-- 4F. Rak 5: Joki -->
+      <!-- 4G. Rak 6: Joki -->
       <section id="katalog-joki" class="catalog-section" aria-labelledby="heading-joki">
         <div class="section-header">
           <div class="section-title-group">
@@ -348,6 +376,10 @@
         <a href="#katalog-voucher" class="drawer-link">
           <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">redeem</span>
           <span>Gift Card &amp; Voucher</span>
+        </a>
+        <a href="#katalog-ewallet" class="drawer-link">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">account_balance_wallet</span>
+          <span>E-Wallet</span>
         </a>
         <a href="#katalog-item" class="drawer-link">
           <span class="material-symbols-outlined" style="font-size: 20px; color: var(--primary);" aria-hidden="true">inventory_2</span>
@@ -693,6 +725,7 @@
 
     renderCategoryShelf('top-up', 'grid-topup', 'sports_esports', 'Belum ada layanan Top Up Game aktif.');
     renderCategoryShelf('voucher', 'grid-voucher', 'redeem', 'Belum ada Gift Card &amp; Voucher tersedia.');
+    renderCategoryShelf('e-wallet', 'grid-ewallet', 'account_balance_wallet', 'Belum ada layanan E-Wallet tersedia.');
     renderCategoryShelf('item', 'grid-item', 'inventory_2', 'Belum ada Item tersedia.');
     renderCategoryShelf('koin', 'grid-koin', 'monetization_on', 'Belum ada Koin tersedia.');
     renderCategoryShelf('joki', 'grid-joki', 'military_tech', 'Belum ada layanan Joki tersedia.');
